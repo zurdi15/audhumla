@@ -12,7 +12,7 @@ export const turtletrips = defineTheme({
 	name: 'turtletrips',
 	description: 'Friendly travel: slate neutrals, emerald brand, light first.',
 	defaultScheme: 'light',
-	// Display face not chosen yet: it reuses the body face until it is.
+	// No display face of its own: headings use the body face.
 	fontDisplay: "'Inter Variable', ui-sans-serif, system-ui, sans-serif",
 	fontImports: [],
 	radius: { ctl: '8px', card: '12px', sheet: '20px' },

@@ -11,7 +11,7 @@ export const rime = defineTheme({
 	name: 'rime',
 	description: "Audhumla's own theme: milk snow and frost night, glacier accent, horn ochre.",
 	defaultScheme: 'light',
-	// Display face not chosen yet: it reuses the body face until it is.
+	// No display face of its own: headings use the body face.
 	fontDisplay: "'Inter Variable', ui-sans-serif, system-ui, sans-serif",
 	fontImports: [],
 	radius: { ctl: '7px', card: '12px', sheet: '18px' },

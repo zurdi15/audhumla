@@ -9,7 +9,7 @@ export const muninn = defineTheme({
 	name: 'muninn',
 	description: "The raven's memory: near-black zinc, warm hairlines, ember orange.",
 	defaultScheme: 'dark',
-	// Display face not chosen yet: it reuses the body face until it is.
+	// No display face of its own: headings use the body face.
 	fontDisplay: "'Inter Variable', ui-sans-serif, system-ui, sans-serif",
 	fontImports: [],
 	radius: { ctl: '8px', card: '12px', sheet: '16px' },
