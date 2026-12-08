@@ -27,8 +27,17 @@ jobs:
       - run: pnpm build
       - run: pnpm publint
 
+      # npm only lets a trusted publisher be attached to a package that already exists,
+      # so a package's first version is published by hand; its tag then only adds the
+      # GitHub Release.
       - name: Publish to npm
-        run: npm publish --provenance --access public
+        run: |
+          spec="$(node -p "const p = require('./package.json'); p.name + '@' + p.version")"
+          if npm view "$spec" version >/dev/null 2>&1; then
+            echo "$spec is already on npm, skipping the publish"
+          else
+            npm publish --provenance --access public
+          fi
 
       - name: GitHub Release
         env:
