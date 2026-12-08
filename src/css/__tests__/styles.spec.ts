@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
+import { tailwindBridge } from '../../tokens/bridge'
+
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
 
 describe('base.css', () => {
@@ -36,5 +38,16 @@ describe('base.css', () => {
 
 	it('caps the stagger so long lists do not crawl in', () => {
 		expect(css).toContain('min(var(--i, 0), 8)')
+	})
+
+	it('defines the keyframes of every animate-* utility in the bridge', () => {
+		const names = [...tailwindBridge('../components').matchAll(/--animate-[\w-]+: (au-[\w-]+) /g)].map((match) => match[1])
+		expect(names).toContain('au-spin')
+		for (const name of names) expect(css).toContain(`@keyframes ${name} {`)
+	})
+
+	it('keeps the spinner turning under reduced motion', () => {
+		const guard = css.slice(css.indexOf('@media (prefers-reduced-motion'))
+		expect(guard).toContain('[data-au-motion="essential"]')
 	})
 })

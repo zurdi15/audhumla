@@ -130,6 +130,19 @@
 	}
 }
 
+/* Loading loops. Keyframes start from rest so an element frozen by the guard reads as still. */
+@keyframes au-spin {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+@keyframes au-pulse {
+	50% {
+		opacity: 0.5;
+	}
+}
+
 /* The one reduced-motion guard. Universal, so new animations need no entry here. */
 @media (prefers-reduced-motion: reduce) {
 	*,
@@ -140,5 +153,11 @@
 		animation-iteration-count: 1 !important;
 		scroll-behavior: auto !important;
 		transition-duration: 0.01ms !important;
+	}
+
+	/* A spinner is the only sign that work is going on: it slows down instead of stopping. */
+	[data-au-motion="essential"] {
+		animation-duration: 1.6s !important;
+		animation-iteration-count: infinite !important;
 	}
 }
