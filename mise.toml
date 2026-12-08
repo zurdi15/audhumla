@@ -1,0 +1,3 @@
+[tools]
+node = "24.21.0"  # keep in sync with .nvmrc and engines
+pnpm = "11.27.0"  # keep in sync with package.json#packageManager

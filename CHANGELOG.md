@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
+breaking change bumps the minor version.
+
+## 0.1.0 - Unreleased
+
+### Added
+
+- The token contract: surfaces, lines, ink, accent (plus an optional second accent), states,
+  scrim, focus and eight chart series, with per-theme display face, radii, shadows and grain.
+- The shared core every app uses as is: Inter and JetBrains Mono, the type scale (`3xs`…`3xl`),
+  durations, easings, stagger and in-page z-index.
+- Seven themes: `rime` (the library's own), `berserk`, `bifrost`, `muninn`, `norna`,
+  `reorganizer` and `turtletrips`, carried over from each app's current values.
+- `audhumla/tailwind.css`: the Tailwind 4 bridge. It wipes Tailwind's palette and scales and
+  maps every token to a semantic utility (`bg-surface`, `text-ink-muted`, `rounded-card`,
+  `duration-base`…).
+- `audhumla/base.css`: document defaults, focus ring, entrance keyframes, `au-metric`,
+  `au-caption`, `au-stagger` and `au-noise`, and the single reduced-motion guard.
+- `audhumla/fonts.css`: the shared faces, self-hosted.
+- `useColorScheme()`, `applyColorScheme()` and `colorSchemeScript()`: light/dark/system with no
+  flash on load, `theme-color` sync and a repaint event for canvas charts.
+- The `audhumla` CLI: `tokens build` for an app's domain tokens, `guard` against raw values and
+  `dark:` variants, and `guard:utilities` against utilities Tailwind dropped silently.
+- Contract tests that measure WCAG contrast for every theme and scheme.
+
+### Changed
+
+Compared with each app's current values, to clear the contract's contrast checks:
+
+- berserk light: danger `#C74436` → `#BB3E30`, and a lighter accent tint.
+- norna light: success and warning darkened (lightness 0.56 → 0.52 and 0.53).
+- turtletrips: accent emerald-600 → emerald-700 and danger red-600 → red-700 in light; a
+  lighter danger tint in dark.
+- bifrost: muted and faint ink raised from 50%/32% to 62%/42% opacity; danger and success
+  lightened as text (the status dots keep their own colours).
+- Chart series 6: `#008300` → `#0a8a0a`, which stays above 3:1 on slate surfaces.

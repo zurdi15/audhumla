@@ -1,0 +1,7 @@
+/*
+ * The shared faces: Inter for body text, JetBrains Mono for code, paths and
+ * metrics. Self-hosted through fontsource, never a CDN. Each theme stylesheet
+ * loads its own display face.
+ */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";

@@ -1,0 +1,144 @@
+/*
+ * Audhumla base layer: document defaults, the focus ring, the entrance
+ * keyframes and the one reduced-motion guard every app shares.
+ *
+ * Import after the Tailwind bridge:
+ *   @import "tailwindcss";
+ *   @import "audhumla/tailwind.css";
+ *   @import "audhumla/fonts.css";
+ *   @import "audhumla/base.css";
+ *   @import "audhumla/themes/<app>.css";
+ *
+ * Motion rules: animate entrances, never exits; animate transform and opacity
+ * only (they run on the compositor and survive a busy main thread).
+ */
+
+@layer base {
+	html {
+		background-color: var(--au-canvas);
+		color: var(--au-ink);
+		font-family: var(--au-font-body);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	/* md on touch, base with a fine pointer. */
+	body {
+		font-size: var(--text-md);
+		line-height: var(--text-md--line-height);
+	}
+
+	@media (pointer: fine) {
+		body {
+			font-size: var(--text-base);
+			line-height: var(--text-base--line-height);
+		}
+	}
+
+	h1,
+	h2,
+	h3,
+	h4 {
+		font-family: var(--au-font-display);
+		color: var(--au-ink-strong);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--au-focus);
+		outline-offset: 2px;
+	}
+
+	::selection {
+		background-color: var(--au-accent-subtle);
+		color: var(--au-ink-strong);
+	}
+}
+
+/* Shared utilities: Tailwind knows them (linting, variants) and only emits the ones in use. */
+
+/* Every metric renders in mono with tabular figures, so digits don't dance. */
+@utility au-metric {
+	font-family: var(--au-font-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Mono uppercase label: eyebrows, section captions, table headers. */
+@utility au-caption {
+	color: var(--au-ink-muted);
+	font-family: var(--au-font-mono);
+	font-size: var(--text-2xs);
+	letter-spacing: 0.08em;
+	line-height: var(--text-2xs--line-height);
+	text-transform: uppercase;
+}
+
+/*
+ * Optional film grain over the whole page (berserk's mist). Put it on <body>.
+ * It sits on top of everything: below, any animating element would become a
+ * stacking context and paint over the grain while it animates, then jump back.
+ */
+@utility au-noise {
+	&::before {
+		position: fixed;
+		z-index: 2147483647;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+		content: "";
+		inset: 0;
+		opacity: var(--au-noise);
+		pointer-events: none;
+	}
+}
+
+/* Children rise in one after another. Set --i on each child; past 8 they arrive together. */
+@utility au-stagger {
+	& > * {
+		animation: au-rise-in var(--au-dur-slow) var(--au-ease-out) both;
+		animation-delay: calc(min(var(--i, 0), 8) * var(--au-stagger-step));
+	}
+}
+
+@keyframes au-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes au-rise-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+
+@keyframes au-pop-in {
+	from {
+		opacity: 0;
+		transform: scale(0.97);
+	}
+}
+
+@keyframes au-sheet-in {
+	from {
+		transform: translateY(100%);
+	}
+}
+
+@keyframes au-drawer-in {
+	from {
+		transform: translateX(-100%);
+	}
+}
+
+/* The one reduced-motion guard. Universal, so new animations need no entry here. */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-delay: 0s !important;
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		scroll-behavior: auto !important;
+		transition-duration: 0.01ms !important;
+	}
+}

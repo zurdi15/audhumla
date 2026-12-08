@@ -1,0 +1,95 @@
+import { chartSeries } from '../tokens/core'
+import { defineTheme } from '../tokens/define'
+
+/**
+ * Norse-futurist minimalism: near-black carved slabs, one cold aurora accent,
+ * ember reserved for records and streaks. Light is a cool "nordic day" (snow,
+ * never cream) that keeps the same contrast ratios between surface tiers.
+ */
+export const berserk = defineTheme({
+	name: 'berserk',
+	description: 'Norse-futurist slabs: aurora accent, ember for records, nordic-day light scheme.',
+	defaultScheme: 'dark',
+	fontDisplay: "'Chakra Petch', ui-sans-serif, system-ui, sans-serif",
+	fontImports: ['@fontsource/chakra-petch/600.css', '@fontsource/chakra-petch/700.css'],
+	radius: { ctl: '10px', card: '24px', sheet: '28px' },
+	schemes: {
+		dark: {
+			canvas: '#0A0C0F',
+			surface: '#12151A',
+			'surface-raised': '#1A1E25',
+			'surface-sunken': '#08090C',
+			line: '#262B33',
+			'line-strong': '#333A44',
+			'ink-strong': '#F5F8FA',
+			ink: '#E8EDF2',
+			'ink-muted': '#9AA4B2',
+			'ink-faint': '#6B7581',
+			accent: '#4FD8C4',
+			'accent-hover': '#7AE3D4',
+			'accent-subtle': 'rgb(79 216 196 / 0.12)',
+			'accent-glow': 'rgb(79 216 196 / 0.25)',
+			'on-accent': '#0A0C0F',
+			'accent-2': '#FF8A3D',
+			'accent-2-subtle': 'rgb(255 138 61 / 0.14)',
+			success: '#5FD38D',
+			'success-subtle': 'rgb(95 211 141 / 0.14)',
+			warning: '#F2B44C',
+			'warning-subtle': 'rgb(242 180 76 / 0.14)',
+			danger: '#E8705F',
+			'danger-subtle': 'rgb(229 96 79 / 0.14)',
+			info: '#6AB0F3',
+			'info-subtle': 'rgb(106 176 243 / 0.14)',
+			'on-state': '#0A0C0F',
+			scrim: 'rgb(10 12 15 / 0.7)',
+			focus: '#4FD8C4',
+			...chartSeries,
+			'chart-grid': 'rgb(154 164 178 / 0.12)',
+			// The carved edge (inset hairline lit from above) plus a soft ambient
+			// shadow so the big rounded cards lift off the void.
+			'shadow-raised': 'inset 0 1px 0 var(--au-line), 0 2px 10px rgb(0 0 0 / 0.25)',
+			'shadow-overlay': '0 4px 10px rgb(0 0 0 / 0.35), 0 12px 32px rgb(0 0 0 / 0.45)',
+			noise: '0.035',
+		},
+		light: {
+			canvas: '#F2F4F6',
+			surface: '#FFFFFF',
+			'surface-raised': '#FFFFFF',
+			'surface-sunken': '#E9ECEF',
+			line: '#D5DAE0',
+			'line-strong': '#B9C0C9',
+			'ink-strong': '#0E1318',
+			ink: '#1A2028',
+			'ink-muted': '#5A6472',
+			'ink-faint': '#7D8794',
+			// Darkened along lightness only until they clear AA as text on white.
+			accent: '#197D6E',
+			'accent-hover': '#146459',
+			'accent-subtle': 'rgb(25 125 110 / 0.07)',
+			'accent-glow': 'rgb(25 125 110 / 0.28)',
+			'on-accent': '#FFFFFF',
+			'accent-2': '#A85B1E',
+			'accent-2-subtle': 'rgb(168 91 30 / 0.10)',
+			success: '#1C7A47',
+			'success-subtle': 'rgb(28 122 71 / 0.10)',
+			warning: '#8F5F0A',
+			'warning-subtle': 'rgb(143 95 10 / 0.10)',
+			danger: '#BB3E30',
+			'danger-subtle': 'rgb(187 62 48 / 0.08)',
+			info: '#1F66B0',
+			'info-subtle': 'rgb(31 102 176 / 0.10)',
+			'on-state': '#FFFFFF',
+			// A scrim always darkens: the theme's own slate ink, never pure black.
+			scrim: 'rgb(26 32 40 / 0.45)',
+			focus: '#197D6E',
+			...chartSeries,
+			'chart-grid': 'rgb(90 100 114 / 0.14)',
+			// In light, an inset with line would read as a groove: contact shadow plus
+			// a white inset catching the light from above.
+			'shadow-raised': '0 2px 10px rgb(20 26 35 / 0.07), inset 0 1px 0 rgb(255 255 255 / 0.7)',
+			'shadow-overlay': '0 4px 10px rgb(20 26 35 / 0.08), 0 12px 32px rgb(20 26 35 / 0.14)',
+			// The same grain reads as dirt on white at the dark opacity.
+			noise: '0.02',
+		},
+	},
+})

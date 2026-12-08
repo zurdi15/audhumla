@@ -1,0 +1,6 @@
+node_modules/
+dist/
+generated/
+storybook-static/
+*.tgz
+.DS_Store

@@ -1,0 +1,8 @@
+/* The catalogue consumes the library exactly as an app does, plus every theme scoped side by side. */
+@import "tailwindcss";
+@import "../generated/css/tailwind.css";
+@import "../src/css/fonts.css";
+@import "../src/css/base.css";
+@import "../generated/catalogue.css";
+
+@source "../src";

@@ -1,0 +1,163 @@
+# Audhumla
+
+> Before the gods there was Auðumbla, the cosmic cow. Her milk fed Ymir, the first
+> giant, and she licked Búri, the first of the gods, out of the salty rime ice.
+
+Audhumla is the shared UI library behind every [zurdi15](https://github.com/zurdi15) app:
+norna, bifrost, berserk, turtletrips, muninn and reorganizer. It feeds them all, and each
+one is carved out of the same block:
+
+- **One token contract.** Every component reads the same semantic names (`surface`, `ink-muted`,
+  `accent`, `radius-card`…), so any theme that fills the contract drives every component.
+- **A theme per app.** Each app keeps its own identity (palette, display face, radii,
+  texture) through its theme. Rime is the library's own theme.
+- **A shared base.** All apps share the body and mono faces (Inter, JetBrains Mono), the type
+  scale, the motion language and the shape of the components: one family, distinct characters.
+- **Guards, not guidelines.** The contract tests measure WCAG contrast for every theme and
+  scheme; the CLI fails an app's build on raw values that skip the tokens.
+
+Vue 3 and Tailwind CSS 4. Components land from 0.2.0 (see the [roadmap](#roadmap)).
+
+## Install
+
+```sh
+npm install audhumla
+```
+
+Peer dependencies: `vue ^3.5` and `tailwindcss ^4.1` (with `@tailwindcss/vite`).
+The CLI needs Node 22.18 or newer (it loads TypeScript token files natively).
+
+## Use it in an app
+
+```css
+/* src/main.css */
+@import "tailwindcss";
+@import "audhumla/tailwind.css";        /* the bridge: token utilities, Tailwind palette wiped */
+@import "audhumla/fonts.css";           /* Inter + JetBrains Mono, self-hosted */
+@import "audhumla/base.css";            /* document defaults, focus ring, motion, au-* utilities */
+@import "audhumla/themes/berserk.css";  /* the app's identity, with its display face */
+```
+
+Then write semantic utilities only:
+
+```html
+<section class="rounded-card border border-line bg-surface shadow-raised">
+  <p class="au-caption">Volume</p>
+  <h2 class="font-display text-2xl">Week 32</h2>
+  <span class="au-metric text-accent">12,480 kg</span>
+</section>
+```
+
+`bg-red-500` and friends don't exist: the bridge wipes Tailwind's palette and scales, so a
+utility can only use a contract token.
+
+### Light, dark and system
+
+A theme ships one or both schemes. With both, the default scheme sits on `:root`, the other
+applies on `<html data-scheme="…">` or, with no explicit choice, when the OS prefers it. So
+"system" needs no JavaScript at all.
+
+```ts
+import { useColorScheme } from 'audhumla'
+
+const { preference, scheme, setPreference } = useColorScheme({ storageKey: 'berserk:theme' })
+setPreference('light') // 'light' | 'dark' | 'system'
+```
+
+`setPreference` persists the choice (pass `storageKey: null` if the app stores it in its own
+database), syncs `<meta name="theme-color">` with the canvas token, and fires
+`au:color-scheme-change` on `window` so canvas charts can repaint.
+
+To avoid a flash of the wrong scheme, inline the script from `colorSchemeScript(key)` in
+`<head>`, before any stylesheet:
+
+```html
+<script>(function(){try{var p=localStorage.getItem("berserk:theme");if(p==='light'||p==='dark')document.documentElement.dataset.scheme=p}catch(e){}})()</script>
+```
+
+### Domain tokens
+
+Values only one app needs (turtletrips' lodging violet, bifrost's metric colours) stay in the
+app, under its own prefix, with the same scheme switching:
+
+```ts
+// src/tokens.ts
+import { defineTokens } from 'audhumla/tokens'
+
+export default defineTokens({
+  prefix: 'tt',
+  defaultScheme: 'light',
+  schemes: {
+    light: { lodging: '#7c3aed', 'lodging-tint': '#f5f3ff' },
+    dark: { lodging: '#a78bfa', 'lodging-tint': 'rgb(76 29 149 / 0.35)' },
+  },
+})
+```
+
+```sh
+npx audhumla tokens build src/tokens.ts   # → src/tokens.css, imported after the theme
+```
+
+### Guards
+
+```sh
+npx audhumla guard                 # raw hex, raw cubic-bezier(), [13px], dark: variants
+npx audhumla guard:utilities       # after a build: utilities Tailwind silently dropped
+```
+
+Run them in `npm run build` and in CI. A line containing `audhumla-guard-ignore` is skipped;
+say why on the same line.
+
+## The contract
+
+| Group | Tokens |
+| --- | --- |
+| Surfaces | `canvas` `surface` `surface-raised` `surface-sunken` |
+| Lines and ink | `line` `line-strong` `ink-strong` `ink` `ink-muted` `ink-faint` |
+| Accent | `accent` `accent-hover` `accent-subtle` `accent-glow` `on-accent`, optional `accent-2` `accent-2-subtle` |
+| States | `success` `warning` `danger` `info`, each with `-subtle`, and `on-state` |
+| Overlay and focus | `scrim` `focus` |
+| Data | `chart-1` … `chart-8` `chart-grid` |
+| Per theme | `font-display`, radii `ctl` `card` `sheet`, shadows `raised` `overlay` `glow`, `noise` |
+| Shared core | `font-body` `font-mono`, type scale `3xs`…`3xl`, durations `fast` `base` `slow` `slower`, easings `out` `in-out` `spring` `bounce`, `z-sticky` `z-nav`, `radius-pill` |
+
+Every colour is checked in every scheme: body text at 7:1, secondary text, accents and states
+at 4.5:1 (also inside their own tinted alerts), focus rings, hints and chart series at 3:1.
+
+## Themes
+
+| Theme | Identity | Schemes |
+| --- | --- | --- |
+| `rime` | Milk snow and frost night, glacier accent, horn ochre | light, dark |
+| `berserk` | Norse-futurist slabs, aurora accent, ember for records, Chakra Petch | dark, light |
+| `bifrost` | The bridge at night, glass hairlines, Schibsted Grotesk | dark |
+| `muninn` | Near-black zinc, warm hairlines, ember orange | dark |
+| `norna` | Snow and polar night, Fjord steel accent, runic radii, IBM Plex Sans | light, dark |
+| `reorganizer` | Darkroom: neutral greys, amber for photos, cobalt for video, Space Grotesk | dark, light |
+| `turtletrips` | Slate neutrals, emerald brand, friendly radii | light, dark |
+
+## Roadmap
+
+- **0.1** Tokens and themes: the contract, seven themes, generator, Tailwind bridge, base
+  layer, colour-scheme runtime, CLI guards, catalogue.
+- **0.2** Behaviours and first primitives: Button, IconButton, Icon, Field, Input, Textarea,
+  Checkbox, Radio, Switch, Segmented, Chip, Card, Alert, EmptyState, Skeleton, Progress, Avatar.
+- **0.3** Overlays on the web platform (`<dialog>`, the Popover API): Dialog/sheet, Drawer,
+  Popover, Menu, Tooltip, Toaster, `confirm()`, Select/Combobox, Tabs.
+- Then the apps migrate one by one, reorganizer first, and the library grows with them
+  (date and time fields, charts, app-shell pieces).
+
+## Development
+
+```sh
+mise install            # Node and pnpm, pinned in mise.toml
+pnpm install
+pnpm dev                # the catalogue (Storybook) on :6006, theme and scheme in the toolbar
+pnpm test               # contract, generator, CSS and CLI tests
+pnpm lint && pnpm guard && pnpm typecheck
+pnpm build              # dist/: JS, types, theme stylesheets, bridge
+```
+
+## Licence
+
+[MIT](LICENSE)

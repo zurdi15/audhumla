@@ -1,0 +1,84 @@
+import { COLOR_KEYS } from './contract'
+import { core, typeScale } from './core'
+import { GENERATED_HEADER, PREFIX } from './generate'
+
+const v = (name: string) => `var(--${PREFIX}-${name})`
+
+/**
+ * The Tailwind v4 bridge (`audhumla/tailwind.css`), rendered from the contract
+ * so a new token gets its utility without anyone keeping two lists in sync.
+ *
+ * It wipes Tailwind's default palette and scales: with the bridge imported, a
+ * utility can only use a contract token (`bg-surface`, `text-ink-muted`,
+ * `rounded-card`), never a raw palette step.
+ *
+ * @param componentSources where the compiled components live, relative to the
+ *   emitted file, so Tailwind generates the utilities they use.
+ */
+export function tailwindBridge(componentSources: string): string {
+	const lines: string[] = [
+		GENERATED_HEADER,
+		'/*',
+		' * Import right after Tailwind:',
+		' *   @import "tailwindcss";',
+		' *   @import "audhumla/tailwind.css";',
+		' */',
+		'',
+		`@source "${componentSources}";`,
+		'',
+		'@theme {',
+		'\t--color-*: initial;',
+		'\t--font-*: initial;',
+		'\t--text-*: initial;',
+		'\t--radius-*: initial;',
+		'\t--shadow-*: initial;',
+		'\t--inset-shadow-*: initial;',
+		'\t--drop-shadow-*: initial;',
+		'\t--text-shadow-*: initial;',
+		'\t--ease-*: initial;',
+		'\t--animate-*: initial;',
+		'',
+		'\t/* Entrances only. The keyframes live in base.css, next to the reduced-motion guard. */',
+		`\t--animate-fade-in: au-fade-in ${v('dur-base')} ${v('ease-out')} both;`,
+		`\t--animate-rise-in: au-rise-in ${v('dur-slow')} ${v('ease-out')} both;`,
+		`\t--animate-pop-in: au-pop-in ${v('dur-base')} ${v('ease-out')} both;`,
+		`\t--animate-sheet-in: au-sheet-in ${v('dur-slow')} ${v('ease-spring')} both;`,
+		`\t--animate-drawer-in: au-drawer-in ${v('dur-slow')} ${v('ease-spring')} both;`,
+		'}',
+		'',
+		// static: Tailwind only emits theme variables it sees used, and a size read
+		// from JS or an inline style (var(--text-xs)) would silently vanish.
+		'/* Shared type scale: md is the touch body size, base the fine-pointer one. */',
+		'@theme static {',
+		...Object.entries(typeScale).flatMap(([name, [size, lineHeight]]) => [
+			`\t--text-${name}: ${size};`,
+			`\t--text-${name}--line-height: ${lineHeight};`,
+		]),
+		'}',
+		'',
+		'@theme inline {',
+		...COLOR_KEYS.map((key) => `\t--color-${key}: ${v(key)};`),
+		'',
+		`\t--font-display: ${v('font-display')};`,
+		`\t--font-body: ${v('font-body')};`,
+		`\t--font-mono: ${v('font-mono')};`,
+		`\t--default-font-family: ${v('font-body')};`,
+		`\t--default-mono-font-family: ${v('font-mono')};`,
+		'',
+		...['ctl', 'card', 'sheet', 'pill'].map((name) => `\t--radius-${name}: ${v(`radius-${name}`)};`),
+		'',
+		...['raised', 'overlay', 'glow'].map((name) => `\t--shadow-${name}: ${v(`shadow-${name}`)};`),
+		'',
+		...Object.keys(core.ease).map((name) => `\t--ease-${name}: ${v(`ease-${name}`)};`),
+		'}',
+		'',
+		...Object.keys(core.dur).flatMap((name) => [
+			`@utility duration-${name} {`,
+			`\ttransition-duration: ${v(`dur-${name}`)};`,
+			'}',
+			'',
+		]),
+		...Object.keys(core.z).flatMap((name) => [`@utility z-${name} {`, `\tz-index: ${v(`z-${name}`)};`, '}', '']),
+	]
+	return lines.join('\n')
+}

@@ -1,0 +1,53 @@
+{
+	"extends": [
+		"stylelint-config-standard"
+	],
+	"plugins": [
+		"stylelint-use-logical"
+	],
+	"rules": {
+		"alpha-value-notation": null,
+		"at-rule-no-unknown": [
+			true,
+			{
+				"ignoreAtRules": [
+					"custom-variant",
+					"plugin",
+					"reference",
+					"slot",
+					"source",
+					"theme",
+					"utility",
+					"variant"
+				]
+			}
+		],
+		"color-hex-length": "long",
+		"csstools/use-logical": true,
+		"custom-property-empty-line-before": null,
+		"declaration-no-important": null,
+		"import-notation": "string",
+		"property-no-vendor-prefix": [
+			true,
+			{
+				"ignoreProperties": [
+					"font-smoothing",
+					"osx-font-smoothing",
+					"tap-highlight-color"
+				]
+			}
+		],
+		"selector-class-pattern": null,
+		"value-keyword-case": [
+			"lower",
+			{
+				"ignoreProperties": [
+					"font-family",
+					"/^--font-/"
+				]
+			}
+		],
+		"custom-property-pattern": null,
+		"nesting-selector-no-missing-scoping-root": null
+	}
+}
