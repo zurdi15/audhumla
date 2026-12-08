@@ -31,7 +31,7 @@
     "dist"
   ],
   "bin": {
-    "audhumla": "./dist/cli/audhumla.js"
+    "audhumla": "dist/cli/audhumla.js"
   },
   "exports": {
     ".": {
