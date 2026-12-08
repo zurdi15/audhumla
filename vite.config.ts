@@ -1,6 +1,11 @@
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
+import pkg from './package.json' with { type: 'json' }
+
+// Dependencies stay imports, so apps dedupe them with their own copies.
+const external = [...Object.keys(pkg.dependencies), ...Object.keys(pkg.peerDependencies)]
+
 // Library build. Every module keeps its own file (preserveModules) so apps only
 // ship what they import, and the CSS-producing parts are handled by
 // scripts/build-css.ts, not by Vite.
@@ -20,7 +25,7 @@ export default defineConfig({
 			formats: ['es'],
 		},
 		rolldownOptions: {
-			external: [/^vue($|\/)/, /^node:/, /^@fontsource/],
+			external: [/^node:/, ...external.map((name) => new RegExp(`^${name}($|/)`))],
 			output: {
 				preserveModules: true,
 				preserveModulesRoot: 'src',

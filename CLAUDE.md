@@ -12,8 +12,11 @@ English: code, comments, docs, commits and the CHANGELOG.
 - `src/themes/`: one file per app theme plus `rime.ts`, the library's own.
 - `src/css/`: `base.css` (document defaults, `au-*` utilities, keyframes, the single
   reduced-motion guard) and `fonts.css`.
-- `src/behaviors/`: composables (`useColorScheme`, and from 0.2 the overlay behaviours).
-- `src/components/`: `Au*` components, one folder each (from 0.2).
+- `src/behaviors/`: composables (`useColorScheme`, layers and dismissal, focus, media queries).
+- `src/components/`: `Au*` components, one folder each, with their variants and contexts;
+  `icons/` holds the few glyphs the library draws itself; tests in `__tests__/`.
+- `src/i18n/`: the strings components write themselves, in English and Spanish.
+- `src/utils/cn.ts`: `cn()`, tailwind-merge taught the contract's scales.
 - `src/cli/`: the `audhumla` bin (`tokens build`, `guard`, `guard:utilities`).
 - `scripts/build-css.ts`: renders themes and the bridge to `generated/` (local) or `dist/`.
 - `.storybook/` + `src/stories/`: the catalogue. Toolbar picks theme and scheme.
@@ -29,7 +32,15 @@ English: code, comments, docs, commits and the CHANGELOG.
   lower a threshold to make a theme pass.
 - **No raw values outside `src/tokens` and `src/themes`.** `pnpm guard` enforces it.
 - **Motion:** entrances only, `transform`/`opacity` only, durations and easings from tokens.
-  One `prefers-reduced-motion` block, in `base.css`.
+  The two exceptions are loading loops (`animate-spin`, `animate-pulse`). One
+  `prefers-reduced-motion` block, in `base.css`; a spinner carries
+  `data-au-motion="essential"` so it slows down there instead of stopping.
+- **Class strings live under `src/components/`.** It is the only folder an app's Tailwind scans
+  in `dist`, so a utility written anywhere else never reaches the app's CSS.
+- **One root element, no comment at the template root.** A root comment survives in dev
+  builds and turns the component into a fragment, so `class` and `aria-*` from the parent are
+  lost (`structure.spec.ts` checks it).
+- **Strings a component writes** go through `useAudhumlaMessages()`, in both languages.
 - **Schemes redefine tokens.** Never `dark:` variants.
 - **Components are custom**: no Reka, PrimeVue or other UI kit. Build on the web platform
   (`<dialog>`, the Popover API) and write behaviour by hand where it falls short.

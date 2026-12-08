@@ -3,6 +3,30 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## Unreleased
+
+### Added
+
+- Components. Actions: `AuButton`, `AuIconButton`, `AuIcon`, `AuSpinner`, `AuKbd`. Forms:
+  `AuField`, `AuInput`, `AuTextarea`, `AuCheckbox`, `AuRadioGroup` with `AuRadio`, `AuSwitch`,
+  `AuSegmented`. Display: `AuChip`, `AuCard`, `AuAlert`, `AuEmptyState`, `AuSkeleton`,
+  `AuProgress`, `AuProgressRing`, `AuAvatar`, `AuAvatarStack`, `AuSeparator`,
+  `AuSectionHeading`.
+- Behaviours: `useDismiss`, `useLayerStack`, `usePageCovered`, `useFocusTrap`,
+  `useRovingFocus`, `useListNavigation`, `useSwipeDismiss`, `useKeyboardInset`,
+  `useBreakpoints`, `useMediaQuery`, `useReducedMotion`, plus `tabbables()` and
+  `isAppleDevice()`.
+- `provideAudhumlaLocale()` and `useAudhumlaMessages()`: the components' own strings in
+  English and Spanish, or a whole message set of the app's.
+- `cn()`, which knows the contract's scales.
+- `rounded-inner`, half the control radius, for small shapes inside a control.
+- `animate-spin` and `animate-pulse`, the two loading loops. A spinner marked
+  `data-au-motion="essential"` slows down under reduced motion instead of stopping.
+
+### Changed
+
+- The package now depends on `class-variance-authority`, `clsx` and `tailwind-merge`.
+
 ## 0.1.0 - 2026-12-09
 
 ### Added

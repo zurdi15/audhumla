@@ -1,0 +1,175 @@
+import { mount } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import { defineComponent, h, ref } from 'vue'
+
+import AuCheckbox from '../AuCheckbox/AuCheckbox.vue'
+import AuField from '../AuField/AuField.vue'
+import AuInput from '../AuInput/AuInput.vue'
+import AuRadio from '../AuRadio/AuRadio.vue'
+import AuRadioGroup from '../AuRadio/AuRadioGroup.vue'
+import AuSegmented from '../AuSegmented/AuSegmented.vue'
+import AuSwitch from '../AuSwitch/AuSwitch.vue'
+import AuTextarea from '../AuTextarea/AuTextarea.vue'
+
+/** v-model for a mounted component: writes come back as the new prop. */
+const model = <T>(value: T) => ({
+	modelValue: value,
+	'onUpdate:modelValue': function (this: void, next: T) {
+		value = next
+	},
+})
+
+describe('AuField', () => {
+	function field(props: Record<string, unknown>) {
+		return mount(AuField, {
+			props: { label: 'Title', ...props },
+			slots: { default: () => h(AuInput, { placeholder: 'Untitled' }) },
+		})
+	}
+
+	it('labels its control and points it at the hint', () => {
+		const wrapper = field({ hint: 'Shown on the card' })
+		const input = wrapper.get('input')
+		expect(wrapper.get('label').attributes('for')).toBe(input.attributes('id'))
+		const hint = wrapper.get(`#${input.attributes('aria-describedby')}`)
+		expect(hint.text()).toBe('Shown on the card')
+		expect(input.attributes('placeholder')).toBe('Untitled')
+		expect(input.attributes('aria-invalid')).toBeUndefined()
+	})
+
+	it('swaps the hint for the error and marks the control invalid', () => {
+		const wrapper = field({ hint: 'Shown on the card', error: 'Required' })
+		const input = wrapper.get('input')
+		expect(input.attributes('aria-invalid')).toBe('true')
+		expect(wrapper.get(`#${input.attributes('aria-describedby')}`).text()).toBe('Required')
+		expect(wrapper.text()).not.toContain('Shown on the card')
+		expect(input.element.parentElement!.classList).toContain('border-danger')
+	})
+
+	it('passes required down and hides the asterisk from screen readers', () => {
+		const wrapper = field({ required: true })
+		expect(wrapper.get('input').attributes('required')).toBeDefined()
+		expect(wrapper.get('label span').attributes('aria-hidden')).toBe('true')
+	})
+})
+
+describe('AuInput', () => {
+	it('binds v-model, sends attributes to the input and classes to the box', async () => {
+		const onUpdate = (value: unknown) => wrapper.setProps({ modelValue: value as string })
+		const wrapper = mount(AuInput, {
+			props: { modelValue: 'ash', 'onUpdate:modelValue': onUpdate, class: 'w-40' },
+			attrs: { type: 'search', name: 'q' },
+		})
+		const input = wrapper.get('input')
+		expect(input.element.value).toBe('ash')
+		expect(input.attributes()).toMatchObject({ type: 'search', name: 'q' })
+		expect(wrapper.classes()).toContain('w-40')
+		await input.setValue('elm')
+		expect(wrapper.props('modelValue')).toBe('elm')
+	})
+})
+
+describe('AuTextarea', () => {
+	it('binds v-model and grows instead of offering a handle', async () => {
+		const wrapper = mount(AuTextarea, {
+			props: { modelValue: '', 'onUpdate:modelValue': (value: string) => wrapper.setProps({ modelValue: value }) },
+		})
+		expect(wrapper.classes()).toContain('resize-none')
+		expect(wrapper.attributes('rows')).toBe('3')
+		await wrapper.setValue('A long note')
+		expect(wrapper.props('modelValue')).toBe('A long note')
+		expect(mount(AuTextarea, { props: { autosize: false } }).classes()).toContain('resize-y')
+	})
+})
+
+describe('AuCheckbox', () => {
+	it('toggles its model and reaches indeterminate through the DOM property', async () => {
+		const value = ref<boolean | 'indeterminate'>('indeterminate')
+		const wrapper = mount(
+			defineComponent({
+				setup: () => () =>
+					h(AuCheckbox, { modelValue: value.value, 'onUpdate:modelValue': (next: boolean | 'indeterminate') => {
+						value.value = next
+					} }, () => 'All'),
+			}),
+		)
+		const input = wrapper.get('input').element
+		expect(input.indeterminate).toBe(true)
+		expect(wrapper.text()).toBe('All')
+		await wrapper.get('input').setValue(true)
+		expect(value.value).toBe(true)
+		expect(input.indeterminate).toBe(false)
+	})
+})
+
+describe('AuRadioGroup', () => {
+	it('is a fieldset of native radios sharing one name', async () => {
+		const value = ref<string | null>('week')
+		const wrapper = mount(
+			defineComponent({
+				setup: () => () =>
+					h(
+						AuRadioGroup,
+						{ label: 'Range', modelValue: value.value, 'onUpdate:modelValue': (next: unknown) => {
+							value.value = next as string | null
+						} },
+						() => [h(AuRadio, { value: 'week' }, () => 'Week'), h(AuRadio, { value: 'month' }, () => 'Month')],
+					),
+			}),
+		)
+		expect(wrapper.get('legend').text()).toBe('Range')
+		const [week, month] = wrapper.findAll('input')
+		expect(week!.attributes('name')).toBe(month!.attributes('name'))
+		expect(week!.element.checked).toBe(true)
+		await month!.setValue(true)
+		expect(value.value).toBe('month')
+	})
+
+	it('refuses an AuRadio outside a group', () => {
+		expect(() => mount(AuRadio, { props: { value: 'x' } })).toThrow('inside an AuRadioGroup')
+	})
+})
+
+describe('AuSwitch', () => {
+	it('is a switch that flips aria-checked', async () => {
+		const wrapper = mount(AuSwitch, { props: model(false) })
+		expect(wrapper.attributes()).toMatchObject({ role: 'switch', 'aria-checked': 'false', type: 'button' })
+		await wrapper.trigger('click')
+		expect(wrapper.emitted('update:modelValue')).toEqual([[true]])
+	})
+
+	it('wraps itself in a label when it has text', () => {
+		const wrapper = mount(AuSwitch, { props: model(true), slots: { default: 'Notifications' } })
+		expect(wrapper.element.tagName).toBe('LABEL')
+		expect(wrapper.get('[role="switch"]').attributes('aria-checked')).toBe('true')
+	})
+})
+
+describe('AuSegmented', () => {
+	const items = [
+		{ value: 'day', label: 'Day' },
+		{ value: 'week', label: 'Week', disabled: true },
+		{ value: 'month', label: 'Month' },
+	]
+
+	it('is a radio group with a single Tab stop on the selection', () => {
+		const wrapper = mount(AuSegmented, { props: { items, label: 'Range', ...model('month') } })
+		expect(wrapper.attributes()).toMatchObject({ role: 'radiogroup', 'aria-label': 'Range' })
+		const options = wrapper.findAll('[role="radio"]')
+		expect(options.map((option) => option.attributes('aria-checked'))).toEqual(['false', 'false', 'true'])
+		expect(options.map((option) => option.attributes('tabindex'))).toEqual(['-1', '-1', '0'])
+	})
+
+	it('selects with a click and with the arrows, skipping disabled options', async () => {
+		const wrapper = mount(AuSegmented, { props: { items, label: 'Range', ...model('day') }, attachTo: document.body })
+		const [day, , month] = wrapper.findAll('[role="radio"]')
+		await month!.trigger('click')
+		expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['month'])
+
+		;(day!.element as HTMLElement).focus()
+		await day!.trigger('keydown', { key: 'ArrowRight' })
+		expect(document.activeElement).toBe(month!.element)
+		expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['month'])
+		wrapper.unmount()
+	})
+})

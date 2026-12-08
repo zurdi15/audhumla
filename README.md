@@ -51,6 +51,70 @@ Then write semantic utilities only:
 `bg-red-500` and friends don't exist: the bridge wipes Tailwind's palette and scales, so a
 utility can only use a contract token.
 
+### Components
+
+```vue
+<script setup lang="ts">
+import { AuButton, AuField, AuInput } from 'audhumla'
+import { Save } from '@lucide/vue'
+</script>
+
+<template>
+  <AuField label="Trip name" hint="Shown on the card." :error="errors.name">
+    <AuInput v-model="name" />
+  </AuField>
+  <AuButton variant="primary" :icon="Save" :loading="saving" type="submit">Save</AuButton>
+</template>
+```
+
+| Group | Components |
+| --- | --- |
+| Actions | `AuButton` `AuIconButton` `AuIcon` `AuSpinner` `AuKbd` |
+| Forms | `AuField` `AuInput` `AuTextarea` `AuCheckbox` `AuRadioGroup` + `AuRadio` `AuSwitch` `AuSegmented` |
+| Display | `AuChip` `AuCard` `AuAlert` `AuEmptyState` `AuSkeleton` `AuProgress` `AuProgressRing` `AuAvatar` `AuAvatarStack` `AuSeparator` `AuSectionHeading` |
+
+They all follow the same conventions:
+
+- `variant` is the weight (`primary`, `secondary`, `ghost`), `tone` the meaning (`danger`,
+  `success`…), `size` is `sm | md | lg`.
+- `v-model` for values. `class` is merged with `cn()`, so a utility you pass replaces the
+  component's own: `class="rounded-pill"` beats `rounded-ctl`.
+- `as` renders another element or component: `<AuButton :as="RouterLink" to="/trips">`.
+- Accessible names are required props: `AuIconButton` `label`, `AuSegmented` and
+  `AuRadioGroup` `label`.
+- Icons are components (`:icon="Check"`): lucide, an app's own SVGs, anything that takes
+  `stroke-width`. The library draws its few glyphs itself and depends on no icon set.
+- Inside an `AuField`, a control picks up its id, description, invalid and required state.
+
+The strings components write themselves ("Dismiss", "Remove Urgent", "3 more") come in
+English and Spanish:
+
+```ts
+// App.vue
+import { provideAudhumlaLocale } from 'audhumla'
+
+provideAudhumlaLocale(() => locale.value) // 'en' | 'es' | a whole AudhumlaMessages object
+```
+
+`cn()` is exported for an app's own components: it knows the contract's scales, so
+`cn('text-sm', 'text-2xs')` keeps `text-2xs` and `cn('rounded-ctl', 'rounded-card')` keeps
+`rounded-card`.
+
+### Behaviours
+
+The composables the components are built on, for an app's own pieces:
+
+| Composable | What it does |
+| --- | --- |
+| `useDismiss` | Escape and outside press close a layer, only the topmost one (`useLayerStack` underneath) |
+| `useFocusTrap` | Keeps Tab inside a non-modal panel and gives focus back on close |
+| `useRovingFocus` | Arrow keys across a group that is one Tab stop, mirrored in RTL |
+| `useListNavigation` | The combobox pattern: arrows and Enter in a search box over a list |
+| `useSwipeDismiss` | Drag a bottom sheet down to close it |
+| `useKeyboardInset` | Height of the iOS on-screen keyboard, to keep sheets above it |
+| `useBreakpoints` `useMediaQuery` `useReducedMotion` | Media queries, at the widths of Tailwind's `md` and `lg` |
+| `usePageCovered` | Whether a layer covers the page, including its exit animation |
+
 ### Light, dark and system
 
 A theme ships one or both schemes. With both, the default scheme sits on `:root`, the other
@@ -118,7 +182,7 @@ say why on the same line.
 | States | `success` `warning` `danger` `info`, each with `-subtle`, and `on-state` |
 | Overlay and focus | `scrim` `focus` |
 | Data | `chart-1` … `chart-8` `chart-grid` |
-| Per theme | `font-display`, radii `ctl` `card` `sheet`, shadows `raised` `overlay` `glow`, `noise` |
+| Per theme | `font-display`, radii `ctl` `card` `sheet` (and `inner`, half of `ctl`), shadows `raised` `overlay` `glow`, `noise` |
 | Shared core | `font-body` `font-mono`, type scale `3xs`…`3xl`, durations `fast` `base` `slow` `slower`, easings `out` `in-out` `spring` `bounce`, `z-sticky` `z-nav`, `radius-pill` |
 
 Every colour is checked in every scheme: body text at 7:1, secondary text, accents and states
@@ -140,8 +204,8 @@ at 4.5:1 (also inside their own tinted alerts), focus rings, hints and chart ser
 
 - **0.1** Tokens and themes: the contract, seven themes, generator, Tailwind bridge, base
   layer, colour-scheme runtime, CLI guards, catalogue.
-- **0.2** Behaviours and first primitives: Button, IconButton, Icon, Field, Input, Textarea,
-  Checkbox, Radio, Switch, Segmented, Chip, Card, Alert, EmptyState, Skeleton, Progress, Avatar.
+- **0.2** Behaviours and the first primitives: actions, form controls and display
+  components, with English and Spanish strings.
 - **0.3** Overlays on the web platform (`<dialog>`, the Popover API): Dialog/sheet, Drawer,
   Popover, Menu, Tooltip, Toaster, `confirm()`, Select/Combobox, Tabs.
 - Then the apps migrate one by one, reorganizer first, and the library grows with them

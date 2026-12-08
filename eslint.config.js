@@ -60,4 +60,12 @@ export default defineConfigWithVueTs(
 			],
 		},
 	},
+	{
+		// Tests mount small harness components next to each other and read refs in render functions.
+		files: ['**/*.spec.ts'],
+		rules: {
+			'vue/one-component-per-file': 'off',
+			'vue/no-ref-object-reactivity-loss': 'off',
+		},
+	},
 )
