@@ -3,7 +3,7 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
-## Unreleased
+## 0.2.0 - 2026-12-09
 
 ### Added
 
