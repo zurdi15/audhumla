@@ -7,7 +7,7 @@ import { cn } from '../../utils/cn'
 import AuIcon from '../AuIcon/AuIcon.vue'
 import { CloseGlyph } from '../icons'
 
-export type AuChipTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info'
+export type AuChipTone = 'neutral' | 'accent' | 'accent-2' | 'success' | 'warning' | 'danger' | 'info'
 
 const props = withDefaults(
 	defineProps<{
@@ -50,6 +50,8 @@ const chipVariants = cva(
 			tone: {
 				neutral: 'border-line bg-surface text-ink',
 				accent: 'border-accent/35 bg-accent-subtle text-accent',
+				// A theme without a second accent aliases it to the first.
+				'accent-2': 'border-accent-2/35 bg-accent-2-subtle text-accent-2',
 				success: 'border-success/35 bg-success-subtle text-success',
 				warning: 'border-warning/40 bg-warning-subtle text-warning',
 				danger: 'border-danger/35 bg-danger-subtle text-danger',

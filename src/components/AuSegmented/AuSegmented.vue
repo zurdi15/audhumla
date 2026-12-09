@@ -20,9 +20,11 @@ const props = withDefaults(
 		/** Names the group for assistive tech. */
 		label: string
 		size?: 'sm' | 'md'
+		/** Fills its container, every segment the same width: a setting row on a phone. */
+		block?: boolean
 		class?: HTMLAttributes['class']
 	}>(),
-	{ size: 'md', class: undefined },
+	{ size: 'md', block: false, class: undefined },
 )
 
 const model = defineModel<T>({ required: true })
@@ -48,7 +50,7 @@ const { onKeydown } = useRovingFocus(root, {
 		ref="root"
 		role="radiogroup"
 		:aria-label="label"
-		:class="cn('inline-flex w-fit gap-0.5 rounded-ctl border border-line bg-surface-sunken p-0.5', props.class)"
+		:class="cn('gap-0.5 rounded-ctl border border-line bg-surface-sunken p-0.5', block ? 'flex w-full' : 'inline-flex w-fit', props.class)"
 		@keydown="onKeydown"
 	>
 		<button
@@ -68,6 +70,7 @@ const { onKeydown } = useRovingFocus(root, {
 				'aria-checked:bg-surface-raised aria-checked:text-ink aria-checked:shadow-raised aria-checked:ring-1 aria-checked:ring-line',
 				'disabled:cursor-not-allowed disabled:opacity-50',
 				size === 'sm' ? 'h-6 text-xs pointer-coarse:h-9' : 'h-7 text-sm pointer-coarse:h-10',
+				block && 'min-w-0 flex-1',
 			)"
 			@click="model = item.value"
 		>

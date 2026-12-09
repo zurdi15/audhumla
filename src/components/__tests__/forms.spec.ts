@@ -172,4 +172,11 @@ describe('AuSegmented', () => {
 		expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['month'])
 		wrapper.unmount()
 	})
+
+	it('fills its container with equal segments when block', () => {
+		const wrapper = mount(AuSegmented, { props: { items, label: 'Range', block: true, ...model('day') } })
+		expect(wrapper.classes()).toEqual(expect.arrayContaining(['flex', 'w-full']))
+		expect(wrapper.classes()).not.toContain('w-fit')
+		expect(wrapper.findAll('[role="radio"]').every((option) => option.classes().includes('flex-1'))).toBe(true)
+	})
 })

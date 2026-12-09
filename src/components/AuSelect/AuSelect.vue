@@ -23,7 +23,7 @@ export interface AuSelectItem<V> {
 const props = withDefaults(
 	defineProps<{
 		items: AuSelectItem<T>[]
-		/** Names the list and heads the sheet on touch screens. Default: the enclosing field's label. */
+		/** Names the list, the sheet on touch screens and, outside an AuField, the trigger. Default: the field's label. */
 		label?: string
 		placeholder?: string
 		size?: 'sm' | 'md'
@@ -47,6 +47,8 @@ const messages = useAudhumlaMessages()
 const open = ref(false)
 const selected = computed(() => props.items.find((item) => item.value === model.value))
 const name = computed(() => props.label ?? field?.label.value ?? '')
+// Inside a field the <label> names the trigger; alone, only `label` can.
+const ariaLabel = computed(() => (field ? undefined : props.label))
 
 function onTriggerKeydown(event: KeyboardEvent) {
 	if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
@@ -69,7 +71,7 @@ function choose(value: unknown) {
 		<template #trigger>
 			<button
 				type="button"
-				v-bind="{ ...attrs, ...fieldAttrs, required: undefined }"
+				v-bind="{ 'aria-label': ariaLabel, ...attrs, ...fieldAttrs, required: undefined }"
 				:aria-required="field?.required.value || undefined"
 				:disabled="disabled"
 				:class="cn(

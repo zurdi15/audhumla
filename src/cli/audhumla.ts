@@ -18,8 +18,9 @@ const HELP = `audhumla <command>
       and dark: variants. A line with "audhumla-guard-ignore" is skipped.
 
   guard:utilities [--src src] [--dist dist] [--allow <utility>]...
-      After a build: fail if a colour utility used in the sources produced no
-      CSS (a typo Tailwind dropped silently).
+      After a build: fail if a utility from a scale the bridge redefines
+      (colour, radius, shadow, type, motion, z-index) produced no CSS, or if
+      the sources read a custom property nothing declares.
 `
 
 async function buildTokens(file: string, out: string | undefined) {
@@ -72,13 +73,17 @@ async function main(argv: string[]): Promise<number> {
 	}
 
 	if (command === 'guard:utilities') {
-		const { checked, missing } = checkUtilities({ src: values.src, dist: values.dist, allow: values.allow, cwd })
+		const { checked, missing, undeclared } = checkUtilities({ src: values.src, dist: values.dist, allow: values.allow, cwd })
 		if (missing.length > 0) {
 			console.error('✗ guard:utilities: these utilities produced no CSS (typo, or a token that does not exist):')
 			for (const utility of missing) console.error(`    ${utility}`)
-			return 1
 		}
-		console.log(`✓ guard:utilities: ${checked} utilities checked against ${values.dist}`)
+		if (undeclared.length > 0) {
+			console.error('✗ guard:utilities: these custom properties are read but never declared:')
+			for (const name of undeclared) console.error(`    ${name}`)
+		}
+		if (missing.length > 0 || undeclared.length > 0) return 1
+		console.log(`✓ guard:utilities: ${checked} utilities and variables checked against ${values.dist}`)
 		return 0
 	}
 

@@ -196,7 +196,7 @@ npx audhumla tokens build src/tokens.ts   # → src/tokens.css, imported after t
 
 ```sh
 npx audhumla guard                 # raw hex, raw cubic-bezier(), [13px], dark: variants
-npx audhumla guard:utilities       # after a build: utilities Tailwind silently dropped
+npx audhumla guard:utilities       # after a build: utilities Tailwind dropped, variables never declared
 ```
 
 Run them in `npm run build` and in CI. A line containing `audhumla-guard-ignore` is skipped;

@@ -41,6 +41,12 @@ describe('AuChip', () => {
 		expect(chip.find('button button').exists()).toBe(false)
 	})
 
+	it('has a tone for the second accent', () => {
+		expect(mount(AuChip, { props: { tone: 'accent-2' } }).classes()).toEqual(
+			expect.arrayContaining(['bg-accent-2-subtle', 'text-accent-2']),
+		)
+	})
+
 	it('shows a data colour as a dot', () => {
 		const dot = mount(AuChip, { props: { color: 'rgb(200, 30, 30)' } }).get('span[aria-hidden]')
 		expect(dot.attributes('style')).toContain('background-color')

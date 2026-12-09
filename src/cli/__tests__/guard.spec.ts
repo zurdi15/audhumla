@@ -60,8 +60,21 @@ describe('guard and guard:utilities on a project', () => {
 		expect(checkUtilities({ src: 'src', dist: 'dist', allow: [], cwd })).toEqual({
 			checked: 3,
 			missing: ['text-ink-subtle'],
+			undeclared: [],
 		})
 		expect(checkUtilities({ src: 'src', dist: 'dist', allow: ['text-ink-subtle'], cwd }).missing).toEqual([])
+	})
+
+	it('finds scales the bridge wiped and variables nothing declares', () => {
+		write('src/Card.vue', `<template>
+	<div class="rounded-sm shadow-lg z-(--app-z-nav) rounded-card" :style="{ '--i': index, transition: 'opacity var(--app-dur)' }">
+		<span class="[--from:1] translate-x-(--from) opacity-(--i)" />
+	</div>
+</template>`)
+		write('dist/app.css', '.rounded-card{border-radius:var(--au-radius-card)}.z-\\(--app-z-nav\\){z-index:var(--app-z-nav)}.\\[--from\\:1\\]{--from:1}')
+		const report = checkUtilities({ src: 'src', dist: 'dist', allow: [], cwd })
+		expect(report.missing).toEqual(['rounded-sm', 'shadow-lg'])
+		expect(report.undeclared).toEqual(['--app-dur', '--app-z-nav'])
 	})
 
 	it('needs a build to compare against', () => {
@@ -78,5 +91,10 @@ describe('utility extraction', () => {
 			const css = 'outline-offset: 2px'
 		`)
 		expect([...found]).toEqual(['stroke-accent'])
+	})
+
+	it('reads radius, type, motion and z utilities, with variants and negatives', () => {
+		const found = extractUtilities('<div class="md:rounded-ctl hover:font-display -z-10 ease-out duration-fast animate-pop-in" />')
+		expect([...found].sort()).toEqual(['animate-pop-in', 'duration-fast', 'ease-out', 'font-display', 'rounded-ctl', 'z-10'])
 	})
 })

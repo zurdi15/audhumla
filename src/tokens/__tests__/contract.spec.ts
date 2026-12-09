@@ -22,6 +22,7 @@ const RULES: Rule[] = [
 	{ foreground: 'accent', backgrounds: SURFACES, min: TEXT, why: 'the accent is used as text' },
 	{ foreground: 'accent', backgrounds: ['accent-subtle'], min: TEXT, why: 'selected item text on its tint' },
 	{ foreground: 'accent-2', backgrounds: ['canvas', 'surface'], min: TEXT, why: 'the second accent is used as text' },
+	{ foreground: 'accent-2', backgrounds: ['accent-2-subtle'], min: TEXT, why: 'chip text on its tint' },
 	{ foreground: 'on-accent', backgrounds: ['accent', 'accent-hover'], min: TEXT, why: 'label on a primary button' },
 	{ foreground: 'success', backgrounds: ['surface', 'success-subtle'], min: TEXT, why: 'state text, also inside its alert' },
 	{ foreground: 'warning', backgrounds: ['surface', 'warning-subtle'], min: TEXT, why: 'state text, also inside its alert' },

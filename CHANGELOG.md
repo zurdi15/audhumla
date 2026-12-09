@@ -3,6 +3,31 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## Unreleased
+
+What the reorganizer migration turned up.
+
+### Added
+
+- `AuChip` `tone="accent-2"`, for a theme's second accent (cobalt in reorganizer, ember in
+  berserk). In a theme without one it falls back to the first accent.
+- `AuSegmented` `block`: fills its container and gives every segment the same width.
+
+### Changed
+
+- `guard:utilities` also checks radius, shadow, type, motion and z-index utilities: an
+  app's old `rounded-sm` or `shadow-lg` no longer passes silently once the bridge has wiped
+  those scales. It also fails on a custom property read from the sources (`z-(--app-z)`,
+  `var(--app-dur)` in an inline style) that nothing declares. An app that relied on such a
+  variable will see a new failure.
+- berserk's light second accent is a touch darker (`#A3581D`), so chip text on its tint
+  clears 4.5:1.
+
+### Fixed
+
+- `AuSelect` outside an `AuField` takes its accessible name from `label`. Before, its
+  trigger had no name.
+
 ## 0.3.0 - 2026-12-09
 
 ### Added

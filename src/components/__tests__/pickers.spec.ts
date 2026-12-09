@@ -158,6 +158,13 @@ describe('AuSelect', () => {
 		expect(trigger().getAttribute('aria-expanded')).toBe('false')
 	})
 
+	it('takes its name from label outside a field, and leaves it to the field inside one', () => {
+		const alone = mount(AuSelect, { props: { items, label: 'Status' } })
+		expect(alone.get('button').attributes('aria-label')).toBe('Status')
+		alone.unmount()
+		expect(mountSelect().trigger().hasAttribute('aria-label')).toBe(false)
+	})
+
 	it('opens from the keyboard with the arrows', async () => {
 		const { trigger } = mountSelect()
 		trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))

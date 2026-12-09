@@ -35,7 +35,7 @@ export const Chips: Story = {
 		template: `
 			<div class="${page}">
 				<div class="flex flex-wrap gap-2">
-					<AuChip v-for="tone in ['neutral', 'accent', 'success', 'warning', 'danger', 'info']" :key="tone" :tone="tone">{{ tone }}</AuChip>
+					<AuChip v-for="tone in ['neutral', 'accent', 'accent-2', 'success', 'warning', 'danger', 'info']" :key="tone" :tone="tone">{{ tone }}</AuChip>
 				</div>
 				<div class="flex flex-wrap items-center gap-2">
 					<AuChip color="rgb(214 89 38)">Label colour</AuChip>
