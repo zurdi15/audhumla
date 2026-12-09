@@ -11,6 +11,13 @@ export {
 	type ColorSchemePreference,
 	type UseColorSchemeOptions,
 } from './behaviors/useColorScheme'
+export {
+	useAnchoredPosition,
+	type Align,
+	type AnchoredPosition,
+	type Side,
+	type UseAnchoredPositionOptions,
+} from './behaviors/useAnchoredPosition'
 export { useDismiss, type DismissReason, type UseDismissOptions } from './behaviors/useDismiss'
 export { tabbables } from './behaviors/focus'
 export { useFocusTrap, type UseFocusTrapOptions } from './behaviors/useFocusTrap'
@@ -33,3 +40,4 @@ export {
 } from './i18n'
 
 export { cn } from './utils/cn'
+export { matchesSearch, normalizeForSearch } from './utils/search'

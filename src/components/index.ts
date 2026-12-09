@@ -31,3 +31,21 @@ export { default as AuAvatar, type AuAvatarSize } from './AuAvatar/AuAvatar.vue'
 export { default as AuAvatarStack, type AuAvatarStackPerson } from './AuAvatar/AuAvatarStack.vue'
 export { default as AuSeparator } from './AuSeparator/AuSeparator.vue'
 export { default as AuSectionHeading } from './AuSectionHeading/AuSectionHeading.vue'
+
+// Overlays
+export { default as AuDialog } from './AuDialog/AuDialog.vue'
+export { default as AuDrawer } from './AuDrawer/AuDrawer.vue'
+export { default as AuPopover } from './AuPopover/AuPopover.vue'
+export { default as AuAdaptivePopover } from './AuPopover/AuAdaptivePopover.vue'
+export { default as AuMenu } from './AuMenu/AuMenu.vue'
+export type { AuMenuAction, AuMenuEntry, AuMenuHeading, AuMenuSeparator } from './AuMenu/menu'
+export { default as AuTooltip } from './AuTooltip/AuTooltip.vue'
+export { default as AuToaster } from './AuToast/AuToaster.vue'
+export { dismissToast, toast, toasts, type Toast, type ToastAction, type ToastOptions, type ToastTone } from './AuToast/toast'
+export { default as AuConfirmHost } from './AuConfirm/AuConfirmHost.vue'
+export { confirm, type ConfirmOptions } from './AuConfirm/confirm'
+
+// Pickers and navigation
+export { default as AuListbox } from './AuListbox/AuListbox.vue'
+export { default as AuSelect, type AuSelectItem } from './AuSelect/AuSelect.vue'
+export { default as AuTabs, type AuTab } from './AuTabs/AuTabs.vue'

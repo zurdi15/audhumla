@@ -31,8 +31,10 @@ English: code, comments, docs, commits and the CHANGELOG.
   theme and scheme. If a value fails, change the value (keep the hue, move lightness); never
   lower a threshold to make a theme pass.
 - **No raw values outside `src/tokens` and `src/themes`.** `pnpm guard` enforces it.
-- **Motion:** entrances only, `transform`/`opacity` only, durations and easings from tokens.
-  The two exceptions are loading loops (`animate-spin`, `animate-pulse`). One
+- **Motion:** entrances, `transform`/`opacity` only, durations and easings from tokens.
+  Overlays also animate out (a sheet that vanishes in place breaks the sense of a physical
+  panel); their `-out` keyframes have only a `to` frame, so a half-dragged sheet leaves from
+  where it is. The other exceptions are the loading loops (`animate-spin`, `animate-pulse`). One
   `prefers-reduced-motion` block, in `base.css`; a spinner carries
   `data-au-motion="essential"` so it slows down there instead of stopping.
 - **Class strings live under `src/components/`.** It is the only folder an app's Tailwind scans
@@ -48,6 +50,10 @@ English: code, comments, docs, commits and the CHANGELOG.
   overlays, `variant` for weight and `tone` for semantic colour, `size: sm|md|lg`, an `as` prop,
   required props for accessible names (Dialog `title`, IconButton `label`), icons passed as
   components. No native `<select>` or date/time inputs (Android WebView pickers).
+- **Overlays** are `<dialog>`s and `popover="manual"` panels in the top layer, never z-index.
+  They render through `usePortalTarget()`: inside the open modal dialog when there is one,
+  since everything outside it is inert. Dismissal goes through `useDismiss` (one Escape, one
+  layer); triggers are rendered with the internal `Slot`, so the app's element is the trigger.
 - Comments explain why, not what.
 
 ## Commands

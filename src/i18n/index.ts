@@ -14,6 +14,18 @@ export interface AudhumlaMessages {
 	kbdThen: string
 	/** The "+3" bubble at the end of an avatar stack. */
 	moreCount: (count: number) => string
+	/** The close button of dialogs. */
+	close: string
+	cancel: string
+	/** Names the region toasts appear in. */
+	notifications: string
+	/** Search boxes of pickers. */
+	search: string
+	noResults: string
+	/** The extra option of a picker that can create what was typed. */
+	createNamed: (query: string) => string
+	/** A select with nothing chosen and no placeholder of its own. */
+	choose: string
 }
 
 export const en: AudhumlaMessages = {
@@ -23,6 +35,13 @@ export const en: AudhumlaMessages = {
 	removeNamed: (label) => `Remove ${label}`,
 	kbdThen: 'then',
 	moreCount: (count) => `${count} more`,
+	close: 'Close',
+	cancel: 'Cancel',
+	notifications: 'Notifications',
+	search: 'Search',
+	noResults: 'No results',
+	createNamed: (query) => `Create “${query}”`,
+	choose: 'Choose…',
 }
 
 export const es: AudhumlaMessages = {
@@ -32,6 +51,13 @@ export const es: AudhumlaMessages = {
 	removeNamed: (label) => `Quitar ${label}`,
 	kbdThen: 'y luego',
 	moreCount: (count) => `${count} más`,
+	close: 'Cerrar',
+	cancel: 'Cancelar',
+	notifications: 'Notificaciones',
+	search: 'Buscar',
+	noResults: 'Sin resultados',
+	createNamed: (query) => `Crear «${query}»`,
+	choose: 'Elegir…',
 }
 
 export const locales = { en, es } as const

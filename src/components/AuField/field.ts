@@ -3,6 +3,8 @@ import { computed, inject, provide, type ComputedRef, type InjectionKey } from '
 
 export interface FieldContext {
 	id: string
+	/** The field's label text, for controls that also need it as a title (a select's sheet). */
+	label: ComputedRef<string>
 	describedBy: ComputedRef<string | undefined>
 	invalid: ComputedRef<boolean>
 	required: ComputedRef<boolean>

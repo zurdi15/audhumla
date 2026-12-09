@@ -43,3 +43,15 @@ export const WarningGlyph = glyph('WarningGlyph', [
 	['path', { d: 'M12 16.8h.01' }],
 ])
 export const DangerGlyph = glyph('DangerGlyph', [ring, ['path', { d: 'M12 7.5v5' }], ['path', { d: 'M12 16h.01' }]])
+export const ChevronsUpDownGlyph = glyph('ChevronsUpDownGlyph', [
+	['path', { d: 'm7 15 5 5 5-5' }],
+	['path', { d: 'm7 9 5-5 5 5' }],
+])
+export const SearchGlyph = glyph('SearchGlyph', [
+	['circle', { cx: 11, cy: 11, r: 8 }],
+	['path', { d: 'm21 21-4.3-4.3' }],
+])
+export const PlusGlyph = glyph('PlusGlyph', [
+	['path', { d: 'M5 12h14' }],
+	['path', { d: 'M12 5v14' }],
+])

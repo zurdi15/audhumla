@@ -19,7 +19,8 @@ describe('components', () => {
 	it('are all exported from the package', () => {
 		const index = readFileSync(join(root, 'index.ts'), 'utf8')
 		for (const { file } of components) {
-			if (file.startsWith('icons')) continue
+			// Glyphs and the overlay plumbing are building blocks, not part of the API.
+			if (file.startsWith('icons') || file.startsWith('internal')) continue
 			expect(index, file).toContain(`'./${file}'`)
 		}
 	})

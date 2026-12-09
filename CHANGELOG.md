@@ -3,6 +3,36 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## Unreleased
+
+### Added
+
+- Overlays. `AuDialog`: a modal `<dialog>`, centred from `md` up and a bottom sheet below
+  that closes when dragged down. `AuDrawer`, `AuPopover`, `AuAdaptivePopover` (a popover
+  from `md` up, a sheet below), `AuMenu` (a dropdown, or an action sheet on touch screens)
+  and `AuTooltip` (fine pointers only).
+- `toast()` with `AuToaster`, and `confirm()` with `AuConfirmHost`. Both hosts go once in
+  the app's root component.
+- `AuSelect`, `AuListbox` (search, several values, creating a missing one) and `AuTabs`.
+- `useAnchoredPosition`, plus `normalizeForSearch()` and `matchesSearch()` for
+  accent-insensitive matching.
+- New strings in English and Spanish: `close`, `cancel`, `notifications`, `search`,
+  `noResults`, `createNamed` and `choose`. An app that passes its own `AudhumlaMessages`
+  object has to add them.
+- Exit animations for overlays only: `animate-fade-out`, `animate-pop-out`,
+  `animate-sheet-out`, `animate-drawer-out`.
+
+### Changed
+
+- A page under a modal dialog no longer scrolls (`:root:has(:modal)` in `base.css`).
+- `useDismiss` marks the Escape it handles (`preventDefault`), so the same key isn't also
+  taken as the close request of an enclosing `<dialog>`. Presses inside an element with
+  `data-au-ignore-outside` never count as outside.
+- `useFocusTrap` leaves alone a Tab that something else has already handled.
+- `FieldContext` carries the field's `label`.
+- `animate-drawer-in` reads `--au-drawer-from`, so a drawer can come in from either edge,
+  in either writing direction.
+
 ## 0.2.0 - 2026-12-09
 
 ### Added

@@ -72,6 +72,8 @@ import { Save } from '@lucide/vue'
 | Actions | `AuButton` `AuIconButton` `AuIcon` `AuSpinner` `AuKbd` |
 | Forms | `AuField` `AuInput` `AuTextarea` `AuCheckbox` `AuRadioGroup` + `AuRadio` `AuSwitch` `AuSegmented` |
 | Display | `AuChip` `AuCard` `AuAlert` `AuEmptyState` `AuSkeleton` `AuProgress` `AuProgressRing` `AuAvatar` `AuAvatarStack` `AuSeparator` `AuSectionHeading` |
+| Overlays | `AuDialog` `AuDrawer` `AuPopover` `AuAdaptivePopover` `AuMenu` `AuTooltip` `AuToaster` + `toast()` `AuConfirmHost` + `confirm()` |
+| Pickers and navigation | `AuSelect` `AuListbox` `AuTabs` |
 
 They all follow the same conventions:
 
@@ -85,6 +87,33 @@ They all follow the same conventions:
 - Icons are components (`:icon="Check"`): lucide, an app's own SVGs, anything that takes
   `stroke-width`. The library draws its few glyphs itself and depends on no icon set.
 - Inside an `AuField`, a control picks up its id, description, invalid and required state.
+- Overlays take `v-model:open` and a `trigger` slot; whatever you put there (a button, an
+  `AuButton`, a link) becomes the trigger itself, with no wrapper.
+
+Overlays are built on the platform: `AuDialog` and `AuDrawer` are modal `<dialog>`s, and
+popovers, menus, selects and tooltips are `popover="manual"` panels in the top layer, so
+nothing clips them and no z-index is involved. Escape and a press outside close the topmost
+layer only. With a fine pointer and from `md` up, `AuDialog` is a centred panel and `AuMenu`
+a dropdown; on phones they become sheets you can drag down, and tooltips stay out of the way.
+
+`toast()` and `confirm()` are plain functions; their hosts go once in the root component:
+
+```vue
+<!-- App.vue -->
+<template>
+  <RouterView />
+  <AuToaster />
+  <AuConfirmHost />
+</template>
+```
+
+```ts
+import { confirm, toast } from 'audhumla'
+
+toast.success('Saved')
+toast('Trip archived', { action: { label: 'Undo', onClick: restore } })
+if (await confirm({ title: 'Delete this trip?', confirmLabel: 'Delete', tone: 'danger' })) remove()
+```
 
 The strings components write themselves ("Dismiss", "Remove Urgent", "3 more") come in
 English and Spanish:
@@ -110,6 +139,7 @@ The composables the components are built on, for an app's own pieces:
 | `useFocusTrap` | Keeps Tab inside a non-modal panel and gives focus back on close |
 | `useRovingFocus` | Arrow keys across a group that is one Tab stop, mirrored in RTL |
 | `useListNavigation` | The combobox pattern: arrows and Enter in a search box over a list |
+| `useAnchoredPosition` | Keeps a fixed panel next to its anchor: flips, shifts, follows scrolling |
 | `useSwipeDismiss` | Drag a bottom sheet down to close it |
 | `useKeyboardInset` | Height of the iOS on-screen keyboard, to keep sheets above it |
 | `useBreakpoints` `useMediaQuery` `useReducedMotion` | Media queries, at the widths of Tailwind's `md` and `lg` |
@@ -206,8 +236,8 @@ at 4.5:1 (also inside their own tinted alerts), focus rings, hints and chart ser
   layer, colour-scheme runtime, CLI guards, catalogue.
 - **0.2** Behaviours and the first primitives: actions, form controls and display
   components, with English and Spanish strings.
-- **0.3** Overlays on the web platform (`<dialog>`, the Popover API): Dialog/sheet, Drawer,
-  Popover, Menu, Tooltip, Toaster, `confirm()`, Select/Combobox, Tabs.
+- **0.3** Overlays on the web platform (`<dialog>`, the Popover API): dialogs and sheets,
+  drawer, popovers, menus, tooltips, toasts, `confirm()`, select, listbox, tabs.
 - Then the apps migrate one by one, reorganizer first, and the library grows with them
   (date and time fields, charts, app-shell pieces).
 

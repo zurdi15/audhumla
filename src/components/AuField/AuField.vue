@@ -23,6 +23,7 @@ const messageId = `${id}-message`
 
 provideField({
 	id,
+	label: computed(() => props.label),
 	describedBy: computed(() => (props.error || props.hint ? messageId : undefined)),
 	invalid: computed(() => Boolean(props.error)),
 	required: computed(() => props.required),
