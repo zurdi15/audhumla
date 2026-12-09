@@ -9,8 +9,10 @@
  *   @import "audhumla/base.css";
  *   @import "audhumla/themes/<app>.css";
  *
- * Motion rules: animate entrances, never exits; animate transform and opacity
- * only (they run on the compositor and survive a busy main thread).
+ * Motion rules: animate entrances; only overlays also animate out, because a sheet
+ * that vanishes in place breaks the sense of a panel sliding over the page.
+ * Animate transform and opacity only (they run on the compositor and survive a
+ * busy main thread).
  */
 
 @layer base {
@@ -47,6 +49,11 @@
 	:focus-visible {
 		outline: 2px solid var(--au-focus);
 		outline-offset: 2px;
+	}
+
+	/* A modal covers the page: the page behind it stops scrolling. */
+	:root:has(:modal) {
+		overflow: hidden;
 	}
 
 	::selection {
@@ -124,9 +131,37 @@
 	}
 }
 
+/* --au-drawer-from is -1 for a drawer on the left edge, 1 for the right one. */
 @keyframes au-drawer-in {
 	from {
-		transform: translateX(-100%);
+		transform: translateX(calc(var(--au-drawer-from, -1) * 100%));
+	}
+}
+
+/* Overlay exits. Only a `to` frame, so they leave from wherever they are: a sheet
+   dragged halfway down keeps going from there. */
+@keyframes au-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes au-pop-out {
+	to {
+		opacity: 0;
+		transform: scale(0.97);
+	}
+}
+
+@keyframes au-sheet-out {
+	to {
+		transform: translateY(100%);
+	}
+}
+
+@keyframes au-drawer-out {
+	to {
+		transform: translateX(calc(var(--au-drawer-from, -1) * 100%));
 	}
 }
 

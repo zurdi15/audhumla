@@ -21,6 +21,20 @@ export interface UseDismissOptions {
 const handled = new WeakSet<Event>()
 
 /**
+ * Marks an event as used, so no layer closes on it: a tooltip takes an Escape
+ * for itself before the dialog it sits in sees it.
+ */
+export function claimDismissEvent(event: Event): void {
+	handled.add(event)
+}
+
+/**
+ * Presses on an element with this attribute, or inside one, never count as
+ * outside: the toast region sits over open dialogs without belonging to them.
+ */
+export const IGNORE_OUTSIDE_ATTRIBUTE = 'data-au-ignore-outside'
+
+/**
  * Closes a layer on Escape or on a press outside it, but only when it is the
  * topmost open layer: a picker open inside a sheet takes the first Escape alone.
  */
@@ -37,7 +51,10 @@ export function useDismiss(options: UseDismissOptions): LayerState {
 
 	listen(document, 'keydown', (event) => {
 		if (event.key !== 'Escape' || event.isComposing || toValue(options.escape) === false) return
-		if (active(event)) dismiss(event, 'escape')
+		if (!active(event)) return
+		// A handled Escape is not also a close request for an enclosing <dialog>.
+		event.preventDefault()
+		dismiss(event, 'escape')
 	})
 
 	// pointerdown, not click: a press that starts outside and ends inside (selecting
@@ -49,7 +66,8 @@ export function useDismiss(options: UseDismissOptions): LayerState {
 			if (toValue(options.outside) === false || !active(event)) return
 			const path = event.composedPath()
 			const inside = toValue(options.inside).some((element) => element && path.includes(element))
-			if (!inside) dismiss(event, 'outside')
+			const ignored = path.some((node) => node instanceof Element && node.hasAttribute(IGNORE_OUTSIDE_ATTRIBUTE))
+			if (!inside && !ignored) dismiss(event, 'outside')
 		},
 		{ capture: true },
 	)

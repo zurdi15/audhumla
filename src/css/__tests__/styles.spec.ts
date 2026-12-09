@@ -27,8 +27,16 @@ describe('base.css', () => {
 		}
 	})
 
-	it('only animates entrances (no *-out keyframes)', () => {
-		expect(css).not.toMatch(/@keyframes [\w-]+-out\b/)
+	it('animates entrances, and only overlays animate out', () => {
+		const exits = [...css.matchAll(/@keyframes ([\w-]+-out)\b/g)].map((match) => match[1])
+		expect(exits.sort()).toEqual(['au-drawer-out', 'au-fade-out', 'au-pop-out', 'au-sheet-out'])
+	})
+
+	it('lets exits leave from wherever the overlay is (a half-dragged sheet)', () => {
+		for (const block of css.split('@keyframes').slice(1).filter((entry) => /^ [\w-]+-out\b/.test(entry))) {
+			const body = block.slice(0, block.indexOf('\n}'))
+			expect(body).not.toMatch(/^\s*(from|0%)\s*\{/m)
+		}
 	})
 
 	it('uses token variables, never raw easings or colours', () => {

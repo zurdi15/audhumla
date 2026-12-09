@@ -54,7 +54,8 @@ export function useFocusTrap(
 	})
 
 	listen(container, 'keydown', (event) => {
-		if (event.key !== 'Tab' || !active.value || !container.value) return
+		// A menu takes Tab to close itself; the trap leaves a handled Tab alone.
+		if (event.key !== 'Tab' || event.defaultPrevented || !active.value || !container.value) return
 		const items = tabbables(container.value)
 		const first = items[0]
 		const last = items.at(-1)
