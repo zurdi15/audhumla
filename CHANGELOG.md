@@ -3,6 +3,55 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.6.0 - 2026-12-10
+
+A bottom nav that holds on a real phone, steps that move as one line, and uploads that show
+they are alive.
+
+### Added
+
+- `AuDropzone`: where files come in. A large target that opens the system picker and takes
+  files dropped on it; pressed, or with files dragged over it, it lights up with the accent
+  instead of shrinking under the thumb. `compact` makes it one row once files are in.
+- `AuProgress` `live`: a light sweeps along the filled part now and then (`animate-sheen`,
+  `au-sheen`), so a long transfer that moves slowly still shows it is alive. The light is a
+  shared core value, `--au-sheen`.
+- `useRate`: the smoothed pace of a growing count (bytes sent) and the time left at that
+  pace. A stalled count decays towards 0, so a stuck transfer reads as stuck.
+- `formatBytes`, `formatRate` and `formatDuration`: sizes ("4,8 MB", powers of 1000), speeds
+  ("12,3 MB/s") and lengths of time ("1 h 5 min") through `Intl`, in the locale passed.
+  `{ estimate: true }` steps a time left by 5 s under a minute.
+- `--au-dock-height`: the bottom nav's height wherever it is on screen, published by
+  `AuBottomNav` next to `--au-dock-bottom`.
+- `au-accent-press` takes `data-au-lit`, to hold the light while something else goes on.
+
+### Changed
+
+- `AuBottomNav` with `:fixed="false"` sits in the flow (it no longer shrinks in a flex
+  column) and publishes only `--au-dock-height`: it covers none of the scroller, so
+  `--au-dock-bottom` stays 0. The README shows the frame it is meant for: `fixed inset-0`,
+  one scroller, the nav after it. That layout ends the scroller exactly at the nav, where a
+  `100dvh` frame under a fixed nav could disagree with it on a phone and slip a sticky
+  `AuActionBar` behind it.
+- `au-safe-pb` and `au-float-bottom` clear `--au-dock-height` rather than `--au-dock-bottom`.
+  With a fixed nav the two are the same; with one in the flow, toasts still clear it and a
+  bar above it leaves the home indicator to it.
+- `AuSteps` above or below the labels: every step is an equal column of one grid, so a label
+  on two lines no longer pushes its marker out of line, and each gap has one whole line that
+  fills from its marker to the next in one stroke before the next marker lights up. A
+  finished step of a `navigable` flow gets a button laid over it instead of becoming one.
+- `au-accent-press` lights up at once and fades back over `dur-slower`, so a quick tap that
+  opens a picker on top is seen to have landed.
+
+### Fixed
+
+- `AuSteps` lines started from the middle of the gap: finishing a step turned it from a span
+  into a button, Vue rebuilt its marker and its half of the line, and they jumped to their new
+  state. The same elements now change state in place, so the check pops and the line fills.
+- The number in an `AuSteps` marker turned to the accent before its line had filled.
+- `AuActionBar` paints under the bottom nav again (`z-sticky`): 0.5.1 lifted it to the nav's
+  layer, which changed nothing visible and left the bar on top wherever the two overlap.
+
 ## 0.5.1 - 2026-12-10
 
 Shared fixes for mobile action chrome, stepper motion and press feedback.

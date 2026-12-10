@@ -36,6 +36,9 @@ export const core = {
 	radius: {
 		pill: '9999px',
 	},
+	// A light passing over a coloured fill (a progress bar at work). White in every theme and
+	// scheme: every accent and state fill is a colour a light reads on.
+	sheen: 'oklch(1 0 0 / 0.42)',
 } as const
 
 /**

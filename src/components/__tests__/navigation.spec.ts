@@ -15,6 +15,7 @@ describe('AuBottomNav', () => {
 	afterEach(() => {
 		vi.restoreAllMocks()
 		document.documentElement.style.removeProperty('--au-dock-bottom')
+		document.documentElement.style.removeProperty('--au-dock-height')
 	})
 
 	it('marks the section on screen and slides its pill there', () => {
@@ -65,11 +66,25 @@ describe('AuBottomNav', () => {
 		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ height: 64.75 } as DOMRect)
 		const nav = mount(AuBottomNav, { props: { items, active: 'organize' } })
 		const root = document.documentElement.style
+		expect(nav.classes()).toEqual(expect.arrayContaining(['fixed', 'bottom-0']))
+		expect(root.getPropertyValue('--au-dock-height')).toBe('64.75px')
 		expect(root.getPropertyValue('--au-dock-bottom')).toBe('64.75px')
 		nav.unmount()
+		expect(root.getPropertyValue('--au-dock-height')).toBe('')
 		expect(root.getPropertyValue('--au-dock-bottom')).toBe('')
 
 		mount(AuBottomNav, { props: { items, active: 'organize', dock: false } })
+		expect(root.getPropertyValue('--au-dock-height')).toBe('')
+		expect(root.getPropertyValue('--au-dock-bottom')).toBe('')
+	})
+
+	it('in the flow, covers none of the page: only its height is published', () => {
+		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ height: 64.75 } as DOMRect)
+		const nav = mount(AuBottomNav, { props: { items, active: 'organize', fixed: false } })
+		const root = document.documentElement.style
+		expect(nav.classes()).not.toContain('fixed')
+		expect(nav.classes()).toContain('shrink-0')
+		expect(root.getPropertyValue('--au-dock-height')).toBe('64.75px')
 		expect(root.getPropertyValue('--au-dock-bottom')).toBe('')
 	})
 })

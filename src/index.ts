@@ -28,6 +28,7 @@ export { useBreakpoints, useMediaQuery, useReducedMotion } from './behaviors/use
 export { isAppleDevice } from './behaviors/platform'
 export { useRovingFocus, type RovingOrientation, type UseRovingFocusOptions } from './behaviors/useRovingFocus'
 export { useSwipeDismiss, type SwipeDismiss, type UseSwipeDismissOptions } from './behaviors/useSwipeDismiss'
+export { useRate, type Rate, type UseRateOptions } from './behaviors/useRate'
 export { useVirtualRows, type UseVirtualRowsOptions, type VirtualRows } from './behaviors/useVirtualRows'
 
 export {
@@ -41,4 +42,5 @@ export {
 } from './i18n'
 
 export { cn } from './utils/cn'
+export { formatBytes, formatDuration, formatRate } from './utils/format'
 export { matchesSearch, normalizeForSearch } from './utils/search'

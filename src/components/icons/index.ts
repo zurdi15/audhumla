@@ -56,3 +56,8 @@ export const PlusGlyph = glyph('PlusGlyph', [
 	['path', { d: 'M5 12h14' }],
 	['path', { d: 'M12 5v14' }],
 ])
+export const UploadGlyph = glyph('UploadGlyph', [
+	['path', { d: 'M12 15V3' }],
+	['path', { d: 'm7 8 5-5 5 5' }],
+	['path', { d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' }],
+])

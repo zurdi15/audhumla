@@ -70,7 +70,7 @@ import { Save } from '@lucide/vue'
 | Group | Components |
 | --- | --- |
 | Actions | `AuButton` `AuIconButton` `AuIcon` `AuSpinner` `AuKbd` |
-| Forms | `AuField` `AuInput` `AuTextarea` `AuCheckbox` `AuRadioGroup` + `AuRadio` `AuSwitch` `AuSegmented` |
+| Forms | `AuField` `AuInput` `AuTextarea` `AuCheckbox` `AuRadioGroup` + `AuRadio` `AuSwitch` `AuSegmented` `AuDropzone` |
 | Display | `AuChip` `AuCard` `AuAlert` `AuDisclosure` `AuCollapse` `AuMarquee` `AuBreakText` `AuEmptyState` `AuSkeleton` `AuProgress` `AuProgressRing` `AuAvatar` `AuAvatarStack` `AuSeparator` `AuSectionHeading` |
 | Layout | `AuActionBar` `AuSteps` `AuBottomNav` |
 | Overlays | `AuDialog` `AuDrawer` `AuPopover` `AuAdaptivePopover` `AuMenu` `AuTooltip` `AuToaster` + `toast()` `AuConfirmHost` + `confirm()` |
@@ -93,24 +93,39 @@ They all follow the same conventions:
 - A busy `AuButton` keeps its size: the spinner takes its icon's place, or covers the
   label when it has none. The `loader`, `icon` and `icon-end` slots take your own.
 
-On phones, `AuBottomNav` holds the app's main sections: equal items pinned to the bottom,
-with a pill that travels to the section on screen. Give it `:as="RouterLink"` and a `to` per
-item; a `badge` (a dot or a short count) sits on an item's icon. While it shows, it
-publishes its own height, safe area included, as `--au-dock-bottom`; hide it from `sm` up
-with a class (`class="sm:hidden"`) and the dock goes back to 0.
+On phones, `AuBottomNav` holds the app's main sections: equal items at the bottom, with a
+pill that travels to the section on screen. Give it `:as="RouterLink"` and a `to` per item;
+a `badge` (a dot or a short count) sits on an item's icon. Hide it from `sm` up with a class
+(`class="sm:hidden"`).
+
+Build the app's frame on the box fixed chrome uses (`fixed inset-0`), with one scroller and
+the nav in the flow after it (`:fixed="false"`). The scroller then ends exactly where the
+nav starts, whatever the browser's toolbar does. A frame sized in `100dvh` with the nav
+fixed over it can disagree with the nav on a phone, while the toolbar slides or with the
+address bar at the bottom, and whatever sticks to the bottom of the scroller slips behind
+the nav or leaves a gap above it.
 
 ```vue
-<AuBottomNav
-  class="sm:hidden"
-  :items="[{ value: 'trips', label: 'Trips', icon: Map, to: { name: 'trips' } }, …]"
-  :active="route.name"
-  :as="RouterLink"
-/>
+<div class="fixed inset-0 flex flex-col">
+  <main class="min-h-0 flex-1 overflow-y-auto">…</main>
+  <AuBottomNav
+    class="sm:hidden"
+    :fixed="false"
+    :items="[{ value: 'trips', label: 'Trips', icon: Map, to: { name: 'trips' } }, …]"
+    :active="route.name"
+    :as="RouterLink"
+  />
+</div>
 ```
 
+While it shows, the nav publishes its height, safe area included, as `--au-dock-height`:
+toasts clear it and the home indicator is left to it. Fixed over the page (the default), it
+also publishes `--au-dock-bottom`, the part of the scroller it covers, for the page and a
+sticky bar to clear; in the flow it covers nothing and that stays 0.
+
 A screen whose actions should stay within reach ends with an `AuActionBar`. It sticks to the
-bottom of the scroller, right on top of whatever sits in `--au-dock-bottom` (an
-`AuBottomNav`, or the height of the app's own chrome, safe area included), and leave no
+bottom of the scroller, right on top of whatever sits in `--au-dock-bottom` (a fixed
+`AuBottomNav`, or the height of the app's own fixed chrome, safe area included), and leave no
 padding after the bar, or it jumps when the scroll reaches the end. Its `start` slot holds a
 Back button or a count, and its `status` slot a short line about the actions, which gets a
 row of its own on phones:
@@ -130,6 +145,34 @@ it does not fit, it scrolls past in a loop instead of truncating or wrapping. Wh
 wrap instead, `AuBreakText` shows it whole and breaks it right after its separators
 (`PXL_20261210_` / `183245123.jpg`) before breaking it anywhere.
 
+`AuSteps` shows where a multi-step flow stands. Moving on, the line from the step behind
+fills in one stroke from its marker to the next, and then the next marker lights up; going
+back, the line retracts first. With `navigable`, finished steps take the user back to them.
+
+Files come in through an `AuDropzone`: a large target that opens the system picker and takes
+files dropped on it, lighting up with the accent while pressed or while files are dragged
+over it. Once files are in, `compact` makes it one row.
+
+```vue
+<AuDropzone label="Add photos and videos" hint="or drop them here" accept="image/*,video/*" :compact="hasFiles" @files="enqueue" />
+```
+
+A long transfer should never look stuck: give its `AuProgress` `live` while it moves (a
+light sweeps along the filled part now and then), measure its pace with `useRate`, and write
+it with the formatters, in the reader's language:
+
+```ts
+import { formatBytes, formatDuration, formatRate, useRate } from 'audhumla'
+
+const { rate, remaining } = useRate(() => sentBytes.value, { active: uploading, total: totalBytes })
+// "240 MB of 1.6 GB · 12.3 MB/s · ~2 min left"
+const line = computed(() => [
+  `${formatBytes(sentBytes.value, locale)} of ${formatBytes(totalBytes, locale)}`,
+  formatRate(rate.value, locale),
+  `~${formatDuration(remaining.value ?? 0, locale, { estimate: true })} left`,
+].join(' · '))
+```
+
 `AuDisclosure` unfolds its details; for an expandable piece with a trigger of its own (a
 whole card), `AuCollapse` is that same unfolding panel on its own:
 
@@ -143,9 +186,10 @@ Utilities for an app's own markup, from `base.css`:
 | Utility | What it does |
 | --- | --- |
 | `au-press` | An element that is not an `AuButton` (a card, a row, a chip) gives a little under the finger |
-| `au-dock-pb` | The end of a page that scrolls under an `AuBottomNav`: room for it and a breath, or only the dock when the page ends in an `AuActionBar` |
-| `au-safe-pb` | Bottom padding that clears the home indicator, unless the dock already does |
-| `au-float-bottom` | Bottom offset for what floats over the page, clear of the dock and an action bar |
+| `au-accent-press` | A large target lights up with the accent when pressed, and fades back slowly; `data-au-lit` holds the light |
+| `au-dock-pb` | The end of the page in the scroller: room for a fixed `AuBottomNav` (none in the flow) and a breath, or nothing more when the page ends in an `AuActionBar` |
+| `au-safe-pb` | Bottom padding that clears the home indicator, unless a bottom nav below already does |
+| `au-float-bottom` | Bottom offset for what floats over the page, clear of the bottom nav and an action bar |
 | `au-no-scrollbar` | A row that scrolls sideways with no scrollbar |
 | `au-stagger` | Children rise in one after another (set `--i` on each) |
 
@@ -204,6 +248,11 @@ The composables the components are built on, for an app's own pieces:
 | `useBreakpoints` `useMediaQuery` `useReducedMotion` | Media queries, at the widths of Tailwind's `md` and `lg` |
 | `usePageCovered` | Whether a layer covers the page, including its exit animation |
 | `useVirtualRows` | Renders only the rows of a long list on screen; rows may differ in height |
+| `useRate` | The smoothed pace of a growing count (bytes sent) and the time left at that pace |
+
+And plain functions: `formatBytes`, `formatRate` and `formatDuration` write sizes ("4,8 MB",
+powers of 1000), speeds ("12,3 MB/s") and lengths of time ("1 h 5 min") through `Intl`, in
+the locale you pass.
 
 ### Light, dark and system
 

@@ -34,16 +34,20 @@ English: code, comments, docs, commits and the CHANGELOG.
 - **Motion:** `transform`/`opacity` only, durations and easings from tokens. Keyframes are
   for entrances; overlays also animate out (a sheet that vanishes in place breaks the sense of
   a physical panel), and their `-out` keyframes have only a `to` frame, so a half-dragged
-  sheet leaves from where it is. The other keyframes are the loops: loading (`animate-spin`,
-  `animate-pulse`, `animate-indeterminate`) and a line too long for its box
-  (`animate-marquee`). The one layout property that moves is a disclosure's row
-  (`grid-template-rows` from `0fr`): details that unfold have no transform equivalent.
+  sheet leaves from where it is. The other keyframes are the loops: work going on
+  (`animate-spin`, `animate-pulse`, `animate-indeterminate`, the `animate-sheen` of a live
+  progress bar) and a line too long for its box (`animate-marquee`). The one layout property
+  that moves is a disclosure's row (`grid-template-rows` from `0fr`): details that unfold
+  have no transform equivalent.
 - **Every change of state moves.** A control that toggles, selects or presses answers with a
   transition, not a keyframe, so a change midway reverses from where it is: presses scale
   down (`active:scale-*`), what appears pops with `ease-bounce` (a check, a radio dot, a
-  segmented thumb sliding over), what follows travels with `ease-spring`. One
-  `prefers-reduced-motion` block, in `base.css`; a spinner or an indeterminate bar carries
-  `data-au-motion="essential"` so it slows down there instead of stopping.
+  segmented thumb sliding over), what follows travels with `ease-spring`. Keep the same
+  elements across states (lay a button over, toggle `disabled`); never swap the tag with
+  `<component :is>`: Vue rebuilds what it swaps, and the new element takes its state without
+  a transition. One `prefers-reduced-motion` block, in `base.css`; a spinner or an
+  indeterminate bar carries `data-au-motion="essential"` so it slows down there instead of
+  stopping.
 - **Class strings live under `src/components/`.** It is the only folder an app's Tailwind scans
   in `dist`, so a utility written anywhere else never reaches the app's CSS.
 - **One root element, no comment at the template root.** A root comment survives in dev

@@ -21,9 +21,15 @@ export interface AuBottomNavItem<V extends string = string> {
 }
 
 /**
- * The app's main sections on a phone: a bar of equal items pinned to the bottom of the
- * screen. A pill slides behind the icon of the section on screen, so moving between
- * sections travels instead of blinking.
+ * The app's main sections on a phone: a bar of equal items at the bottom of the screen. A
+ * pill slides behind the icon of the section on screen, so moving between sections travels
+ * instead of blinking.
+ *
+ * In an app frame that fills the screen (`fixed inset-0 flex flex-col`), put it in the flow
+ * after the scroller with `:fixed="false"`: the scroller then ends exactly where the nav
+ * starts, so a sticky AuActionBar sits on it by construction. Fixed over a page sized in
+ * `dvh`, the two can disagree on a phone while the browser's toolbar slides (or with the
+ * address bar at the bottom), and the bar slips behind the nav.
  */
 const props = withDefaults(
 	defineProps<{
@@ -32,11 +38,16 @@ const props = withDefaults(
 		active?: T
 		/** Renders every item: a router link component. Without it, `a` with `href`, else `button`. */
 		as?: string | Component
-		/** Pinned to the bottom of the viewport. Off, it stays where the app puts it. */
+		/**
+		 * Pinned over the bottom of the viewport. Off, it stays in the flow where the app puts
+		 * it (the end of a full-screen flex column), which is the steadier layout on phones.
+		 */
 		fixed?: boolean
 		/**
-		 * Publishes its height as `--au-dock-bottom`, so sticky action bars sit right on top
-		 * of it and toasts clear it. Hidden (`display: none` at a breakpoint), it publishes nothing.
+		 * Publishes its height as `--au-dock-height`, so toasts clear it and the home indicator
+		 * is left to it; fixed, also as `--au-dock-bottom`, the part of the page it covers, so
+		 * the content and a sticky action bar clear it. Hidden (`display: none` at a
+		 * breakpoint), it publishes nothing.
 		 */
 		dock?: boolean
 		/** Names the navigation. Default: "Navigation". */
@@ -67,15 +78,19 @@ function linkAttrs(item: AuBottomNavItem<T>): Record<string, unknown> {
 }
 
 const root = ref<HTMLElement | null>(null)
-let release: (() => void) | undefined
+let releases: (() => void)[] = []
 function track() {
-	release?.()
-	release = undefined
-	if (props.dock && root.value) release = publishHeight('--au-dock-bottom', root.value)
+	for (const release of releases) release()
+	releases = []
+	if (!props.dock || !root.value) return
+	releases.push(publishHeight('--au-dock-height', root.value))
+	if (props.fixed) releases.push(publishHeight('--au-dock-bottom', root.value))
 }
 onMounted(track)
-watch(() => props.dock, track, { flush: 'post' })
-onScopeDispose(() => release?.())
+watch(() => [props.dock, props.fixed], track, { flush: 'post' })
+onScopeDispose(() => {
+	for (const release of releases) release()
+})
 </script>
 
 <template>
@@ -85,7 +100,7 @@ onScopeDispose(() => release?.())
 		data-au-bottom-nav
 		:class="cn(
 			'border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]',
-			fixed && 'fixed inset-x-0 bottom-0 z-nav',
+			fixed ? 'fixed inset-x-0 bottom-0 z-nav' : 'shrink-0',
 			props.class,
 		)"
 	>

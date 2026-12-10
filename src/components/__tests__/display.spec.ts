@@ -153,6 +153,17 @@ describe('loading and progress', () => {
 		expect(mount(AuProgress, { props: { value: 3, size: 'md' } }).classes()).toContain('h-2')
 	})
 
+	it('sweeps a light along the filled part while live', () => {
+		const still = mount(AuProgress, { props: { value: 40 } })
+		expect(still.find('[data-au-progress-sheen]').exists()).toBe(false)
+		const live = mount(AuProgress, { props: { value: 40, live: true } })
+		const fill = live.element.firstElementChild as HTMLElement
+		// Inside the scaled fill, clipped to it: the light crosses only what is done.
+		expect(fill.className).toContain('overflow-hidden')
+		expect(fill.style.transform).toBe('scaleX(0.4)')
+		expect(live.get('[data-au-progress-sheen]').classes()).toEqual(expect.arrayContaining(['animate-sheen', 'au-sheen']))
+	})
+
 	it('the ring draws its fraction', () => {
 		const ring = mount(AuProgressRing, { props: { value: 50 } })
 		const [, arc] = ring.findAll('circle')
@@ -202,7 +213,7 @@ describe('AuActionBar', () => {
 	it('sticks above the dock and marks itself for the layout', () => {
 		const bar = mount(AuActionBar, { slots: { default: '<button>Next</button>' } })
 		expect(bar.attributes()).toHaveProperty('data-au-action-bar')
-		expect(bar.classes()).toEqual(expect.arrayContaining(['sticky', 'bottom-(--au-dock-bottom)', 'z-nav', 'justify-end', 'au-safe-pb']))
+		expect(bar.classes()).toEqual(expect.arrayContaining(['sticky', 'bottom-(--au-dock-bottom)', 'z-sticky', 'justify-end', 'au-safe-pb']))
 		const plain = mount(AuActionBar, { props: { sticky: false, align: 'between', as: 'footer' } })
 		expect(plain.element.tagName).toBe('FOOTER')
 		expect(plain.classes()).not.toContain('sticky')
@@ -297,9 +308,29 @@ describe('AuSteps', () => {
 		const wrapper = mount(AuSteps, { props: { steps, current: 'destination', navigable: true } })
 		const buttons = wrapper.findAll('button')
 		expect(buttons).toHaveLength(1)
+		// Laid over the step, it carries the name; the visible label is not read twice.
+		expect(buttons[0]!.text()).toBe('Files, done')
+		expect(wrapper.findAll('li')[0]!.get('[aria-hidden="true"]').text()).toContain('Files')
 		await buttons[0]!.trigger('click')
 		expect(wrapper.emitted('select')).toEqual([['files']])
 		expect(mount(AuSteps, { props: { steps, current: 'destination' } }).find('button').exists()).toBe(false)
+	})
+
+	it('moves to the next step in place: the same marker and line change state, nothing is rebuilt', async () => {
+		const wrapper = mount(AuSteps, { props: { steps, current: 'files', navigable: true } })
+		const line = wrapper.get('[data-au-steps-line] .origin-left').element
+		const marker = wrapper.findAll('li')[0]!.get('.size-6').element
+		expect(line.classList.contains('scale-x-0')).toBe(true)
+		await wrapper.setProps({ current: 'destination' })
+		// Rebuilt elements would take their new state without a transition.
+		expect(wrapper.get('[data-au-steps-line] .origin-left').element).toBe(line)
+		expect(wrapper.findAll('li')[0]!.get('.size-6').element).toBe(marker)
+		expect(line.classList.contains('scale-x-100')).toBe(true)
+		expect(wrapper.findAll('li')[0]!.find('button').exists()).toBe(true)
+		// Nor when the flow stops being navigable (a job running).
+		await wrapper.setProps({ current: 'review', navigable: false })
+		expect(wrapper.get('[data-au-steps-line] .origin-left').element).toBe(line)
+		expect(wrapper.find('button').exists()).toBe(false)
 	})
 
 	it('shows every step as done once the flow is complete', () => {
@@ -307,21 +338,30 @@ describe('AuSteps', () => {
 		expect(wrapper.findAll('li').every((item) => item.text().includes('done'))).toBe(true)
 	})
 
-	it('puts the labels above their markers, with the line between two markers split across both', () => {
+	it('puts the labels above their markers, with one whole line from each marker to the next', () => {
 		const wrapper = mount(AuSteps, { props: { steps, current: 'destination' } })
 		const first = wrapper.findAll('li')[0]!
 		const column = first.get(':scope > *')
-		expect(column.classes()).toContain('flex-col')
+		// Each step is a subgrid column: the labels share a row, so the markers stay in line.
+		expect(column.classes()).toEqual(expect.arrayContaining(['grid', 'grid-rows-subgrid']))
 		expect(column.element.firstElementChild?.textContent).toContain('Files')
+		expect(column.element.firstElementChild?.classList.contains('row-start-1')).toBe(true)
 		// Every label stays on screen: there is room for them above the markers.
 		expect(wrapper.html()).not.toContain('max-sm:sr-only')
-		const fillsFromNextMarker = wrapper.findAll('.origin-right')
-		const fillsFromPreviousMarker = wrapper.findAll('.origin-left')
-		// Files → Destination is filled in both halves; Destination → Review is not.
-		expect(fillsFromNextMarker.map((fill) => fill.classes().includes('scale-x-100'))).toEqual([false, true, false])
-		expect(fillsFromPreviousMarker.map((fill) => fill.classes().includes('scale-x-100'))).toEqual([true, false, false])
-		// The first line leaving a marker has no edge before it, the last none after it.
-		expect(first.find('.invisible').exists()).toBe(true)
+		// One line per gap, none after the last step, each filling from its own marker.
+		const lines = wrapper.findAll('[data-au-steps-line]')
+		expect(lines).toHaveLength(2)
+		expect(lines.map((line) => line.get('.origin-left').classes().includes('scale-x-100'))).toEqual([true, false])
+		expect(wrapper.findAll('li')[2]!.find('[data-au-steps-line]').exists()).toBe(false)
+		// Moving on lights the next marker once its line has filled.
+		expect(wrapper.findAll('li')[1]!.html()).toContain('delay-slow')
+	})
+
+	it('puts the labels below their markers on request', () => {
+		const wrapper = mount(AuSteps, { props: { steps, current: 'files', labelPosition: 'bottom' } })
+		const column = wrapper.findAll('li')[0]!.get(':scope > *')
+		expect(column.element.firstElementChild?.classList.contains('row-start-2')).toBe(true)
+		expect(column.element.lastElementChild?.classList.contains('row-start-1')).toBe(true)
 	})
 
 	it('keeps labels after the markers on request, collapsed on small screens', () => {

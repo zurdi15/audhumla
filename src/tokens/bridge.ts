@@ -51,12 +51,13 @@ export function tailwindBridge(componentSources: string): string {
 		`\t--animate-sheet-out: au-sheet-out ${v('dur-base')} ${v('ease-in-out')} both;`,
 		`\t--animate-drawer-out: au-drawer-out ${v('dur-base')} ${v('ease-in-out')} both;`,
 		'',
-		'\t/* The two loops: loading indicators, never decoration. */',
+		'\t/* The loops: work going on (spin, pulse, indeterminate, sheen) and a line too long for its box (marquee); never decoration. */',
 		'\t--animate-spin: au-spin 800ms linear infinite;',
 		`\t--animate-pulse: au-pulse 1.6s ${v('ease-in-out')} infinite;`,
 		`\t--animate-indeterminate: au-indeterminate 1.4s ${v('ease-in-out')} infinite;`,
 		// The duration is a fallback: AuMarquee sets it from the length of what scrolls.
 		'\t--animate-marquee: au-marquee 12s linear infinite;',
+		`\t--animate-sheen: au-sheen 2s ${v('ease-in-out')} infinite;`,
 		'}',
 		'',
 		// static: Tailwind only emits theme variables it sees used, and a size read

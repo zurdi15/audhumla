@@ -19,11 +19,14 @@
 
 @layer base {
 	/*
-	 * Height of app chrome fixed over the bottom of the scrolling area, such as a
-	 * phone's bottom nav. AuActionBar sticks right above it; the app sets it
-	 * wherever that chrome is shown.
+	 * A phone's bottom nav, published by AuBottomNav. --au-dock-height is its height wherever
+	 * it is on screen: the home indicator is behind it and floating toasts clear it.
+	 * --au-dock-bottom is how much of it covers the bottom of the scrolling area, so content
+	 * and a sticky AuActionBar clear it: all of it when the nav is fixed over the page, none
+	 * when it sits in the flow after the scroller.
 	 */
 	:root {
+		--au-dock-height: 0px;
 		--au-dock-bottom: 0px;
 
 		/* Set by a mounted sticky AuActionBar: what floats over the bottom (toasts) clears it. */
@@ -95,21 +98,22 @@
 	}
 }
 
-/* Bottom padding that clears the home indicator, unless chrome below (--au-dock-bottom) already does. */
+/* Bottom padding that clears the home indicator, unless a bottom nav below (--au-dock-height) already does. */
 @utility au-safe-pb {
-	padding-block-end: max(calc(var(--spacing) * 3), calc(env(safe-area-inset-bottom) - var(--au-dock-bottom)));
+	padding-block-end: max(calc(var(--spacing) * 3), calc(env(safe-area-inset-bottom) - var(--au-dock-height)));
 }
 
-/* Bottom offset of what floats over the content (toasts): clear of the dock and of a sticky action bar. */
+/* Bottom offset of what floats over the content (toasts): clear of the bottom nav and of a sticky action bar. */
 @utility au-float-bottom {
-	inset-block-end: calc(var(--au-dock-bottom) + var(--au-action-bar-height) + var(--spacing) * 6);
+	inset-block-end: calc(var(--au-dock-height) + var(--au-action-bar-height) + var(--spacing) * 6);
 }
 
 /*
- * Paints the canvas a little below a docked bar. A sticky bar and the fixed nav under it are
+ * Paints the canvas a little below a docked bar. Over a fixed nav, a sticky bar and the nav are
  * placed by different layers while scrolling, and at a fractional pixel ratio they can round
  * apart, opening a hairline through which the content shows. A shadow adds no scrollable
- * overflow, so the bar does not gain a gap at the end of the scroll.
+ * overflow, so the bar does not gain a gap at the end of the scroll. Over a nav in the flow
+ * the scroller clips it: there is nothing to cover.
  */
 @utility au-dock-skirt {
 	box-shadow: 0 calc(var(--spacing) * 2) 0 var(--au-canvas);
@@ -141,22 +145,31 @@
 }
 
 /*
- * Press feedback for a primary action that should light up rather than move,
- * such as a full-width upload target.
+ * Press feedback for a large target that should light up rather than move (a whole card
+ * shrinking under the thumb reads as the layout giving way). It lights up at once and fades
+ * out slowly, so even a quick tap that opens something on top is seen to have landed.
+ * `data-au-lit` holds the same light while something else is going on (files dragged over).
  */
 @utility au-accent-press {
-	transition:
-		background-color var(--au-dur-fast) var(--au-ease-out),
-		border-color var(--au-dur-fast) var(--au-ease-out),
-		color var(--au-dur-fast) var(--au-ease-out),
-		box-shadow var(--au-dur-fast) var(--au-ease-out);
+	transition-property: background-color, border-color, color, box-shadow;
+	transition-duration: var(--au-dur-slower);
+	transition-timing-function: var(--au-ease-out);
 
-	&:active:not(:disabled) {
+	&:is(:active:not(:disabled), [data-au-lit]) {
 		background-color: var(--au-accent-subtle);
 		border-color: var(--au-accent);
 		color: var(--au-accent);
 		box-shadow: var(--au-shadow-glow);
+		transition-duration: var(--au-dur-fast);
 	}
+}
+
+/*
+ * A light sweeping along a bar while work goes on (AuProgress `live`), so a long transfer
+ * that moves slowly still shows it is alive. Paired with animate-sheen.
+ */
+@utility au-sheen {
+	background-image: linear-gradient(90deg, transparent, var(--au-sheen), transparent);
 }
 
 /* A row that scrolls sideways with no scrollbar: the item cut at the edge already says there is more. */
@@ -308,6 +321,21 @@
 
 	100% {
 		transform: translateX(calc(-50% * var(--au-marquee-dir, 1)));
+	}
+}
+
+/*
+ * The sweep of au-sheen, on an element half as wide as the bar: from off its start to off its
+ * end, then a rest. Frozen, it sits off the bar and shows nothing.
+ */
+@keyframes au-sheen {
+	0% {
+		transform: translateX(calc(-100% * var(--au-sheen-dir, 1)));
+	}
+
+	60%,
+	100% {
+		transform: translateX(calc(200% * var(--au-sheen-dir, 1)));
 	}
 }
 

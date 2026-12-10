@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 
 import {
 	AuAlert,
@@ -22,6 +22,8 @@ import {
 	AuBreakText,
 	AuCollapse,
 } from '../components'
+import { useRate } from '../behaviors/useRate'
+import { formatBytes, formatDuration, formatRate } from '../utils/format'
 import { CheckGlyph, InfoGlyph, SuccessGlyph, WarningGlyph } from '../components/icons'
 
 const meta = {
@@ -114,6 +116,7 @@ export const EmptyAndLoading: Story = {
 				</div>
 				<div class="grid gap-3">
 					<AuProgress :value="35" label="Upload" />
+					<AuProgress :value="18" live size="md" label="A large video, uploading" />
 					<AuProgress :value="80" tone="success" label="Disk" />
 					<div class="flex items-center gap-3 text-accent">
 						<AuProgressRing :value="25" label="Quarter" />
@@ -288,3 +291,39 @@ export const BreakText: Story = {
 		`,
 	}),
 }
+
+/**
+ * A transfer that shows it is alive: the bar's light sweeps along what is done, the pace and
+ * the time left come from `useRate` and read through the formatters.
+ */
+export const Transfer: Story = {
+	render: () => ({
+		components: { AuProgress },
+		setup: () => {
+			const total = 1_600_000_000
+			const sent = ref(240_000_000)
+			const timer = setInterval(() => {
+				sent.value = sent.value >= total ? 0 : sent.value + 6_000_000 + Math.random() * 4_000_000
+			}, 400)
+			onBeforeUnmount(() => clearInterval(timer))
+			const { rate, remaining } = useRate(sent, { total })
+			const line = computed(() =>
+				[
+					`${formatBytes(sent.value, 'en')} of ${formatBytes(total, 'en')}`,
+					rate.value > 0 ? formatRate(rate.value, 'en') : undefined,
+					remaining.value === undefined ? undefined : `~${formatDuration(remaining.value, 'en', { estimate: true })} left`,
+				]
+					.filter(Boolean)
+					.join(' · '),
+			)
+			return { sent, total, line }
+		},
+		template: `
+			<div class="${page} max-w-md">
+				<AuProgress :value="sent" :max="total" live size="md" label="VID_0042.mp4" />
+				<p class="au-metric text-xs text-ink-muted">{{ line }}</p>
+			</div>
+		`,
+	}),
+}
+

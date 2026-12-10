@@ -1,7 +1,7 @@
 /**
- * The height of chrome pinned to the bottom of the screen, published on the root as a
- * custom property for whatever has to clear it: `--au-dock-bottom` from a bottom nav,
- * `--au-action-bar-height` from a sticky action bar.
+ * The height of chrome at the bottom of the screen, published on the root as a custom
+ * property for whatever has to clear it: `--au-dock-height` and `--au-dock-bottom` from a
+ * bottom nav, `--au-action-bar-height` from a sticky action bar.
  *
  * Measured rather than declared: a border of 1px renders thinner at a fractional pixel
  * ratio, and a declared height that is off by that much leaves a seam between the nav and

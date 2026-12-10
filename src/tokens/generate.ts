@@ -73,6 +73,7 @@ function coreDeclarations(): Declarations {
 		[`--${PREFIX}-stagger-step`, core.stagger.step],
 		...Object.entries(core.z).map(([key, value]): [string, string] => [`--${PREFIX}-z-${key}`, value]),
 		[`--${PREFIX}-radius-pill`, core.radius.pill],
+		[`--${PREFIX}-sheen`, core.sheen],
 	]
 }
 

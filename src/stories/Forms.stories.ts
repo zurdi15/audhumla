@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { ref } from 'vue'
 
-import { AuCheckbox, AuField, AuInput, AuRadio, AuRadioGroup, AuSegmented, AuSwitch, AuTextarea } from '../components'
+import { AuCheckbox, AuDropzone, AuField, AuInput, AuRadio, AuRadioGroup, AuSegmented, AuSwitch, AuTextarea } from '../components'
 import { InfoGlyph } from '../components/icons'
 
 const meta = {
@@ -107,3 +107,22 @@ export const Segmented: Story = {
 		`,
 	}),
 }
+
+/**
+ * Where files come in. Pressed, or with files dragged over it, it lights up with the accent;
+ * once files are in, `compact` makes it one row.
+ */
+export const Dropzone: Story = {
+	render: () => ({
+		components: { AuDropzone },
+		setup: () => ({ picked: ref<string[]>([]) }),
+		template: `
+			<div class="${page}">
+				<AuDropzone label="Add photos and videos" hint="or drop them here" accept="image/*,video/*" @files="(files) => (picked = files.map((file) => file.name))" />
+				<AuDropzone label="Add more" compact @files="(files) => (picked = files.map((file) => file.name))" />
+				<p v-if="picked.length" class="au-metric text-xs text-ink-muted">{{ picked.join(', ') }}</p>
+			</div>
+		`,
+	}),
+}
+

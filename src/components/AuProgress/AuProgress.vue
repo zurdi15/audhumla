@@ -10,13 +10,18 @@ const props = withDefaults(
 		max?: number
 		/** Work under way with no measure yet: a segment crosses the track. */
 		indeterminate?: boolean
+		/**
+		 * Work under way that moves slowly (a large upload): a light sweeps along the filled
+		 * part now and then, so the bar shows it is alive between two steps of the value.
+		 */
+		live?: boolean
 		size?: 'sm' | 'md'
 		/** Names the bar; leave it out only when visible text next to it already does. */
 		label?: string
 		tone?: 'accent' | 'success' | 'warning' | 'danger'
 		class?: HTMLAttributes['class']
 	}>(),
-	{ value: undefined, max: 100, indeterminate: false, size: 'sm', label: undefined, tone: 'accent', class: undefined },
+	{ value: undefined, max: 100, indeterminate: false, live: false, size: 'sm', label: undefined, tone: 'accent', class: undefined },
 )
 
 const unknown = computed(() => props.indeterminate || props.value === undefined)
@@ -49,8 +54,19 @@ const TONES = {
 		/>
 		<div
 			v-else
-			:class="cn('h-full origin-left transition-transform duration-slow ease-out rtl:origin-right', TONES[tone])"
+			:class="cn(
+				'h-full origin-left transition-transform duration-slow ease-out rtl:origin-right',
+				live && 'relative overflow-hidden',
+				TONES[tone],
+			)"
 			:style="{ transform: `scaleX(${fraction})` }"
-		/>
+		>
+			<!-- Inside the scaled fill, so the sweep crosses what is done whatever its length. -->
+			<span
+				v-if="live"
+				data-au-progress-sheen
+				class="absolute inset-y-0 inset-s-0 w-1/2 animate-sheen au-sheen rtl:[--au-sheen-dir:-1]"
+			/>
+		</div>
 	</div>
 </template>

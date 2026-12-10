@@ -1,8 +1,9 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import AuCheckbox from '../AuCheckbox/AuCheckbox.vue'
+import AuDropzone from '../AuDropzone/AuDropzone.vue'
 import AuField from '../AuField/AuField.vue'
 import AuInput from '../AuInput/AuInput.vue'
 import AuRadio from '../AuRadio/AuRadio.vue'
@@ -205,5 +206,55 @@ describe('AuSegmented', () => {
 		expect(pill.classes()).toContain('bg-surface-raised')
 		expect(wrapper.get('[aria-checked="true"]').classes()).not.toContain('aria-checked:bg-surface-raised')
 		wrapper.unmount()
+	})
+})
+
+describe('AuDropzone', () => {
+	const file = (name: string) => new File(['x'], name, { type: 'image/jpeg' })
+	const drag = (files: File[] = [], types = ['Files']) => ({ dataTransfer: { types, files } })
+
+	it('opens the picker and hands over what was picked', async () => {
+		const zone = mount(AuDropzone, { props: { label: 'Add photos', hint: 'or drop them here', accept: 'image/*' } })
+		const input = zone.get('input').element as HTMLInputElement
+		expect(input.accept).toBe('image/*')
+		expect(input.multiple).toBe(true)
+		const click = vi.spyOn(input, 'click').mockImplementation(() => {})
+		await zone.get('button').trigger('click')
+		expect(click).toHaveBeenCalled()
+
+		Object.defineProperty(input, 'files', { value: [file('a.jpg'), file('b.jpg')], configurable: true })
+		await zone.get('input').trigger('change')
+		expect(zone.emitted('files')![0]![0]).toHaveLength(2)
+		expect(zone.get('button').text()).toContain('Add photos')
+		// The drag hint is for a fine pointer only.
+		expect(zone.get('button span.pointer-fine\\:block').text()).toBe('or drop them here')
+	})
+
+	it('lights up while files are dragged over it, and takes them when dropped', async () => {
+		const zone = mount(AuDropzone, { props: { label: 'Add photos' } })
+		const button = zone.get('button')
+		expect(button.classes()).toContain('au-accent-press')
+		await zone.trigger('dragenter', drag())
+		await zone.trigger('dragenter', drag())
+		await zone.trigger('dragleave', drag())
+		// Still over a child: one leave does not put the light out.
+		expect(button.attributes('data-au-lit')).toBeDefined()
+		await zone.trigger('drop', drag([file('a.jpg')]))
+		expect(button.attributes('data-au-lit')).toBeUndefined()
+		expect(zone.emitted('files')![0]![0]).toHaveLength(1)
+		// Dragged text is not a file: no light.
+		await zone.trigger('dragenter', drag([], ['text/plain']))
+		expect(button.attributes('data-au-lit')).toBeUndefined()
+	})
+
+	it('shrinks to one row once files are in, and stays shut while disabled', async () => {
+		const compact = mount(AuDropzone, { props: { label: 'Add more', hint: 'or drop', compact: true } })
+		expect(compact.get('button').classes()).not.toContain('flex-col')
+		expect(compact.text()).not.toContain('or drop')
+		const off = mount(AuDropzone, { props: { label: 'Add', disabled: true } })
+		expect(off.get('button').attributes('disabled')).toBeDefined()
+		await off.trigger('dragenter', drag())
+		await off.trigger('drop', drag([file('a.jpg')]))
+		expect(off.emitted('files')).toBeUndefined()
 	})
 })

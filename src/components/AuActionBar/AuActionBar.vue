@@ -14,6 +14,10 @@ import { publishHeight } from '../internal/publishHeight'
  * shows up as a jump when the scroll reaches the end, because a sticky element
  * goes back to its place in the flow there.
  *
+ * Under the bottom nav, never over it (`z-sticky`): where the two meet, the nav
+ * is the chrome that stays. With the nav in the flow after the scroller there
+ * is nothing to overlap: the scroller ends where the nav starts.
+ *
  * While a sticky bar is mounted its height is published as
  * `--au-action-bar-height`, so toasts float above it instead of over its
  * buttons.
@@ -66,7 +70,7 @@ const ALIGN = {
 		data-au-action-bar
 		:class="cn(
 			'flex min-w-0 flex-wrap items-center gap-2 border-t border-line bg-canvas px-4 au-safe-pb pt-3',
-			sticky && 'sticky bottom-(--au-dock-bottom) z-nav au-dock-skirt',
+			sticky && 'sticky bottom-(--au-dock-bottom) z-sticky au-dock-skirt',
 			!slots.start && !slots.status && ALIGN[align],
 			props.class,
 		)"
