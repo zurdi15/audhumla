@@ -230,6 +230,45 @@ describe('AuDropzone', () => {
 		expect(zone.get('button span.pointer-fine\\:block').text()).toBe('or drop them here')
 	})
 
+	it('says it is getting the files ready from the moment the picker opens until they arrive', async () => {
+		const zone = mount(AuDropzone, { props: { label: 'Add photos', hint: 'or drop them here' } })
+		const input = zone.get('input').element as HTMLInputElement
+		vi.spyOn(input, 'click').mockImplementation(() => {})
+		await zone.get('button').trigger('click')
+
+		const button = zone.get('button')
+		expect(button.text()).toBe('Getting the files ready…')
+		expect(button.attributes('aria-busy')).toBe('true')
+		expect(button.attributes('data-au-lit')).toBeDefined()
+		expect(zone.find('svg[data-au-motion="essential"]').exists()).toBe(true)
+
+		Object.defineProperty(input, 'files', { value: [file('a.jpg')], configurable: true })
+		await zone.get('input').trigger('change')
+		expect(button.text()).toContain('Add photos')
+		expect(button.attributes('aria-busy')).toBeUndefined()
+		expect(button.attributes('data-au-lit')).toBeUndefined()
+	})
+
+	it('stops waiting when the picker is dismissed, or after a long ceiling where that goes unsaid', async () => {
+		vi.useFakeTimers()
+		try {
+			const zone = mount(AuDropzone, { props: { label: 'Add photos', waitingLabel: 'Preparing 300 files…' } })
+			vi.spyOn(zone.get('input').element as HTMLInputElement, 'click').mockImplementation(() => {})
+			await zone.get('button').trigger('click')
+			expect(zone.get('button').text()).toBe('Preparing 300 files…')
+			await zone.get('input').trigger('cancel')
+			expect(zone.get('button').text()).toBe('Add photos')
+			expect(zone.emitted('files')).toBeUndefined()
+
+			await zone.get('button').trigger('click')
+			vi.advanceTimersByTime(10 * 60 * 1000)
+			await nextTick()
+			expect(zone.get('button').text()).toBe('Add photos')
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
 	it('lights up while files are dragged over it, and takes them when dropped', async () => {
 		const zone = mount(AuDropzone, { props: { label: 'Add photos' } })
 		const button = zone.get('button')

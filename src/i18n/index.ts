@@ -34,6 +34,8 @@ export interface AudhumlaMessages {
 	navigation: string
 	/** Read after a finished step's name. */
 	stepDone: string
+	/** A dropzone between opening the system picker and getting the files. */
+	preparingFiles: string
 }
 
 export const en: AudhumlaMessages = {
@@ -54,6 +56,7 @@ export const en: AudhumlaMessages = {
 	steps: 'Steps',
 	navigation: 'Navigation',
 	stepDone: 'done',
+	preparingFiles: 'Getting the files ready…',
 }
 
 export const es: AudhumlaMessages = {
@@ -74,6 +77,7 @@ export const es: AudhumlaMessages = {
 	steps: 'Pasos',
 	navigation: 'Navegación',
 	stepDone: 'hecho',
+	preparingFiles: 'Preparando los archivos…',
 }
 
 export const locales = { en, es } as const
