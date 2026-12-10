@@ -202,7 +202,7 @@ describe('AuActionBar', () => {
 	it('sticks above the dock and marks itself for the layout', () => {
 		const bar = mount(AuActionBar, { slots: { default: '<button>Next</button>' } })
 		expect(bar.attributes()).toHaveProperty('data-au-action-bar')
-		expect(bar.classes()).toEqual(expect.arrayContaining(['sticky', 'bottom-(--au-dock-bottom)', 'justify-end', 'au-safe-pb']))
+		expect(bar.classes()).toEqual(expect.arrayContaining(['sticky', 'bottom-(--au-dock-bottom)', 'z-nav', 'justify-end', 'au-safe-pb']))
 		const plain = mount(AuActionBar, { props: { sticky: false, align: 'between', as: 'footer' } })
 		expect(plain.element.tagName).toBe('FOOTER')
 		expect(plain.classes()).not.toContain('sticky')
@@ -315,9 +315,11 @@ describe('AuSteps', () => {
 		expect(column.element.firstElementChild?.textContent).toContain('Files')
 		// Every label stays on screen: there is room for them above the markers.
 		expect(wrapper.html()).not.toContain('max-sm:sr-only')
-		const fills = wrapper.findAll('.origin-left')
+		const fillsFromNextMarker = wrapper.findAll('.origin-right')
+		const fillsFromPreviousMarker = wrapper.findAll('.origin-left')
 		// Files → Destination is filled in both halves; Destination → Review is not.
-		expect(fills.map((fill) => fill.classes().includes('scale-x-100'))).toEqual([false, true, true, false, false, false])
+		expect(fillsFromNextMarker.map((fill) => fill.classes().includes('scale-x-100'))).toEqual([false, true, false])
+		expect(fillsFromPreviousMarker.map((fill) => fill.classes().includes('scale-x-100'))).toEqual([true, false, false])
 		// The first line leaving a marker has no edge before it, the last none after it.
 		expect(first.find('.invisible').exists()).toBe(true)
 	})
