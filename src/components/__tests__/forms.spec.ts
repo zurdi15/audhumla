@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import AuCheckbox from '../AuCheckbox/AuCheckbox.vue'
 import AuField from '../AuField/AuField.vue'
@@ -26,6 +26,10 @@ describe('AuField', () => {
 			slots: { default: () => h(AuInput, { placeholder: 'Untitled' }) },
 		})
 	}
+
+	it('never widens past its container: one minmax(0, 1fr) column', () => {
+		expect(field({}).classes()).toEqual(expect.arrayContaining(['grid', 'grid-cols-1', 'min-w-0']))
+	})
 
 	it('labels its control and points it at the hint', () => {
 		const wrapper = field({ hint: 'Shown on the card' })
@@ -66,6 +70,20 @@ describe('AuInput', () => {
 		expect(wrapper.classes()).toContain('w-40')
 		await input.setValue('elm')
 		expect(wrapper.props('modelValue')).toBe('elm')
+	})
+
+	it('offers a clear button once it holds something', async () => {
+		const onUpdate = (value: unknown) => wrapper.setProps({ modelValue: value as string })
+		const wrapper = mount(AuInput, { props: { modelValue: '', clearable: true, 'onUpdate:modelValue': onUpdate }, attachTo: document.body })
+		expect(wrapper.find('button').exists()).toBe(false)
+		await wrapper.setProps({ modelValue: 'oslo' })
+		const clear = wrapper.get('button')
+		expect(clear.attributes('aria-label')).toBe('Clear')
+		await clear.trigger('click')
+		expect(wrapper.props('modelValue')).toBe('')
+		expect(wrapper.emitted('clear')).toHaveLength(1)
+		expect(document.activeElement).toBe(wrapper.get('input').element)
+		wrapper.unmount()
 	})
 })
 
@@ -178,5 +196,14 @@ describe('AuSegmented', () => {
 		expect(wrapper.classes()).toEqual(expect.arrayContaining(['flex', 'w-full']))
 		expect(wrapper.classes()).not.toContain('w-fit')
 		expect(wrapper.findAll('[role="radio"]').every((option) => option.classes().includes('flex-1'))).toBe(true)
+	})
+
+	it('slides one pill to the selection instead of painting each option', async () => {
+		const wrapper = mount(AuSegmented, { props: { items, label: 'Range', ...model('day') }, attachTo: document.body })
+		await nextTick()
+		const pill = wrapper.get('span[aria-hidden="true"]')
+		expect(pill.classes()).toContain('bg-surface-raised')
+		expect(wrapper.get('[aria-checked="true"]').classes()).not.toContain('aria-checked:bg-surface-raised')
+		wrapper.unmount()
 	})
 })

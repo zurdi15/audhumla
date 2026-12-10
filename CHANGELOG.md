@@ -3,6 +3,46 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## Unreleased
+
+What the reorganizer's new organize wizard needed, and a pass over every control.
+
+### Added
+
+- `AuActionBar`: the actions of a long screen, sticky at the bottom of the scroller, above
+  the app's own bottom chrome (`--au-dock-bottom`). The main actions go at the end, a
+  `start` slot at the other end, and a `status` slot holds a short line about them (why the
+  next step is not available yet): between both ends on wide screens, on a row of its own
+  on phones. While it is mounted it
+  publishes its height (`--au-action-bar-height`) and toasts float above it.
+- `AuSteps`: where a multi-step flow stands. Done steps can take you back (`navigable`), and
+  on phones only the current step keeps its label.
+- `AuDisclosure`: a summary that opens onto a panel (`v-model:open`), with a tone, an icon
+  and a count. Its content renders on first open.
+- `AuButton` slots `loader`, `icon` and `icon-end`. A busy button keeps its size: the
+  spinner takes the icon's place, or covers the label when there is no icon.
+- `AuChip`: `size="lg"`, `dot` (with `live`, which pulses), `icon-end`, and `leading` and
+  `trailing` slots.
+- `AuSpinner` `size`, from `xs` to `2xl`. `AuProgress` `indeterminate` and `size`.
+- `AuInput` `clearable`. `AuAlert` `icon` and an `actions` slot. `AuSelect` items take a
+  `description`, shown as a second line.
+- The `au-safe-pb` and `au-float-bottom` utilities.
+
+### Changed
+
+- Every control answers a change of state with motion: switches stretch as they travel,
+  checks and radio dots pop in, the segmented control's thumb slides between segments, tabs
+  and steps bounce, and buttons, chips and options scale down when pressed. Reduced motion
+  still stops them.
+- Toasts on wide screens sit above `--au-dock-bottom` and a sticky `AuActionBar`.
+- Listbox options are 32px tall with a fine pointer, 44px on touch screens.
+
+### Fixed
+
+- `AuField` no longer grows past its container when a control holds a long value (an id, a
+  URL): its column can shrink, so the value truncates.
+- An icon inside an `AuChip` label stays inline: a chip with an icon no longer overflows.
+
 ## 0.3.1 - 2026-12-09
 
 What the reorganizer migration turned up.

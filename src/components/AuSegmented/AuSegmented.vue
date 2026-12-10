@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends string">
-import { computed, ref, type Component, type HTMLAttributes } from 'vue'
+import { computed, nextTick, onMounted, onScopeDispose, ref, watch, type Component, type HTMLAttributes } from 'vue'
 
 import { useRovingFocus } from '../../behaviors/useRovingFocus'
 import { cn } from '../../utils/cn'
@@ -43,6 +43,32 @@ const { onKeydown } = useRovingFocus(root, {
 		if (value !== undefined) model.value = value
 	},
 })
+
+// The selection is a pill that slides to the chosen option. Measured, since
+// options size to their labels; until then the option paints its own pill.
+const thumb = ref<{ x: number; y: number; width: number; height: number } | null>(null)
+const settled = ref(false)
+
+function measure() {
+	const option = root.value?.querySelector<HTMLElement>('[aria-checked="true"]')
+	thumb.value = option
+		? { x: option.offsetLeft, y: option.offsetTop, width: option.offsetWidth, height: option.offsetHeight }
+		: null
+}
+
+watch([model, () => props.items, () => props.block, () => props.size], measure, { flush: 'post', deep: true })
+
+let observer: ResizeObserver | undefined
+onMounted(() => {
+	measure()
+	// The first position is set without sliding there from the edge.
+	void nextTick(() => requestAnimationFrame(() => (settled.value = true)))
+	if (typeof ResizeObserver !== 'undefined' && root.value) {
+		observer = new ResizeObserver(measure)
+		observer.observe(root.value)
+	}
+})
+onScopeDispose(() => observer?.disconnect())
 </script>
 
 <template>
@@ -50,9 +76,18 @@ const { onKeydown } = useRovingFocus(root, {
 		ref="root"
 		role="radiogroup"
 		:aria-label="label"
-		:class="cn('gap-0.5 rounded-ctl border border-line bg-surface-sunken p-0.5', block ? 'flex w-full' : 'inline-flex w-fit', props.class)"
+		:class="cn('relative gap-0.5 rounded-ctl border border-line bg-surface-sunken p-0.5', block ? 'flex w-full' : 'inline-flex w-fit', props.class)"
 		@keydown="onKeydown"
 	>
+		<span
+			v-if="thumb"
+			aria-hidden="true"
+			:class="cn(
+				'pointer-events-none absolute top-0 left-0 rounded-inner bg-surface-raised shadow-raised ring-1 ring-line',
+				settled && 'transition-[translate,width,height] duration-base ease-bounce',
+			)"
+			:style="{ translate: `${thumb.x}px ${thumb.y}px`, width: `${thumb.width}px`, height: `${thumb.height}px` }"
+		/>
 		<button
 			v-for="item in items"
 			:key="item.value"
@@ -65,9 +100,9 @@ const { onKeydown } = useRovingFocus(root, {
 			:tabindex="item === focusable ? 0 : -1"
 			:disabled="item.disabled"
 			:class="cn(
-				'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-inner px-2.5 whitespace-nowrap',
-				'text-ink-muted transition-colors duration-fast ease-out hover:text-ink',
-				'aria-checked:bg-surface-raised aria-checked:text-ink aria-checked:shadow-raised aria-checked:ring-1 aria-checked:ring-line',
+				'relative inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-inner px-2.5 whitespace-nowrap',
+				'text-ink-muted transition duration-fast ease-out hover:text-ink active:scale-95 aria-checked:text-ink',
+				!thumb && 'aria-checked:bg-surface-raised aria-checked:shadow-raised aria-checked:ring-1 aria-checked:ring-line',
 				'disabled:cursor-not-allowed disabled:opacity-50',
 				size === 'sm' ? 'h-6 text-xs pointer-coarse:h-9' : 'h-7 text-sm pointer-coarse:h-10',
 				block && 'min-w-0 flex-1',
@@ -79,7 +114,10 @@ const { onKeydown } = useRovingFocus(root, {
 				:icon="item.icon"
 				size="sm"
 			/>
-			<span v-if="!item.iconOnly">{{ item.label }}</span>
+			<span
+				v-if="!item.iconOnly"
+				class="truncate"
+			>{{ item.label }}</span>
 		</button>
 	</div>
 </template>

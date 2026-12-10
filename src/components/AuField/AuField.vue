@@ -28,10 +28,12 @@ provideField({
 	invalid: computed(() => Boolean(props.error)),
 	required: computed(() => props.required),
 })
+// One minmax(0, 1fr) column (grid-cols-1): a long value truncates inside the
+// control instead of widening the form.
 </script>
 
 <template>
-	<div :class="cn('grid content-start gap-1.5', props.class)">
+	<div :class="cn('grid min-w-0 grid-cols-1 content-start gap-1.5', props.class)">
 		<label
 			:for="id"
 			:class="cn('text-sm font-medium text-ink', hideLabel && 'sr-only')"

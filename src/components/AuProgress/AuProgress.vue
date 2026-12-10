@@ -5,17 +5,24 @@ import { cn } from '../../utils/cn'
 
 const props = withDefaults(
 	defineProps<{
-		value: number
+		/** Leave it out (or pass `indeterminate`) while the total is unknown. */
+		value?: number
 		max?: number
+		/** Work under way with no measure yet: a segment crosses the track. */
+		indeterminate?: boolean
+		size?: 'sm' | 'md'
 		/** Names the bar; leave it out only when visible text next to it already does. */
 		label?: string
 		tone?: 'accent' | 'success' | 'warning' | 'danger'
 		class?: HTMLAttributes['class']
 	}>(),
-	{ max: 100, label: undefined, tone: 'accent', class: undefined },
+	{ value: undefined, max: 100, indeterminate: false, size: 'sm', label: undefined, tone: 'accent', class: undefined },
 )
 
-const fraction = computed(() => (props.max > 0 ? Math.min(1, Math.max(0, props.value / props.max)) : 0))
+const unknown = computed(() => props.indeterminate || props.value === undefined)
+const fraction = computed(() =>
+	props.max > 0 && props.value !== undefined ? Math.min(1, Math.max(0, props.value / props.max)) : 0,
+)
 
 const TONES = {
 	accent: 'bg-accent',
@@ -28,14 +35,20 @@ const TONES = {
 <template>
 	<div
 		role="progressbar"
-		:aria-valuenow="value"
+		:aria-valuenow="unknown ? undefined : value"
 		:aria-valuemin="0"
 		:aria-valuemax="max"
 		:aria-label="label"
-		:class="cn('h-1 w-full overflow-hidden rounded-pill bg-line', props.class)"
+		:class="cn('w-full overflow-hidden rounded-pill bg-line', size === 'md' ? 'h-2' : 'h-1', props.class)"
 	>
 		<!-- Scaled, not resized: the bar moves with transform only. -->
 		<div
+			v-if="unknown"
+			data-au-motion="essential"
+			:class="cn('h-full w-1/3 animate-indeterminate rounded-pill', TONES[tone])"
+		/>
+		<div
+			v-else
 			:class="cn('h-full origin-left transition-transform duration-slow ease-out rtl:origin-right', TONES[tone])"
 			:style="{ transform: `scaleX(${fraction})` }"
 		/>

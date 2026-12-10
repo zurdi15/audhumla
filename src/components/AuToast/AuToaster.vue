@@ -52,7 +52,7 @@ function act(item: Toast) {
 			class="
 				pointer-events-none fixed inset-x-3 top-3 bottom-auto m-0 mt-[env(safe-area-inset-top)] w-auto overflow-visible border-0
 				bg-transparent p-0
-				md:inset-x-auto md:inset-e-6 md:top-auto md:bottom-6 md:mt-0 md:w-sm
+				md:inset-x-auto md:inset-e-6 md:au-float-bottom md:top-auto md:mt-0 md:w-sm
 			"
 		>
 			<TransitionGroup

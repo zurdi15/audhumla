@@ -33,12 +33,17 @@ function onChange(event: Event) {
 <template>
 	<label
 		:class="cn(
-			'inline-flex items-start gap-2.5 text-base pointer-coarse:text-md',
+			'group inline-flex items-start gap-2.5 text-base pointer-coarse:text-md',
 			disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
 			props.class,
 		)"
 	>
-		<span class="relative mt-0.5 grid size-4.5 shrink-0 place-items-center pointer-coarse:size-5">
+		<span
+			:class="cn(
+				'relative mt-0.5 grid size-4.5 shrink-0 place-items-center transition-transform duration-fast ease-out pointer-coarse:size-5',
+				!disabled && 'group-active:scale-90',
+			)"
+		>
 			<input
 				v-bind="{ ...attrs, ...fieldAttrs }"
 				type="checkbox"
@@ -60,7 +65,10 @@ function onChange(event: Event) {
 				:icon="glyph"
 				:stroke="3.25"
 				size="xs"
-				class="pointer-events-none absolute text-on-accent opacity-0 peer-checked:opacity-100 peer-indeterminate:opacity-100"
+				class="
+					pointer-events-none absolute scale-50 text-on-accent opacity-0 transition duration-base ease-bounce
+					peer-checked:scale-100 peer-checked:opacity-100 peer-indeterminate:scale-100 peer-indeterminate:opacity-100
+				"
 			/>
 		</span>
 		<span

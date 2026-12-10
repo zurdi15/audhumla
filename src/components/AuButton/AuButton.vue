@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, type Component, type HTMLAttributes } from 'vue'
+import { computed, useSlots, type Component, type HTMLAttributes } from 'vue'
 
 import { cn } from '../../utils/cn'
 import AuIcon from '../AuIcon/AuIcon.vue'
@@ -17,9 +17,15 @@ const props = withDefaults(
 		as?: string | Component
 		type?: 'button' | 'submit' | 'reset'
 		disabled?: boolean
-		/** Busy but still focusable: blocks clicks without dropping focus to <body>. */
+		/**
+		 * Busy but still focusable: blocks clicks without dropping focus to <body>.
+		 * The spinner takes the place of the icon (the leading one, else the trailing
+		 * one); a button without icons keeps its width and shows it over the label.
+		 */
 		loading?: boolean
+		/** Before the label. The `icon` slot takes anything else. */
 		icon?: Component
+		/** After the label. The `icon-end` slot takes anything else. */
 		iconEnd?: Component
 		/** Keyboard hint shown on pointer devices, e.g. "Mod+Enter". Binding the key is up to the app. */
 		shortcut?: string
@@ -47,6 +53,12 @@ const isNativeButton = computed(() => props.as === 'button')
 const ariaDisabled = computed(() => props.loading || (props.disabled && !isNativeButton.value))
 const iconSize = computed(() => (props.size === 'lg' ? 'lg' : 'md'))
 
+const slots = useSlots()
+const hasIcon = computed(() => Boolean(props.icon || slots.icon))
+const hasIconEnd = computed(() => Boolean(props.iconEnd || slots['icon-end']))
+/** Where the spinner goes while loading: in an icon's place, or over the whole label. */
+const loaderAt = computed(() => (hasIcon.value ? 'start' : hasIconEnd.value ? 'end' : 'over'))
+
 function onClickCapture(event: MouseEvent) {
 	if (!ariaDisabled.value) return
 	// Capture runs first at the target, so this also stops the parent's @click.
@@ -65,18 +77,48 @@ function onClickCapture(event: MouseEvent) {
 		:class="cn(buttonVariants({ variant, tone, size, block }), props.class)"
 		@click.capture="onClickCapture"
 	>
-		<AuSpinner v-if="loading" />
-		<AuIcon
-			v-else-if="icon"
-			:icon="icon"
-			:size="iconSize"
-		/>
-		<slot />
-		<AuIcon
-			v-if="iconEnd"
-			:icon="iconEnd"
-			:size="iconSize"
-		/>
+		<slot
+			v-if="loading && loaderAt === 'start'"
+			name="loader"
+		>
+			<AuSpinner :size="iconSize" />
+		</slot>
+		<slot
+			v-else-if="hasIcon"
+			name="icon"
+		>
+			<AuIcon
+				:icon="icon!"
+				:size="iconSize"
+			/>
+		</slot>
+		<span
+			v-if="loading && loaderAt === 'over'"
+			class="absolute inset-0 grid place-items-center"
+		>
+			<slot name="loader"><AuSpinner :size="iconSize" /></slot>
+		</span>
+		<!-- Transparent, not hidden: the label keeps the width and stays the accessible name. -->
+		<span
+			v-if="loading && loaderAt === 'over'"
+			class="inline-flex items-center gap-2 opacity-0"
+		><slot /></span>
+		<slot v-else />
+		<slot
+			v-if="loading && loaderAt === 'end'"
+			name="loader"
+		>
+			<AuSpinner :size="iconSize" />
+		</slot>
+		<slot
+			v-else-if="hasIconEnd"
+			name="icon-end"
+		>
+			<AuIcon
+				:icon="iconEnd!"
+				:size="iconSize"
+			/>
+		</slot>
 		<AuKbd
 			v-if="shortcut"
 			:shortcut="shortcut"

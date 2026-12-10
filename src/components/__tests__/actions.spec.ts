@@ -47,6 +47,39 @@ describe('AuButton', () => {
 		expect(onClick).not.toHaveBeenCalled()
 	})
 
+	it('while loading, the spinner takes the place of the icon', () => {
+		const leading = mount(AuButton, { props: { loading: true, icon: CheckGlyph }, slots: { default: 'Refresh' } })
+		expect(leading.findAll('svg')).toHaveLength(1)
+		expect(leading.element.firstElementChild!.getAttribute('data-au-motion')).toBe('essential')
+		expect(leading.text()).toBe('Refresh')
+
+		const trailing = mount(AuButton, { props: { loading: true, iconEnd: CheckGlyph }, slots: { default: 'Next' } })
+		expect(trailing.findAll('svg')).toHaveLength(1)
+		expect(trailing.element.lastElementChild!.getAttribute('data-au-motion')).toBe('essential')
+	})
+
+	it('without icons, keeps its width and its name, with the spinner over the label', () => {
+		const button = mount(AuButton, { props: { loading: true }, slots: { default: 'Save' } })
+		const label = button.get('span.opacity-0')
+		expect(label.text()).toBe('Save')
+		expect(button.text()).toBe('Save')
+		expect(button.find('span.absolute [data-au-motion="essential"]').exists()).toBe(true)
+	})
+
+	it('takes its own loader and icons through slots', () => {
+		const button = mount(AuButton, {
+			props: { loading: true },
+			slots: { icon: '<i class="mine" />', loader: '<b class="dots" />', default: 'Sync' },
+		})
+		expect(button.find('.dots').exists()).toBe(true)
+		expect(button.find('.mine').exists()).toBe(false)
+		expect(mount(AuButton, { slots: { icon: '<i class="mine" />' } }).find('.mine').exists()).toBe(true)
+	})
+
+	it('gives a little when pressed, but not while busy', () => {
+		expect(mount(AuButton).classes()).toContain('not-aria-disabled:active:scale-97')
+	})
+
 	it('renders as a link, disabled with aria-disabled since links have no disabled', async () => {
 		const link = mount(AuButton, { props: { as: 'a', disabled: true }, attrs: { href: '/home' } })
 		expect(link.element.tagName).toBe('A')
@@ -70,6 +103,13 @@ describe('AuIconButton', () => {
 		expect(button.get('svg').attributes('aria-hidden')).toBe('true')
 		expect(button.classes()).toContain('size-8.5')
 	})
+
+	it('swaps its icon for the spinner while loading', () => {
+		const button = mount(AuIconButton, { props: { icon: CheckGlyph, label: 'Refresh', loading: true } })
+		expect(button.findAll('svg')).toHaveLength(1)
+		expect(button.get('svg').attributes('data-au-motion')).toBe('essential')
+		expect(button.attributes('aria-label')).toBe('Refresh')
+	})
 })
 
 describe('AuIcon', () => {
@@ -90,6 +130,11 @@ describe('AuSpinner', () => {
 		const quiet = mount(AuSpinner)
 		expect(quiet.attributes()).toMatchObject({ 'data-au-motion': 'essential', 'aria-hidden': 'true' })
 		expect(mount(AuSpinner, { props: { label: 'Saving' } }).attributes()).toMatchObject({ role: 'status', 'aria-label': 'Saving' })
+	})
+
+	it('comes in the icon sizes, plus one for a page-level wait', () => {
+		expect(mount(AuSpinner, { props: { size: 'lg' } }).classes()).toContain('size-5')
+		expect(mount(AuSpinner, { props: { size: '2xl' } }).classes()).toContain('size-9')
 	})
 })
 

@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 
+import { ref } from 'vue'
+
 import { AuButton, AuIconButton, AuKbd, AuSpinner } from '../components'
-import { CheckGlyph, CloseGlyph, InfoGlyph } from '../components/icons'
+import { CheckGlyph, ChevronDownGlyph, CloseGlyph, InfoGlyph, PlusGlyph } from '../components/icons'
 
 const meta = {
 	title: 'Components/Actions',
@@ -54,6 +56,31 @@ export const Buttons: Story = {
 					<AuButton shortcut="Mod+Enter" variant="primary">Send</AuButton>
 				</div>
 				<AuButton block variant="primary">Block</AuButton>
+			</div>
+		`,
+	}),
+}
+
+/** Press any of them: the spinner takes the icon's place, or sits over the label without changing the width. */
+export const Loading: Story = {
+	render: () => ({
+		components: { AuButton, AuIconButton },
+		setup: () => {
+			const busy = ref<string | null>(null)
+			const run = (name: string) => {
+				busy.value = name
+				setTimeout(() => (busy.value = null), 1500)
+			}
+			return { busy, run, PlusGlyph, ChevronDownGlyph }
+		},
+		template: `
+			<div class="${page}">
+				<div class="flex flex-wrap items-center gap-3">
+					<AuButton :icon="PlusGlyph" :loading="busy === 'icon'" @click="run('icon')">Refresh</AuButton>
+					<AuButton variant="primary" :icon-end="ChevronDownGlyph" :loading="busy === 'end'" @click="run('end')">Next</AuButton>
+					<AuButton variant="primary" :loading="busy === 'plain'" @click="run('plain')">Save changes</AuButton>
+					<AuIconButton :icon="PlusGlyph" label="Refresh" variant="secondary" :loading="busy === 'only'" @click="run('only')" />
+				</div>
 			</div>
 		`,
 	}),

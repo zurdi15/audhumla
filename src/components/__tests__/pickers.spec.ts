@@ -143,6 +143,17 @@ describe('AuSelect', () => {
 		expect(trigger().textContent).toContain('Week')
 	})
 
+	it('shows the description of an option as a second line in the list', async () => {
+		const wrapper = mount(AuSelect, {
+			props: { items: [{ value: 'a1', label: 'Family', description: '8f3c2a91-7d4e-4b6a' }], label: 'Library' },
+			attachTo: document.body,
+		})
+		wrapper.get('button').trigger('click')
+		await nextTick()
+		expect(options()[0]!.textContent).toContain('8f3c2a91-7d4e-4b6a')
+		wrapper.unmount()
+	})
+
 	it('says "Choose…" with nothing chosen', () => {
 		expect(mountSelect().trigger().textContent).toContain('Choose…')
 	})

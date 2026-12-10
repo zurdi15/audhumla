@@ -26,6 +26,12 @@ export interface AudhumlaMessages {
 	createNamed: (query: string) => string
 	/** A select with nothing chosen and no placeholder of its own. */
 	choose: string
+	/** The button that empties a clearable input. */
+	clear: string
+	/** Names a step indicator that has no label of its own. */
+	steps: string
+	/** Read after a finished step's name. */
+	stepDone: string
 }
 
 export const en: AudhumlaMessages = {
@@ -42,6 +48,9 @@ export const en: AudhumlaMessages = {
 	noResults: 'No results',
 	createNamed: (query) => `Create “${query}”`,
 	choose: 'Choose…',
+	clear: 'Clear',
+	steps: 'Steps',
+	stepDone: 'done',
 }
 
 export const es: AudhumlaMessages = {
@@ -58,6 +67,9 @@ export const es: AudhumlaMessages = {
 	noResults: 'Sin resultados',
 	createNamed: (query) => `Crear «${query}»`,
 	choose: 'Elegir…',
+	clear: 'Borrar',
+	steps: 'Pasos',
+	stepDone: 'hecho',
 }
 
 export const locales = { en, es } as const

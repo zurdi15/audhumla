@@ -20,12 +20,17 @@ const isDisabled = computed(() => props.disabled || group.disabled.value)
 <template>
 	<label
 		:class="cn(
-			'inline-flex items-start gap-2.5 text-base pointer-coarse:text-md',
+			'group inline-flex items-start gap-2.5 text-base pointer-coarse:text-md',
 			isDisabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
 			props.class,
 		)"
 	>
-		<span class="relative mt-0.5 grid size-4.5 shrink-0 place-items-center pointer-coarse:size-5">
+		<span
+			:class="cn(
+				'relative mt-0.5 grid size-4.5 shrink-0 place-items-center transition-transform duration-fast ease-out pointer-coarse:size-5',
+				!isDisabled && 'group-active:scale-90',
+			)"
+		>
 			<input
 				type="radio"
 				:name="group.name.value"
@@ -42,7 +47,12 @@ const isDisabled = computed(() => props.disabled || group.disabled.value)
 				"
 				@change="group.select(value)"
 			>
-			<span class="pointer-events-none absolute size-2 rounded-pill bg-accent opacity-0 peer-checked:opacity-100" />
+			<span
+				class="
+					pointer-events-none absolute size-2 scale-0 rounded-pill bg-accent opacity-0 transition duration-base ease-bounce
+					peer-checked:scale-100 peer-checked:opacity-100
+				"
+			/>
 		</span>
 		<span class="min-w-0"><slot /></span>
 	</label>

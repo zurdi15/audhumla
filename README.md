@@ -71,7 +71,8 @@ import { Save } from '@lucide/vue'
 | --- | --- |
 | Actions | `AuButton` `AuIconButton` `AuIcon` `AuSpinner` `AuKbd` |
 | Forms | `AuField` `AuInput` `AuTextarea` `AuCheckbox` `AuRadioGroup` + `AuRadio` `AuSwitch` `AuSegmented` |
-| Display | `AuChip` `AuCard` `AuAlert` `AuEmptyState` `AuSkeleton` `AuProgress` `AuProgressRing` `AuAvatar` `AuAvatarStack` `AuSeparator` `AuSectionHeading` |
+| Display | `AuChip` `AuCard` `AuAlert` `AuDisclosure` `AuEmptyState` `AuSkeleton` `AuProgress` `AuProgressRing` `AuAvatar` `AuAvatarStack` `AuSeparator` `AuSectionHeading` |
+| Layout | `AuActionBar` `AuSteps` |
 | Overlays | `AuDialog` `AuDrawer` `AuPopover` `AuAdaptivePopover` `AuMenu` `AuTooltip` `AuToaster` + `toast()` `AuConfirmHost` + `confirm()` |
 | Pickers and navigation | `AuSelect` `AuListbox` `AuTabs` |
 
@@ -89,6 +90,25 @@ They all follow the same conventions:
 - Inside an `AuField`, a control picks up its id, description, invalid and required state.
 - Overlays take `v-model:open` and a `trigger` slot; whatever you put there (a button, an
   `AuButton`, a link) becomes the trigger itself, with no wrapper.
+- A busy `AuButton` keeps its size: the spinner takes its icon's place, or covers the
+  label when it has none. The `loader`, `icon` and `icon-end` slots take your own.
+
+A screen whose actions should stay within reach ends with an `AuActionBar`. It sticks to the
+bottom of the scroller, above whatever the app fixes there: set `--au-dock-bottom` to the
+height of that chrome (a phone's bottom nav, with its safe area) where it shows, and leave no
+padding after the bar, or it jumps when the scroll reaches the end. Its `start` slot holds a
+Back button or a count, and its `status` slot a short line about the actions, which gets a
+row of its own on phones:
+
+```vue
+<AuActionBar>
+  <template #start><AuButton :icon="ArrowLeft">Back</AuButton></template>
+  <template v-if="uploading" #status>Waiting for {{ left }} uploads</template>
+  <AuButton variant="primary" :disabled="uploading">Preview</AuButton>
+</AuActionBar>
+```
+
+While a sticky bar is on screen, toasts float above it.
 
 Overlays are built on the platform: `AuDialog` and `AuDrawer` are modal `<dialog>`s, and
 popovers, menus, selects and tooltips are `popover="manual"` panels in the top layer, so

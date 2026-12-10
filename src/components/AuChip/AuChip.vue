@@ -12,14 +12,21 @@ export type AuChipTone = 'neutral' | 'accent' | 'accent-2' | 'success' | 'warnin
 const props = withDefaults(
 	defineProps<{
 		tone?: AuChipTone
-		size?: 'sm' | 'md'
+		size?: 'sm' | 'md' | 'lg'
 		/** 'button' makes a toggle; pass `pressed` with it. */
 		as?: string | Component
 		/** Pressed chips switch to the accent tone. */
 		pressed?: boolean
 		/** A colour from the app's data (a label's colour), shown as a dot before the text. */
 		color?: string | null
+		/** A dot in the tone's colour: a status at a glance. */
+		dot?: boolean
+		/** The dot pulses: something is under way. */
+		live?: boolean
+		/** Before the text. The `leading` slot takes anything else (a spinner, a coloured icon). */
 		icon?: Component
+		/** After the text. The `trailing` slot takes anything else. */
+		iconEnd?: Component
 		/** Only on a plain chip: a button or link can't hold another button. */
 		removable?: boolean
 		/** Names the remove button, e.g. "Remove Urgent". */
@@ -32,7 +39,10 @@ const props = withDefaults(
 		as: 'span',
 		pressed: undefined,
 		color: undefined,
+		dot: false,
+		live: false,
 		icon: undefined,
+		iconEnd: undefined,
 		removable: false,
 		label: undefined,
 		class: undefined,
@@ -44,7 +54,7 @@ const emit = defineEmits<{ remove: [] }>()
 const messages = useAudhumlaMessages()
 
 const chipVariants = cva(
-	'inline-flex max-w-full items-center gap-1.5 rounded-inner border whitespace-nowrap transition-colors duration-fast ease-out',
+	'inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-inner border whitespace-nowrap transition duration-fast ease-out',
 	{
 		variants: {
 			tone: {
@@ -58,16 +68,28 @@ const chipVariants = cva(
 				info: 'border-info/35 bg-info-subtle text-info',
 			},
 			size: {
-				sm: 'h-5 px-1.5 text-xs',
+				sm: 'h-5 gap-1 px-1.5 text-xs',
 				md: 'h-6 px-2 text-sm pointer-coarse:h-7',
+				lg: 'h-8 px-3 text-base pointer-coarse:h-9',
 			},
 			interactive: {
-				true: 'cursor-pointer hover:border-line-strong',
+				true: 'cursor-pointer select-none hover:border-line-strong active:scale-95',
 			},
 		},
 	},
 )
 
+const DOT_TONES: Record<AuChipTone, string> = {
+	neutral: 'bg-ink-faint',
+	accent: 'bg-accent',
+	'accent-2': 'bg-accent-2',
+	success: 'bg-success',
+	warning: 'bg-warning',
+	danger: 'bg-danger',
+	info: 'bg-info',
+}
+
+const iconSize = computed(() => (props.size === 'lg' ? 'md' : props.size === 'md' ? 'sm' : 'xs'))
 const isButton = computed(() => props.as === 'button')
 const interactive = computed(() => props.as !== 'span')
 const effectiveTone = computed<AuChipTone>(() => (props.pressed ? 'accent' : props.tone))
@@ -87,13 +109,31 @@ const removeLabel = computed(() => (props.label ? messages.value.removeNamed(pro
 			:style="color ? { backgroundColor: color } : undefined"
 			aria-hidden="true"
 		/>
-		<AuIcon
-			v-else-if="icon"
-			:icon="icon"
-			size="sm"
-			:class="effectiveTone === 'neutral' ? 'text-ink-muted' : undefined"
+		<span
+			v-else-if="dot"
+			:class="cn('size-1.5 shrink-0 rounded-pill', DOT_TONES[effectiveTone], live && 'animate-pulse')"
+			aria-hidden="true"
 		/>
-		<span class="truncate"><slot /></span>
+		<slot name="leading">
+			<AuIcon
+				v-if="icon"
+				:icon="icon"
+				:size="iconSize"
+				:class="effectiveTone === 'neutral' ? 'text-ink-muted' : undefined"
+			/>
+		</slot>
+		<span
+			v-if="$slots.default"
+			class="au-inline-icons min-w-0 truncate"
+		><slot /></span>
+		<slot name="trailing">
+			<AuIcon
+				v-if="iconEnd"
+				:icon="iconEnd"
+				:size="iconSize"
+				:class="effectiveTone === 'neutral' ? 'text-ink-muted' : undefined"
+			/>
+		</slot>
 		<button
 			v-if="removable && !interactive"
 			type="button"

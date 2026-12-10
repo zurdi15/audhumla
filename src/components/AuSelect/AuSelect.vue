@@ -12,6 +12,8 @@ import { ChevronsUpDownGlyph } from '../icons'
 export interface AuSelectItem<V> {
 	value: V
 	label: string
+	/** A second, muted line in the list: an id, a path, what the option does. */
+	description?: string
 	icon?: Component
 	disabled?: boolean
 }
@@ -76,7 +78,7 @@ function choose(value: unknown) {
 				:disabled="disabled"
 				:class="cn(
 					fieldBoxVariants({ size, invalid: Boolean(fieldAttrs['aria-invalid']) }),
-					'cursor-pointer justify-between text-start disabled:cursor-not-allowed disabled:opacity-60',
+					'min-w-0 cursor-pointer justify-between text-start disabled:cursor-not-allowed disabled:opacity-60',
 					props.class,
 				)"
 				@keydown="onTriggerKeydown"
@@ -113,7 +115,13 @@ function choose(value: unknown) {
 					:icon="item.icon"
 					class="shrink-0 text-ink-muted"
 				/>
-				<span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+				<span class="flex min-w-0 flex-1 flex-col">
+					<span class="truncate">{{ item.label }}</span>
+					<span
+						v-if="item.description"
+						class="truncate text-xs text-ink-muted"
+					>{{ item.description }}</span>
+				</span>
 			</template>
 		</AuListbox>
 	</AuAdaptivePopover>

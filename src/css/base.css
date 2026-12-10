@@ -11,11 +11,25 @@
  *
  * Motion rules: animate entrances; only overlays also animate out, because a sheet
  * that vanishes in place breaks the sense of a panel sliding over the page.
- * Animate transform and opacity only (they run on the compositor and survive a
- * busy main thread).
+ * Controls answer a change of state (a switch flipping, a check landing, an
+ * indicator travelling) with a transition, never a keyframe, so nothing plays on
+ * first paint. Animate transform and opacity only (they run on the compositor and
+ * survive a busy main thread); colours may transition too.
  */
 
 @layer base {
+	/*
+	 * Height of app chrome fixed over the bottom of the scrolling area, such as a
+	 * phone's bottom nav. AuActionBar sticks right above it; the app sets it
+	 * wherever that chrome is shown.
+	 */
+	:root {
+		--au-dock-bottom: 0px;
+
+		/* Set by a mounted sticky AuActionBar: what floats over the bottom (toasts) clears it. */
+		--au-action-bar-height: 0px;
+	}
+
 	html {
 		background-color: var(--au-canvas);
 		color: var(--au-ink);
@@ -68,6 +82,27 @@
 @utility au-metric {
 	font-family: var(--au-font-mono);
 	font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Icons written inside a line of text (a chip's label) stay on that line: the
+ * preflight makes every svg a block, which would push the text under it.
+ */
+@utility au-inline-icons {
+	& > svg {
+		display: inline-block;
+		vertical-align: -0.125em;
+	}
+}
+
+/* Bottom padding that clears the home indicator, unless chrome below (--au-dock-bottom) already does. */
+@utility au-safe-pb {
+	padding-block-end: max(calc(var(--spacing) * 3), calc(env(safe-area-inset-bottom) - var(--au-dock-bottom)));
+}
+
+/* Bottom offset of what floats over the content (toasts): clear of the dock and of a sticky action bar. */
+@utility au-float-bottom {
+	inset-block-end: calc(var(--au-dock-bottom) + var(--au-action-bar-height) + var(--spacing) * 6);
 }
 
 /* Mono uppercase label: eyebrows, section captions, table headers. */
@@ -175,6 +210,17 @@
 @keyframes au-pulse {
 	50% {
 		opacity: 0.5;
+	}
+}
+
+/* An indeterminate bar: a segment crossing the track. It starts off the track, so frozen it shows nothing moving. */
+@keyframes au-indeterminate {
+	from {
+		transform: translateX(-100%);
+	}
+
+	to {
+		transform: translateX(300%);
 	}
 }
 

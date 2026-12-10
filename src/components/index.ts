@@ -5,7 +5,7 @@ export { buttonVariants, iconButtonSizes, type ButtonSize, type ButtonTone, type
 export { default as AuIcon, type AuIconSize } from './AuIcon/AuIcon.vue'
 export { default as AuKbd } from './AuKbd/AuKbd.vue'
 export { shortcutToKeycaps, shortcutToSteps } from './AuKbd/kbd'
-export { default as AuSpinner } from './AuSpinner/AuSpinner.vue'
+export { default as AuSpinner, type AuSpinnerSize } from './AuSpinner/AuSpinner.vue'
 
 // Forms
 export { default as AuField } from './AuField/AuField.vue'
@@ -31,6 +31,8 @@ export { default as AuAvatar, type AuAvatarSize } from './AuAvatar/AuAvatar.vue'
 export { default as AuAvatarStack, type AuAvatarStackPerson } from './AuAvatar/AuAvatarStack.vue'
 export { default as AuSeparator } from './AuSeparator/AuSeparator.vue'
 export { default as AuSectionHeading } from './AuSectionHeading/AuSectionHeading.vue'
+export { default as AuDisclosure } from './AuDisclosure/AuDisclosure.vue'
+export { default as AuActionBar } from './AuActionBar/AuActionBar.vue'
 
 // Overlays
 export { default as AuDialog } from './AuDialog/AuDialog.vue'
@@ -49,3 +51,4 @@ export { confirm, type ConfirmOptions } from './AuConfirm/confirm'
 export { default as AuListbox } from './AuListbox/AuListbox.vue'
 export { default as AuSelect, type AuSelectItem } from './AuSelect/AuSelect.vue'
 export { default as AuTabs, type AuTab } from './AuTabs/AuTabs.vue'
+export { default as AuSteps, type AuStep } from './AuSteps/AuSteps.vue'

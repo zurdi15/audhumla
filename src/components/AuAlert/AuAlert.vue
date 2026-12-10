@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { cva } from 'class-variance-authority'
-import { computed, type HTMLAttributes } from 'vue'
+import { computed, type Component, type HTMLAttributes } from 'vue'
 
 import { useAudhumlaMessages } from '../../i18n'
 import { cn } from '../../utils/cn'
@@ -14,9 +14,11 @@ const props = withDefaults(
 		title?: string
 		/** Shows a close button that emits `dismiss`; the parent removes the alert. */
 		dismissible?: boolean
+		/** Replaces the tone's glyph. */
+		icon?: Component
 		class?: HTMLAttributes['class']
 	}>(),
-	{ tone: 'info', title: undefined, dismissible: false, class: undefined },
+	{ tone: 'info', title: undefined, dismissible: false, icon: undefined, class: undefined },
 )
 
 const emit = defineEmits<{ dismiss: [] }>()
@@ -42,7 +44,7 @@ const ICONS = {
 } as const
 
 // Errors interrupt (role alert); the other tones are polite status updates.
-const icon = computed(() => ICONS[props.tone])
+const toneIcon = computed(() => ICONS[props.tone])
 </script>
 
 <template>
@@ -51,8 +53,8 @@ const icon = computed(() => ICONS[props.tone])
 		:class="cn(alertVariants({ tone }), props.class)"
 	>
 		<AuIcon
-			:icon="icon.glyph"
-			:class="cn('mt-0.5', icon.class)"
+			:icon="props.icon ?? toneIcon.glyph"
+			:class="cn('mt-0.5', toneIcon.class)"
 		/>
 		<div class="min-w-0 flex-1">
 			<p
@@ -62,6 +64,12 @@ const icon = computed(() => ICONS[props.tone])
 				{{ title }}
 			</p>
 			<slot />
+			<div
+				v-if="$slots.actions"
+				class="mt-2.5 flex flex-wrap items-center gap-2"
+			>
+				<slot name="actions" />
+			</div>
 		</div>
 		<AuIconButton
 			v-if="dismissible"

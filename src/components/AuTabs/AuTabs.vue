@@ -87,8 +87,8 @@ onScopeDispose(() => observer?.disconnect())
 				:disabled="tab.disabled"
 				class="
 					flex h-10 shrink-0 cursor-pointer items-center gap-2 text-sm whitespace-nowrap text-ink-muted -outline-offset-2
-					transition-colors duration-fast
-					hover:text-ink
+					transition duration-fast ease-out
+					hover:text-ink active:scale-97
 					disabled:cursor-not-allowed disabled:opacity-50
 					aria-selected:text-ink-strong
 					pointer-coarse:h-11
@@ -111,7 +111,7 @@ onScopeDispose(() => observer?.disconnect())
 				aria-hidden="true"
 				:class="cn(
 					'pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-pill bg-accent',
-					settled && 'transition-[translate,width] duration-base ease-out',
+					settled && 'transition-[translate,width] duration-base ease-bounce',
 				)"
 				:style="{ translate: `${indicator.x}px 0`, width: `${indicator.width}px` }"
 			/>

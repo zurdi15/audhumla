@@ -22,13 +22,17 @@ const fieldAttrs = useFieldAttrs(attrs, () => false)
 
 const SWITCH = `
 	group relative inline-flex h-5 w-8.5 shrink-0 cursor-pointer items-center rounded-pill bg-ink-faint p-0.5
-	transition-colors duration-fast ease-out
+	transition-colors duration-base ease-out
 	aria-checked:bg-accent
 	disabled:cursor-not-allowed disabled:opacity-60
 	pointer-coarse:h-6 pointer-coarse:w-10
 `
+// The thumb overshoots a little as it lands, and stretches towards where it is
+// going while pressed: the springy feel of a physical toggle.
 const THUMB = `
-	block size-4 rounded-pill bg-surface-raised shadow-raised transition-transform duration-fast ease-out
+	block size-4 origin-left rounded-pill bg-surface-raised shadow-raised transition-transform duration-base ease-bounce
+	group-active:scale-x-125 group-aria-checked:origin-right
+	rtl:origin-right rtl:group-aria-checked:origin-left
 	group-aria-checked:translate-x-3.5
 	rtl:group-aria-checked:-translate-x-3.5
 	pointer-coarse:size-5

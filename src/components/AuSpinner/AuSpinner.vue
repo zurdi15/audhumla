@@ -1,3 +1,9 @@
+<script lang="ts">
+import type { AuIconSize } from '../AuIcon/AuIcon.vue'
+
+export type AuSpinnerSize = AuIconSize | '2xl'
+</script>
+
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue'
 
@@ -10,10 +16,21 @@ const props = withDefaults(
 		 * already `aria-busy`, like a loading button.
 		 */
 		label?: string
+		/** The icon scale, so it can stand in for an icon; 2xl for a page-level wait. */
+		size?: AuSpinnerSize
 		class?: HTMLAttributes['class']
 	}>(),
-	{ label: undefined, class: undefined },
+	{ label: undefined, size: 'md', class: undefined },
 )
+
+const SIZES: Record<AuSpinnerSize, string> = {
+	xs: 'size-3',
+	sm: 'size-3.5',
+	md: 'size-4',
+	lg: 'size-5',
+	xl: 'size-6',
+	'2xl': 'size-9',
+}
 </script>
 
 <template>
@@ -21,7 +38,7 @@ const props = withDefaults(
 		viewBox="0 0 24 24"
 		fill="none"
 		data-au-motion="essential"
-		:class="cn('size-4 shrink-0 animate-spin', props.class)"
+		:class="cn(SIZES[size], 'shrink-0 animate-spin', props.class)"
 		:role="label ? 'status' : undefined"
 		:aria-label="label"
 		:aria-hidden="label ? undefined : 'true'"

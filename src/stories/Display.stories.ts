@@ -7,15 +7,18 @@ import {
 	AuAvatarStack,
 	AuButton,
 	AuCard,
+	AuActionBar,
 	AuChip,
+	AuDisclosure,
 	AuEmptyState,
 	AuProgress,
 	AuProgressRing,
 	AuSectionHeading,
 	AuSeparator,
 	AuSkeleton,
+	AuSteps,
 } from '../components'
-import { InfoGlyph, SuccessGlyph } from '../components/icons'
+import { CheckGlyph, InfoGlyph, SuccessGlyph, WarningGlyph } from '../components/icons'
 
 const meta = {
 	title: 'Components/Display',
@@ -31,7 +34,7 @@ const page = 'grid max-w-3xl gap-8 p-8'
 export const Chips: Story = {
 	render: () => ({
 		components: { AuChip },
-		setup: () => ({ pressed: ref(true), SuccessGlyph }),
+		setup: () => ({ pressed: ref(true), SuccessGlyph, CheckGlyph, WarningGlyph }),
 		template: `
 			<div class="${page}">
 				<div class="flex flex-wrap gap-2">
@@ -43,6 +46,13 @@ export const Chips: Story = {
 					<AuChip removable label="Urgent">Urgent</AuChip>
 					<AuChip as="button" :pressed="pressed" @click="pressed = !pressed">Toggle</AuChip>
 					<AuChip size="sm">Small</AuChip>
+					<AuChip size="lg" tone="accent">Large</AuChip>
+				</div>
+				<div class="flex flex-wrap items-center gap-2">
+					<AuChip size="sm" tone="success"><component :is="CheckGlyph" /> Icon in the label</AuChip>
+					<AuChip size="sm" tone="accent-2" dot live>Running</AuChip>
+					<AuChip size="sm" :icon-end="WarningGlyph">Trailing icon</AuChip>
+					<AuChip tone="info"><template #leading><span class="au-metric">42</span></template>Leading slot</AuChip>
 				</div>
 			</div>
 		`,
@@ -129,6 +139,79 @@ export const PeopleAndHeadings: Story = {
 					<template #actions><AuButton size="sm" variant="ghost">Add</AuButton></template>
 				</AuSectionHeading>
 				<AuSectionHeading title="Overdue" tone="danger" :count="2" as="h3" />
+			</div>
+		`,
+	}),
+}
+
+/** A flow in steps: done steps can take the user back. */
+export const Steps: Story = {
+	render: () => ({
+		components: { AuSteps, AuButton },
+		setup: () => {
+			const steps = [
+				{ value: 'files', label: 'Files' },
+				{ value: 'destination', label: 'Destination' },
+				{ value: 'review', label: 'Review' },
+				{ value: 'organize', label: 'Organize' },
+			]
+			const current = ref('destination')
+			const complete = ref(false)
+			const move = (by: number) => {
+				const index = steps.findIndex((step) => step.value === current.value) + by
+				complete.value = index >= steps.length
+				current.value = steps[Math.max(0, Math.min(steps.length - 1, index))]!.value
+			}
+			return { steps, current, complete, move }
+		},
+		template: `
+			<div class="${page}">
+				<AuSteps :steps="steps" :current="current" :complete="complete" navigable @select="(value) => { current = value; complete = false }" />
+				<div class="flex gap-2">
+					<AuButton @click="move(-1)">Back</AuButton>
+					<AuButton variant="primary" @click="move(1)">Next</AuButton>
+				</div>
+			</div>
+		`,
+	}),
+}
+
+/** Summary rows that open onto their details, in every tone. */
+export const Disclosures: Story = {
+	render: () => ({
+		components: { AuDisclosure },
+		setup: () => ({ WarningGlyph }),
+		template: `
+			<div class="${page}">
+				<AuDisclosure tone="danger" :icon="WarningGlyph" title="3 files without a rule go to _unknown/">
+					<ul class="au-metric text-xs"><li>notes.txt</li><li>scan.pdf</li><li>IMG_0001.heic</li></ul>
+				</AuDisclosure>
+				<AuDisclosure tone="warning" :icon="WarningGlyph" title="2 names already taken: they will be renamed" />
+				<AuDisclosure :count="34">
+					<template #summary><span class="au-metric">photo/</span></template>
+					<p class="text-sm text-ink-muted">IMG_2001.jpg … IMG_2034.jpg</p>
+				</AuDisclosure>
+			</div>
+		`,
+	}),
+}
+
+/** The actions of a long screen, stuck to the bottom while the content scrolls. */
+export const ActionBar: Story = {
+	render: () => ({
+		components: { AuActionBar, AuButton },
+		template: `
+			<div class="h-96 overflow-y-auto">
+				<div class="${page}">
+					<p v-for="n in 30" :key="n" class="text-sm text-ink-muted">Row {{ n }}</p>
+				</div>
+				<AuActionBar>
+					<template #start><AuButton>Back</AuButton></template>
+					<template #status>
+						<p class="truncate sm:text-center">Waiting for 3 uploads to finish</p>
+					</template>
+					<AuButton variant="primary" disabled>Preview</AuButton>
+				</AuActionBar>
 			</div>
 		`,
 	}),

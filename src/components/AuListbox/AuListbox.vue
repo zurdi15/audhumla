@@ -149,9 +149,9 @@ function onListKeydown(event: KeyboardEvent) {
 
 // Touch has no keyboard cursor to show: a tap only flashes the row it lands on.
 const OPTION = [
-	'flex h-8 cursor-pointer items-center gap-2.5 rounded-ctl px-2 text-base select-none',
+	'flex min-h-8 cursor-pointer items-center gap-2.5 rounded-ctl px-2 py-1 text-base select-none',
 	'pointer-fine:data-highlighted:bg-surface-sunken aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
-	'pointer-coarse:h-11 pointer-coarse:text-md pointer-coarse:active:bg-surface-sunken',
+	'pointer-coarse:min-h-11 pointer-coarse:text-md pointer-coarse:active:bg-surface-sunken',
 ]
 </script>
 
@@ -217,10 +217,13 @@ const OPTION = [
 					>
 						<span class="min-w-0 flex-1 truncate">{{ itemLabel(option.item) }}</span>
 					</slot>
+					<!-- Always there, so the check can pop in when the option is picked. -->
 					<AuIcon
-						v-if="isSelected(option.key)"
 						:icon="CheckGlyph"
-						class="ms-auto shrink-0 text-accent"
+						:class="cn(
+							'ms-auto shrink-0 text-accent transition duration-base ease-bounce',
+							isSelected(option.key) ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
+						)"
 					/>
 				</template>
 				<template v-else>

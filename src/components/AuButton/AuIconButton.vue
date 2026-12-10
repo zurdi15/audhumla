@@ -47,10 +47,17 @@ const GLYPH_SIZES = { sm: 'sm', md: 'md', lg: 'lg' } as const
 		:aria-label="label"
 		:class="cn(iconButtonSizes[size], props.class)"
 	>
-		<AuIcon
-			v-if="!loading"
-			:icon="icon"
-			:size="GLYPH_SIZES[size]"
-		/>
+		<template #icon>
+			<AuIcon
+				:icon="icon"
+				:size="GLYPH_SIZES[size]"
+			/>
+		</template>
+		<template
+			v-if="$slots.loader"
+			#loader
+		>
+			<slot name="loader" />
+		</template>
 	</AuButton>
 </template>

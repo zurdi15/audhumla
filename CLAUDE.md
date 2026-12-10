@@ -31,11 +31,16 @@ English: code, comments, docs, commits and the CHANGELOG.
   theme and scheme. If a value fails, change the value (keep the hue, move lightness); never
   lower a threshold to make a theme pass.
 - **No raw values outside `src/tokens` and `src/themes`.** `pnpm guard` enforces it.
-- **Motion:** entrances, `transform`/`opacity` only, durations and easings from tokens.
-  Overlays also animate out (a sheet that vanishes in place breaks the sense of a physical
-  panel); their `-out` keyframes have only a `to` frame, so a half-dragged sheet leaves from
-  where it is. The other exceptions are the loading loops (`animate-spin`, `animate-pulse`). One
-  `prefers-reduced-motion` block, in `base.css`; a spinner carries
+- **Motion:** `transform`/`opacity` only, durations and easings from tokens. Keyframes are
+  for entrances; overlays also animate out (a sheet that vanishes in place breaks the sense of
+  a physical panel), and their `-out` keyframes have only a `to` frame, so a half-dragged
+  sheet leaves from where it is. The other keyframes are the loading loops (`animate-spin`,
+  `animate-pulse`, `animate-indeterminate`).
+- **Every change of state moves.** A control that toggles, selects or presses answers with a
+  transition, not a keyframe, so a change midway reverses from where it is: presses scale
+  down (`active:scale-*`), what appears pops with `ease-bounce` (a check, a radio dot, a
+  segmented thumb sliding over), what follows travels with `ease-spring`. One
+  `prefers-reduced-motion` block, in `base.css`; a spinner or an indeterminate bar carries
   `data-au-motion="essential"` so it slows down there instead of stopping.
 - **Class strings live under `src/components/`.** It is the only folder an app's Tailwind scans
   in `dist`, so a utility written anywhere else never reaches the app's CSS.

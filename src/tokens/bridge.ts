@@ -54,6 +54,7 @@ export function tailwindBridge(componentSources: string): string {
 		'\t/* The two loops: loading indicators, never decoration. */',
 		'\t--animate-spin: au-spin 800ms linear infinite;',
 		`\t--animate-pulse: au-pulse 1.6s ${v('ease-in-out')} infinite;`,
+		`\t--animate-indeterminate: au-indeterminate 1.4s ${v('ease-in-out')} infinite;`,
 		'}',
 		'',
 		// static: Tailwind only emits theme variables it sees used, and a size read

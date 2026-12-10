@@ -11,7 +11,8 @@ export const buttonVariants = cva(
 			relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-ctl font-medium
 			whitespace-nowrap select-none
 		`,
-		'transition-colors duration-fast ease-out',
+		// Pressed, it gives a little under the finger. Not while busy: nothing would happen.
+		'transition duration-fast ease-out not-aria-disabled:active:scale-97',
 		'disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
 	],
 	{
