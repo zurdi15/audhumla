@@ -55,6 +55,8 @@ export function tailwindBridge(componentSources: string): string {
 		'\t--animate-spin: au-spin 800ms linear infinite;',
 		`\t--animate-pulse: au-pulse 1.6s ${v('ease-in-out')} infinite;`,
 		`\t--animate-indeterminate: au-indeterminate 1.4s ${v('ease-in-out')} infinite;`,
+		// The duration is a fallback: AuMarquee sets it from the length of what scrolls.
+		'\t--animate-marquee: au-marquee 12s linear infinite;',
 		'}',
 		'',
 		// static: Tailwind only emits theme variables it sees used, and a size read
@@ -88,6 +90,11 @@ export function tailwindBridge(componentSources: string): string {
 		...Object.keys(core.dur).flatMap((name) => [
 			`@utility duration-${name} {`,
 			`\ttransition-duration: ${v(`dur-${name}`)};`,
+			'}',
+			'',
+			// A change that happens in two beats (a line fills, then the next step lights up).
+			`@utility delay-${name} {`,
+			`\ttransition-delay: ${v(`dur-${name}`)};`,
 			'}',
 			'',
 		]),

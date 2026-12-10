@@ -17,6 +17,10 @@ import {
 	AuSeparator,
 	AuSkeleton,
 	AuSteps,
+	AuMarquee,
+	AuBottomNav,
+	AuBreakText,
+	AuCollapse,
 } from '../components'
 import { CheckGlyph, InfoGlyph, SuccessGlyph, WarningGlyph } from '../components/icons'
 
@@ -144,7 +148,7 @@ export const PeopleAndHeadings: Story = {
 	}),
 }
 
-/** A flow in steps: done steps can take the user back. */
+/** A flow in steps: done steps can take the user back. Labels above (default), below or at the end. */
 export const Steps: Story = {
 	render: () => ({
 		components: { AuSteps, AuButton },
@@ -167,6 +171,8 @@ export const Steps: Story = {
 		template: `
 			<div class="${page}">
 				<AuSteps :steps="steps" :current="current" :complete="complete" navigable @select="(value) => { current = value; complete = false }" />
+				<AuSteps :steps="steps" :current="current" :complete="complete" label-position="bottom" />
+				<AuSteps :steps="steps" :current="current" :complete="complete" label-position="end" />
 				<div class="flex gap-2">
 					<AuButton @click="move(-1)">Back</AuButton>
 					<AuButton variant="primary" @click="move(1)">Next</AuButton>
@@ -212,6 +218,72 @@ export const ActionBar: Story = {
 					</template>
 					<AuButton variant="primary" disabled>Preview</AuButton>
 				</AuActionBar>
+			</div>
+		`,
+	}),
+}
+
+/** A line that never truncates: when it does not fit, it scrolls past in a loop. */
+export const Marquee: Story = {
+	render: () => ({
+		components: { AuMarquee },
+		template: `
+			<div class="${page} max-w-xs">
+				<AuMarquee class="au-metric text-sm" text="/photo/2026/" />
+				<AuMarquee class="au-metric text-sm" text="/photo/2026/12 - Christmas at the cabin in the north/drone/raw" />
+			</div>
+		`,
+	}),
+}
+
+/** A phone's main sections. The pill travels to the section chosen; badges sit on the icon. */
+export const BottomNav: Story = {
+	render: () => ({
+		components: { AuBottomNav },
+		setup: () => {
+			const active = ref('organize')
+			const items = [
+				{ value: 'organize', label: 'Organize', icon: CheckGlyph, badge: true, badgeLabel: 'uploads in progress' },
+				{ value: 'history', label: 'History', icon: InfoGlyph, badge: 3 },
+				{ value: 'settings', label: 'Settings', icon: WarningGlyph },
+			]
+			return { active, items }
+		},
+		template: `
+			<div class="relative h-48 overflow-hidden rounded-card border border-line bg-canvas">
+				<AuBottomNav :items="items" :active="active" :fixed="false" :dock="false" class="absolute inset-x-0 bottom-0" @select="(value) => (active = value)" />
+			</div>
+		`,
+	}),
+}
+
+/** A whole card that opens: the trigger is the app's own, the panel unfolds. */
+export const Collapse: Story = {
+	render: () => ({
+		components: { AuCollapse, AuButton },
+		setup: () => ({ open: ref(false) }),
+		template: `
+			<div class="${page}">
+				<article class="overflow-hidden rounded-card border border-line bg-surface">
+					<button type="button" class="au-press block w-full p-4 text-start" :aria-expanded="open" aria-controls="collapse-demo" @click="open = !open">
+						Trip to the north · 42 files
+					</button>
+					<AuCollapse id="collapse-demo" :open="open" class="border-t border-line p-4">
+						<p class="text-sm text-ink-muted">Every file of the job, its destination and what happened to it.</p>
+					</AuCollapse>
+				</article>
+			</div>
+		`,
+	}),
+}
+
+/** A file name shown whole in a narrow column: it breaks after its separators first. */
+export const BreakText: Story = {
+	render: () => ({
+		components: { AuBreakText },
+		template: `
+			<div class="${page} max-w-40">
+				<AuBreakText class="au-metric text-sm" text="PXL_20261210_183245123.NIGHT.RAW-01.COVER.jpg" />
 			</div>
 		`,
 	}),

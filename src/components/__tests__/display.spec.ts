@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 
 import { provideAudhumlaLocale } from '../../i18n'
@@ -11,6 +11,9 @@ import AuActionBar from '../AuActionBar/AuActionBar.vue'
 import AuChip from '../AuChip/AuChip.vue'
 import AuDisclosure from '../AuDisclosure/AuDisclosure.vue'
 import AuSteps from '../AuSteps/AuSteps.vue'
+import AuMarquee from '../AuMarquee/AuMarquee.vue'
+import AuBreakText from '../AuBreakText/AuBreakText.vue'
+import AuCollapse from '../AuCollapse/AuCollapse.vue'
 import { CheckGlyph } from '../icons'
 import AuEmptyState from '../AuEmptyState/AuEmptyState.vue'
 import AuProgress from '../AuProgress/AuProgress.vue'
@@ -227,19 +230,21 @@ describe('AuActionBar', () => {
 	})
 
 	it('publishes its height for floating layers only while a sticky bar is mounted', async () => {
+		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ height: 72 } as DOMRect)
 		const root = document.documentElement.style
 		const first = mount(AuActionBar)
 		const second = mount(AuActionBar)
-		expect(root.getPropertyValue('--au-action-bar-height')).toMatch(/px$/)
+		expect(root.getPropertyValue('--au-action-bar-height')).toBe('72px')
 		// a route change mounts the new bar before the old one leaves
 		first.unmount()
-		expect(root.getPropertyValue('--au-action-bar-height')).toMatch(/px$/)
+		expect(root.getPropertyValue('--au-action-bar-height')).toBe('72px')
 		await second.setProps({ sticky: false })
 		expect(root.getPropertyValue('--au-action-bar-height')).toBe('')
 		second.unmount()
 		const footer = mount(AuActionBar, { props: { sticky: false } })
 		expect(root.getPropertyValue('--au-action-bar-height')).toBe('')
 		footer.unmount()
+		vi.restoreAllMocks()
 	})
 })
 
@@ -300,5 +305,95 @@ describe('AuSteps', () => {
 	it('shows every step as done once the flow is complete', () => {
 		const wrapper = mount(AuSteps, { props: { steps, current: 'review', complete: true } })
 		expect(wrapper.findAll('li').every((item) => item.text().includes('done'))).toBe(true)
+	})
+
+	it('puts the labels above their markers, with the line between two markers split across both', () => {
+		const wrapper = mount(AuSteps, { props: { steps, current: 'destination' } })
+		const first = wrapper.findAll('li')[0]!
+		const column = first.get(':scope > *')
+		expect(column.classes()).toContain('flex-col')
+		expect(column.element.firstElementChild?.textContent).toContain('Files')
+		// Every label stays on screen: there is room for them above the markers.
+		expect(wrapper.html()).not.toContain('max-sm:sr-only')
+		const fills = wrapper.findAll('.origin-left')
+		// Files → Destination is filled in both halves; Destination → Review is not.
+		expect(fills.map((fill) => fill.classes().includes('scale-x-100'))).toEqual([false, true, true, false, false, false])
+		// The first line leaving a marker has no edge before it, the last none after it.
+		expect(first.find('.invisible').exists()).toBe(true)
+	})
+
+	it('keeps labels after the markers on request, collapsed on small screens', () => {
+		const wrapper = mount(AuSteps, { props: { steps, current: 'destination', labelPosition: 'end' } })
+		expect(wrapper.findAll('.origin-left')).toHaveLength(2)
+		expect(wrapper.findAll('.max-sm\\:sr-only')).toHaveLength(2)
+	})
+})
+
+describe('AuCollapse', () => {
+	it('renders on first open, keeps its content after, and takes the attributes on the unfolding element', async () => {
+		const collapse = mount(AuCollapse, {
+			props: { open: false, class: 'p-4' },
+			attrs: { id: 'details', role: 'region' },
+			slots: { default: '<p>details</p>' },
+		})
+		expect(collapse.find('#details').exists()).toBe(false)
+		await collapse.setProps({ open: true })
+		const region = collapse.get('#details')
+		expect(region.attributes('role')).toBe('region')
+		// One column that shrinks: a long line inside cannot widen the panel past its container.
+		expect(region.classes()).toEqual(expect.arrayContaining(['grid', 'grid-cols-1']))
+		expect(region.get('p').element.parentElement?.className).toBe('p-4')
+		await collapse.setProps({ open: false })
+		expect((region.element as HTMLElement).style.display).toBe('none')
+		expect(collapse.find('p').exists()).toBe(true)
+	})
+
+	it('renders closed content up front when not lazy', () => {
+		const collapse = mount(AuCollapse, { props: { open: false, lazy: false }, slots: { default: '<p>details</p>' } })
+		expect(collapse.find('p').exists()).toBe(true)
+	})
+})
+
+describe('AuBreakText', () => {
+	it('keeps the whole text and lets it break right after its separators', () => {
+		const text = mount(AuBreakText, { props: { text: 'PXL_20261210_183245123.NIGHT.jpg' } })
+		expect(text.text()).toBe('PXL_20261210_183245123.NIGHT.jpg')
+		expect(text.findAll('wbr')).toHaveLength(4)
+		expect(text.classes()).toContain('wrap-anywhere')
+		expect(mount(AuBreakText, { props: { text: 'a-b_c', after: '' } }).findAll('wbr')).toHaveLength(0)
+		expect(mount(AuBreakText, { props: { text: 'a]b^c', after: ']^' } }).findAll('wbr')).toHaveLength(2)
+	})
+})
+
+describe('AuMarquee', () => {
+	afterEach(() => vi.restoreAllMocks())
+
+	function widths(box: number, line: number) {
+		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+			// The box, a copy (the line and the gap after it), or the line itself.
+			const width = this.hasAttribute('data-test-box') ? box : this.classList.contains('shrink-0') ? line + 40 : line
+			return { width, height: 20, top: 0, left: 0, right: width, bottom: 20, x: 0, y: 0, toJSON: () => ({}) } as DOMRect
+		})
+	}
+
+	it('shows a line that fits once, still', () => {
+		widths(300, 120)
+		const marquee = mount(AuMarquee, { props: { text: '/photos/2026' }, attrs: { 'data-test-box': '' } })
+		expect(marquee.text()).toBe('/photos/2026')
+		expect(marquee.find('[aria-hidden="true"]').exists()).toBe(false)
+		expect(marquee.find('.animate-marquee').exists()).toBe(false)
+	})
+
+	it('scrolls a line that does not fit, with a hidden second copy and a duration from its length', async () => {
+		widths(100, 600)
+		const marquee = mount(AuMarquee, { props: { text: '/photos/2026/a very long trip/day one', speed: 40 }, attrs: { 'data-test-box': '' } })
+		await marquee.vm.$nextTick()
+		expect(marquee.attributes('data-overflowing')).toBe('')
+		const copies = marquee.findAll('.shrink-0')
+		expect(copies).toHaveLength(2)
+		expect(copies[1]!.attributes('aria-hidden')).toBe('true')
+		const track = marquee.get('.animate-marquee')
+		expect(track.classes()).toContain('motion-reduce:animate-none')
+		expect(Number.parseFloat((track.element as HTMLElement).style.animationDuration)).toBeGreaterThan(0)
 	})
 })

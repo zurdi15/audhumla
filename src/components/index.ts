@@ -32,7 +32,10 @@ export { default as AuAvatarStack, type AuAvatarStackPerson } from './AuAvatar/A
 export { default as AuSeparator } from './AuSeparator/AuSeparator.vue'
 export { default as AuSectionHeading } from './AuSectionHeading/AuSectionHeading.vue'
 export { default as AuDisclosure } from './AuDisclosure/AuDisclosure.vue'
+export { default as AuCollapse } from './AuCollapse/AuCollapse.vue'
 export { default as AuActionBar } from './AuActionBar/AuActionBar.vue'
+export { default as AuMarquee } from './AuMarquee/AuMarquee.vue'
+export { default as AuBreakText } from './AuBreakText/AuBreakText.vue'
 
 // Overlays
 export { default as AuDialog } from './AuDialog/AuDialog.vue'
@@ -52,3 +55,4 @@ export { default as AuListbox } from './AuListbox/AuListbox.vue'
 export { default as AuSelect, type AuSelectItem } from './AuSelect/AuSelect.vue'
 export { default as AuTabs, type AuTab } from './AuTabs/AuTabs.vue'
 export { default as AuSteps, type AuStep } from './AuSteps/AuSteps.vue'
+export { default as AuBottomNav, type AuBottomNavItem } from './AuBottomNav/AuBottomNav.vue'

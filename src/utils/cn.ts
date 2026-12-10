@@ -13,10 +13,11 @@ const twMerge = extendTailwindMerge({
 			radius: ['inner', 'ctl', 'card', 'sheet', 'pill'],
 			shadow: ['raised', 'overlay', 'glow'],
 			ease: Object.keys(core.ease),
-			animate: ['fade-in', 'rise-in', 'pop-in', 'sheet-in', 'drawer-in', 'fade-out', 'pop-out', 'sheet-out', 'drawer-out', 'spin', 'pulse'],
+			animate: ['fade-in', 'rise-in', 'pop-in', 'sheet-in', 'drawer-in', 'fade-out', 'pop-out', 'sheet-out', 'drawer-out', 'spin', 'pulse', 'indeterminate', 'marquee'],
 		},
 		classGroups: {
 			duration: [{ duration: Object.keys(core.dur) }],
+			delay: [{ delay: Object.keys(core.dur) }],
 			z: [{ z: Object.keys(core.z) }],
 		},
 	},

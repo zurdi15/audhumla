@@ -71,8 +71,8 @@ import { Save } from '@lucide/vue'
 | --- | --- |
 | Actions | `AuButton` `AuIconButton` `AuIcon` `AuSpinner` `AuKbd` |
 | Forms | `AuField` `AuInput` `AuTextarea` `AuCheckbox` `AuRadioGroup` + `AuRadio` `AuSwitch` `AuSegmented` |
-| Display | `AuChip` `AuCard` `AuAlert` `AuDisclosure` `AuEmptyState` `AuSkeleton` `AuProgress` `AuProgressRing` `AuAvatar` `AuAvatarStack` `AuSeparator` `AuSectionHeading` |
-| Layout | `AuActionBar` `AuSteps` |
+| Display | `AuChip` `AuCard` `AuAlert` `AuDisclosure` `AuCollapse` `AuMarquee` `AuBreakText` `AuEmptyState` `AuSkeleton` `AuProgress` `AuProgressRing` `AuAvatar` `AuAvatarStack` `AuSeparator` `AuSectionHeading` |
+| Layout | `AuActionBar` `AuSteps` `AuBottomNav` |
 | Overlays | `AuDialog` `AuDrawer` `AuPopover` `AuAdaptivePopover` `AuMenu` `AuTooltip` `AuToaster` + `toast()` `AuConfirmHost` + `confirm()` |
 | Pickers and navigation | `AuSelect` `AuListbox` `AuTabs` |
 
@@ -93,9 +93,24 @@ They all follow the same conventions:
 - A busy `AuButton` keeps its size: the spinner takes its icon's place, or covers the
   label when it has none. The `loader`, `icon` and `icon-end` slots take your own.
 
+On phones, `AuBottomNav` holds the app's main sections: equal items pinned to the bottom,
+with a pill that travels to the section on screen. Give it `:as="RouterLink"` and a `to` per
+item; a `badge` (a dot or a short count) sits on an item's icon. While it shows, it
+publishes its own height, safe area included, as `--au-dock-bottom`; hide it from `sm` up
+with a class (`class="sm:hidden"`) and the dock goes back to 0.
+
+```vue
+<AuBottomNav
+  class="sm:hidden"
+  :items="[{ value: 'trips', label: 'Trips', icon: Map, to: { name: 'trips' } }, …]"
+  :active="route.name"
+  :as="RouterLink"
+/>
+```
+
 A screen whose actions should stay within reach ends with an `AuActionBar`. It sticks to the
-bottom of the scroller, above whatever the app fixes there: set `--au-dock-bottom` to the
-height of that chrome (a phone's bottom nav, with its safe area) where it shows, and leave no
+bottom of the scroller, right on top of whatever sits in `--au-dock-bottom` (an
+`AuBottomNav`, or the height of the app's own chrome, safe area included), and leave no
 padding after the bar, or it jumps when the scroll reaches the end. Its `start` slot holds a
 Back button or a count, and its `status` slot a short line about the actions, which gets a
 row of its own on phones:
@@ -109,6 +124,30 @@ row of its own on phones:
 ```
 
 While a sticky bar is on screen, toasts float above it.
+
+A line that must not be cut short (a path, a long file name) goes in an `AuMarquee`: when
+it does not fit, it scrolls past in a loop instead of truncating or wrapping. Where it may
+wrap instead, `AuBreakText` shows it whole and breaks it right after its separators
+(`PXL_20261210_` / `183245123.jpg`) before breaking it anywhere.
+
+`AuDisclosure` unfolds its details; for an expandable piece with a trigger of its own (a
+whole card), `AuCollapse` is that same unfolding panel on its own:
+
+```vue
+<button :aria-expanded="open" aria-controls="job-42" @click="open = !open">…</button>
+<AuCollapse id="job-42" :open="open" class="border-t border-line p-4">…</AuCollapse>
+```
+
+Utilities for an app's own markup, from `base.css`:
+
+| Utility | What it does |
+| --- | --- |
+| `au-press` | An element that is not an `AuButton` (a card, a row, a chip) gives a little under the finger |
+| `au-dock-pb` | The end of a page that scrolls under an `AuBottomNav`: room for it and a breath, or only the dock when the page ends in an `AuActionBar` |
+| `au-safe-pb` | Bottom padding that clears the home indicator, unless the dock already does |
+| `au-float-bottom` | Bottom offset for what floats over the page, clear of the dock and an action bar |
+| `au-no-scrollbar` | A row that scrolls sideways with no scrollbar |
+| `au-stagger` | Children rise in one after another (set `--i` on each) |
 
 Overlays are built on the platform: `AuDialog` and `AuDrawer` are modal `<dialog>`s, and
 popovers, menus, selects and tooltips are `popover="manual"` panels in the top layer, so
@@ -164,6 +203,7 @@ The composables the components are built on, for an app's own pieces:
 | `useKeyboardInset` | Height of the iOS on-screen keyboard, to keep sheets above it |
 | `useBreakpoints` `useMediaQuery` `useReducedMotion` | Media queries, at the widths of Tailwind's `md` and `lg` |
 | `usePageCovered` | Whether a layer covers the page, including its exit animation |
+| `useVirtualRows` | Renders only the rows of a long list on screen; rows may differ in height |
 
 ### Light, dark and system
 

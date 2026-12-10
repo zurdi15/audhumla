@@ -2,7 +2,7 @@
 import { onMounted, onScopeDispose, ref, useSlots, watch, type Component, type HTMLAttributes } from 'vue'
 
 import { cn } from '../../utils/cn'
-import { trackActionBar } from './actionBarHeight'
+import { publishHeight } from '../internal/publishHeight'
 
 /**
  * The actions of a long screen, kept within thumb's reach while the content
@@ -45,7 +45,7 @@ function track() {
 	release = undefined
 	const value = root.value
 	const element = value instanceof HTMLElement ? value : value?.$el
-	if (props.sticky && element instanceof HTMLElement) release = trackActionBar(element)
+	if (props.sticky && element instanceof HTMLElement) release = publishHeight('--au-action-bar-height', element)
 }
 onMounted(track)
 watch(() => props.sticky, track, { flush: 'post' })
@@ -66,7 +66,7 @@ const ALIGN = {
 		data-au-action-bar
 		:class="cn(
 			'flex min-w-0 flex-wrap items-center gap-2 border-t border-line bg-canvas px-4 au-safe-pb pt-3',
-			sticky && 'sticky bottom-(--au-dock-bottom) z-sticky',
+			sticky && 'sticky bottom-(--au-dock-bottom) z-sticky au-dock-skirt',
 			!slots.start && !slots.status && ALIGN[align],
 			props.class,
 		)"

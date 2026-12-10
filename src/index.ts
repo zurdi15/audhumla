@@ -28,6 +28,7 @@ export { useBreakpoints, useMediaQuery, useReducedMotion } from './behaviors/use
 export { isAppleDevice } from './behaviors/platform'
 export { useRovingFocus, type RovingOrientation, type UseRovingFocusOptions } from './behaviors/useRovingFocus'
 export { useSwipeDismiss, type SwipeDismiss, type UseSwipeDismissOptions } from './behaviors/useSwipeDismiss'
+export { useVirtualRows, type UseVirtualRowsOptions, type VirtualRows } from './behaviors/useVirtualRows'
 
 export {
 	en,

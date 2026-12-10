@@ -30,6 +30,8 @@ export interface AudhumlaMessages {
 	clear: string
 	/** Names a step indicator that has no label of its own. */
 	steps: string
+	/** Names a bottom navigation bar. */
+	navigation: string
 	/** Read after a finished step's name. */
 	stepDone: string
 }
@@ -50,6 +52,7 @@ export const en: AudhumlaMessages = {
 	choose: 'Choose…',
 	clear: 'Clear',
 	steps: 'Steps',
+	navigation: 'Navigation',
 	stepDone: 'done',
 }
 
@@ -69,6 +72,7 @@ export const es: AudhumlaMessages = {
 	choose: 'Elegir…',
 	clear: 'Borrar',
 	steps: 'Pasos',
+	navigation: 'Navegación',
 	stepDone: 'hecho',
 }
 

@@ -34,8 +34,10 @@ English: code, comments, docs, commits and the CHANGELOG.
 - **Motion:** `transform`/`opacity` only, durations and easings from tokens. Keyframes are
   for entrances; overlays also animate out (a sheet that vanishes in place breaks the sense of
   a physical panel), and their `-out` keyframes have only a `to` frame, so a half-dragged
-  sheet leaves from where it is. The other keyframes are the loading loops (`animate-spin`,
-  `animate-pulse`, `animate-indeterminate`).
+  sheet leaves from where it is. The other keyframes are the loops: loading (`animate-spin`,
+  `animate-pulse`, `animate-indeterminate`) and a line too long for its box
+  (`animate-marquee`). The one layout property that moves is a disclosure's row
+  (`grid-template-rows` from `0fr`): details that unfold have no transform equivalent.
 - **Every change of state moves.** A control that toggles, selects or presses answers with a
   transition, not a keyframe, so a change midway reverses from where it is: presses scale
   down (`active:scale-*`), what appears pops with `ease-bounce` (a check, a radio dot, a

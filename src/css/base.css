@@ -105,6 +105,59 @@
 	inset-block-end: calc(var(--au-dock-bottom) + var(--au-action-bar-height) + var(--spacing) * 6);
 }
 
+/*
+ * Paints the canvas a little below a docked bar. A sticky bar and the fixed nav under it are
+ * placed by different layers while scrolling, and at a fractional pixel ratio they can round
+ * apart, opening a hairline through which the content shows. A shadow adds no scrollable
+ * overflow, so the bar does not gain a gap at the end of the scroll.
+ */
+@utility au-dock-skirt {
+	box-shadow: 0 calc(var(--spacing) * 2) 0 var(--au-canvas);
+}
+
+/*
+ * The end of a page that scrolls under a docked bottom nav: room for the dock and a breath of
+ * space, or only the dock when the page ends in a sticky action bar. Space after the bar would
+ * make it jump up when the scroll reaches the end.
+ */
+@utility au-dock-pb {
+	padding-block-end: calc(var(--au-dock-bottom) + var(--spacing) * 10);
+
+	&:has([data-au-action-bar]) {
+		padding-block-end: var(--au-dock-bottom);
+	}
+}
+
+/*
+ * Press feedback for an app's own tappable elements (a card, a row, a chip): they give a
+ * little under the finger, as the library's buttons do.
+ */
+@utility au-press {
+	transition: transform var(--au-dur-fast) var(--au-ease-out);
+
+	&:active:not(:disabled) {
+		transform: scale(0.96);
+	}
+}
+
+/* A row that scrolls sideways with no scrollbar: the item cut at the edge already says there is more. */
+@utility au-no-scrollbar {
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+/* Fades the inline end: the line goes on past it (AuMarquee). */
+@utility au-fade-end {
+	mask-image: linear-gradient(to right, black calc(100% - var(--spacing) * 8), transparent);
+
+	&:dir(rtl) {
+		mask-image: linear-gradient(to left, black calc(100% - var(--spacing) * 8), transparent);
+	}
+}
+
 /* Mono uppercase label: eyebrows, section captions, table headers. */
 @utility au-caption {
 	color: var(--au-ink-muted);
@@ -221,6 +274,21 @@
 
 	to {
 		transform: translateX(300%);
+	}
+}
+
+/*
+ * Text too long for its box, scrolling past in a loop: two copies side by side, moving one
+ * copy's width, so the end of a cycle matches its start. It rests a moment before each pass.
+ */
+@keyframes au-marquee {
+	0%,
+	15% {
+		transform: translateX(0);
+	}
+
+	100% {
+		transform: translateX(calc(-50% * var(--au-marquee-dir, 1)));
 	}
 }
 

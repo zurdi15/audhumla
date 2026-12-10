@@ -3,6 +3,50 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.5.0 - 2026-12-10
+
+A phone's bottom navigation, and motion where it was missing.
+
+### Added
+
+- `AuBottomNav`: the app's main sections on a phone, as equal items pinned to the bottom.
+  A pill travels to the section on screen, the active icon springs up, and an item can carry
+  a badge (a dot or a short count, with its meaning read after the label). Items render
+  through `as` (a router link) with a `to`, as links with `href`, or as buttons; the `icon`
+  slot replaces an icon. While it shows, it publishes its measured height, safe area
+  included, as `--au-dock-bottom`.
+- `AuMarquee`: a line that never truncates or wraps. When it does not fit, it scrolls past
+  in a loop, resting at its start before each pass and pausing under the pointer; with
+  reduced motion it stays still and scrolls by hand.
+- `AuCollapse`: the unfolding panel of `AuDisclosure` on its own, for an expandable piece
+  with a trigger of its own (a whole card). Lazy by default; attributes land on the
+  unfolding element.
+- `AuBreakText`: a long string with no spaces (a file name, a path) shown whole, breaking
+  right after its separators before breaking anywhere.
+- `useVirtualRows`: renders only the rows of a long list that are on screen, with padding
+  standing in for the rest. Rows may differ in height: each is measured once painted and
+  remembered by key (`keyOf`), and rows never painted count as the mean.
+- `AuSteps` `labelPosition`: `top` (the default), `bottom` or `end`.
+- `delay-fast`, `delay-base`, `delay-slow` and `delay-slower` utilities from the duration
+  tokens.
+- Utilities: `au-press` (press feedback for an app's own tappable elements), `au-dock-pb`
+  (the end of a page under a docked nav, with no space after a sticky action bar),
+  `au-no-scrollbar`, `au-fade-end` and `au-dock-skirt`.
+
+### Changed
+
+- `AuSteps` puts each label above its marker by default, so the line between two markers
+  spans the whole gap. Moving on happens in two beats: the line fills from one marker to the
+  next, then the next marker lights up. Every label stays on screen; `collapse` now defaults
+  to on only for labels at the `end`, the previous layout.
+- `AuDisclosure` unfolds and folds its details instead of showing them in place, through
+  `AuCollapse`. `panelClass` now lands on the panel inside the unfolding row.
+
+### Fixed
+
+- A sticky `AuActionBar` paints the canvas a little below itself, so no hairline of content
+  shows between it and the nav under it at a fractional pixel ratio.
+
 ## 0.4.0 - 2026-12-10
 
 What the reorganizer's new organize wizard needed, and a pass over every control.

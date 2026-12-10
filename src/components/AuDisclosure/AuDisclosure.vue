@@ -3,6 +3,7 @@ import { cva } from 'class-variance-authority'
 import { ref, useId, watch, type Component, type HTMLAttributes } from 'vue'
 
 import { cn } from '../../utils/cn'
+import AuCollapse from '../AuCollapse/AuCollapse.vue'
 import AuIcon from '../AuIcon/AuIcon.vue'
 import { ChevronDownGlyph } from '../icons'
 
@@ -40,7 +41,7 @@ const props = withDefaults(
 const open = defineModel<boolean>('open', { default: false })
 
 const id = useId()
-// Once rendered the panel stays: closing hides it, so what was opened keeps its state.
+// Mirrors AuCollapse: the panel exists, and can be named by aria-controls, once first rendered.
 const rendered = ref(false)
 watch(
 	() => open.value || !props.lazy,
@@ -108,15 +109,15 @@ const PANEL_BORDER = {
 				:class="cn('transition-transform duration-base ease-bounce', open && 'rotate-180')"
 			/>
 		</button>
-		<div
-			v-if="rendered"
-			v-show="open"
+		<AuCollapse
 			:id="`${id}-panel`"
+			:open="open"
+			:lazy="lazy"
 			role="region"
 			:aria-labelledby="`${id}-summary`"
-			:class="cn('animate-fade-in border-t px-3 py-2', PANEL_BORDER[tone], props.panelClass)"
+			:class="cn('border-t px-3 py-2', PANEL_BORDER[tone], props.panelClass)"
 		>
 			<slot />
-		</div>
+		</AuCollapse>
 	</div>
 </template>
