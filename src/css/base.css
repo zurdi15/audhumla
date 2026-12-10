@@ -140,6 +140,25 @@
 	}
 }
 
+/*
+ * Press feedback for a primary action that should light up rather than move,
+ * such as a full-width upload target.
+ */
+@utility au-accent-press {
+	transition:
+		background-color var(--au-dur-fast) var(--au-ease-out),
+		border-color var(--au-dur-fast) var(--au-ease-out),
+		color var(--au-dur-fast) var(--au-ease-out),
+		box-shadow var(--au-dur-fast) var(--au-ease-out);
+
+	&:active:not(:disabled) {
+		background-color: var(--au-accent-subtle);
+		border-color: var(--au-accent);
+		color: var(--au-accent);
+		box-shadow: var(--au-shadow-glow);
+	}
+}
+
 /* A row that scrolls sideways with no scrollbar: the item cut at the edge already says there is more. */
 @utility au-no-scrollbar {
 	scrollbar-width: none;

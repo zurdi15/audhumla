@@ -132,7 +132,7 @@ function filled(index: number): boolean {
 							<!-- The second half of the line from the previous step: it fills after the first. -->
 							<span
 								:class="cn(
-									'block h-full origin-left bg-accent transition-transform duration-base ease-linear rtl:origin-right',
+									'block h-full origin-right bg-accent transition-transform duration-base ease-linear rtl:origin-left',
 									index > 0 && filled(index - 1) ? 'scale-x-100 delay-base' : 'scale-x-0',
 								)"
 							/>

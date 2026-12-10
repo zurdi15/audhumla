@@ -3,6 +3,21 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.5.1 - 2026-12-10
+
+Shared fixes for mobile action chrome, stepper motion and press feedback.
+
+### Added
+
+- `au-accent-press`, a press state that lights a target with the accent instead of scaling it.
+
+### Changed
+
+- `AuActionBar` now paints above the app's bottom navigation while keeping its measured dock
+  offset.
+- `AuSteps` fills each connector from both markers, rather than starting the second half at
+  the middle of the gap.
+
 ## 0.5.0 - 2026-12-10
 
 A phone's bottom navigation, and motion where it was missing.

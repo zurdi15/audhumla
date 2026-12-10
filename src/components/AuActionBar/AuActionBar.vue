@@ -66,7 +66,7 @@ const ALIGN = {
 		data-au-action-bar
 		:class="cn(
 			'flex min-w-0 flex-wrap items-center gap-2 border-t border-line bg-canvas px-4 au-safe-pb pt-3',
-			sticky && 'sticky bottom-(--au-dock-bottom) z-sticky au-dock-skirt',
+			sticky && 'sticky bottom-(--au-dock-bottom) z-nav au-dock-skirt',
 			!slots.start && !slots.status && ALIGN[align],
 			props.class,
 		)"
