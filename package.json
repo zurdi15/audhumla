@@ -1,6 +1,6 @@
 {
   "name": "audhumla",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "The shared UI library behind every zurdi15 app: one token contract, one component set, a theme per app.",
   "license": "MIT",
   "author": "Zurdi",

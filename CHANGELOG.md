@@ -3,6 +3,25 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.7.0 - 2026-12-10
+
+A dropzone that says the files are on their way.
+
+### Added
+
+- `AuDropzone` waits visibly between opening the system picker and getting the files: with
+  hundreds of photos a phone takes a while to hand them over, and the page hears nothing until
+  it has them all. The zone lights up, swaps its icon for a spinner, reads "Getting the files
+  ready…" and is `aria-busy`. A dismissed picker ends the wait (the input's `cancel` event);
+  where that event is missing, a drop or a ten-minute ceiling do. `waitingLabel` replaces the
+  text.
+- `preparingFiles` in `AudhumlaMessages`, in English and Spanish.
+
+### Changed
+
+- An app that passes its own `AudhumlaMessages` object to `provideAudhumlaLocale` (rather than
+  `'en'` or `'es'`) has to add `preparingFiles`.
+
 ## 0.6.0 - 2026-12-10
 
 A bottom nav that holds on a real phone, steps that move as one line, and uploads that show
