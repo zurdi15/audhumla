@@ -3,6 +3,16 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.14.0 - 2026-12-12
+
+### Added
+
+- `AuField` takes `labelInside`: the label becomes the control's placeholder and stays its accessible name, for short forms where a label above every box would crowd the screen.
+
+### Fixed
+
+- `AuButton` registers its click guard only while it is disabled or busy. Before, every click ran two listeners, and the second was dropped whenever the clock did not advance between them (specs that freeze `Date`).
+
 ## 0.13.0 - 2026-12-12
 
 ### Added

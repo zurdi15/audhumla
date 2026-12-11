@@ -32,6 +32,16 @@ describe('AuField', () => {
 		expect(field({}).classes()).toEqual(expect.arrayContaining(['grid', 'grid-cols-1', 'min-w-0']))
 	})
 
+	it('puts the label inside the control as its placeholder, keeping it as the accessible name', () => {
+		const wrapper = mount(AuField, {
+			props: { label: 'Username', labelInside: true },
+			slots: { default: () => h(AuInput) },
+		})
+		expect(wrapper.get('input').attributes('placeholder')).toBe('Username')
+		expect(wrapper.get('label').classes()).toContain('sr-only')
+		expect(field({ labelInside: true }).get('input').attributes('placeholder')).toBe('Untitled')
+	})
+
 	it('labels its control and points it at the hint', () => {
 		const wrapper = field({ hint: 'Shown on the card' })
 		const input = wrapper.get('input')

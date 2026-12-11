@@ -75,7 +75,7 @@ function onClickCapture(event: MouseEvent) {
 		:aria-disabled="ariaDisabled ? 'true' : undefined"
 		:aria-busy="loading ? 'true' : undefined"
 		:class="cn(buttonVariants({ variant, tone, size, block }), props.class)"
-		@click.capture="onClickCapture"
+		v-bind="ariaDisabled ? { onClickCapture } : {}"
 	>
 		<slot
 			v-if="loading && loaderAt === 'start'"

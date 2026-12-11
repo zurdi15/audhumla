@@ -76,6 +76,16 @@ describe('AuButton', () => {
 		expect(mount(AuButton, { slots: { icon: '<i class="mine" />' } }).find('.mine').exists()).toBe(true)
 	})
 
+	it('hands a click to its parent once, even with a frozen clock', () => {
+		vi.useFakeTimers({ now: new Date('2026-08-06T12:00:00Z'), toFake: ['Date'] })
+		const onClick = vi.fn()
+		const wrapper = mount(AuButton, { attrs: { onClick }, attachTo: document.body })
+		wrapper.element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+		vi.useRealTimers()
+		wrapper.unmount()
+		expect(onClick).toHaveBeenCalledTimes(1)
+	})
+
 	it('gives a little when pressed, but not while busy', () => {
 		expect(mount(AuButton).classes()).toContain('not-aria-disabled:active:scale-97')
 	})

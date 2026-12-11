@@ -13,9 +13,14 @@ const props = withDefaults(
 		required?: boolean
 		/** The label stays for screen readers; use when the context already names the field. */
 		hideLabel?: boolean
+		/**
+		 * The label sits inside the control as its placeholder, and stays the accessible name.
+		 * For short forms where a label above every box would crowd the screen.
+		 */
+		labelInside?: boolean
 		class?: HTMLAttributes['class']
 	}>(),
-	{ hint: undefined, error: undefined, required: false, hideLabel: false, class: undefined },
+	{ hint: undefined, error: undefined, required: false, hideLabel: false, labelInside: false, class: undefined },
 )
 
 const id = useId()
@@ -27,6 +32,7 @@ provideField({
 	describedBy: computed(() => (props.error || props.hint ? messageId : undefined)),
 	invalid: computed(() => Boolean(props.error)),
 	required: computed(() => props.required),
+	placeholder: computed(() => (props.labelInside ? props.label : undefined)),
 })
 // One minmax(0, 1fr) column (grid-cols-1): a long value truncates inside the
 // control instead of widening the form.
@@ -36,7 +42,7 @@ provideField({
 	<div :class="cn('grid min-w-0 grid-cols-1 content-start gap-1.5', props.class)">
 		<label
 			:for="id"
-			:class="cn('text-sm font-medium text-ink', hideLabel && 'sr-only')"
+			:class="cn('text-sm font-medium text-ink', (hideLabel || labelInside) && 'sr-only')"
 		>
 			{{ label }}<span
 				v-if="required"

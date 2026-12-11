@@ -8,6 +8,8 @@ export interface FieldContext {
 	describedBy: ComputedRef<string | undefined>
 	invalid: ComputedRef<boolean>
 	required: ComputedRef<boolean>
+	/** Set when the label sits inside the control as its placeholder. */
+	placeholder?: ComputedRef<string | undefined>
 }
 
 const FIELD_KEY: InjectionKey<FieldContext> = Symbol('AuField')
@@ -32,6 +34,7 @@ export function useFieldAttrs(attrs: Record<string, unknown>, invalid: () => boo
 		'aria-describedby': (attrs['aria-describedby'] as string | undefined) ?? field?.describedBy.value,
 		'aria-invalid': invalid() || field?.invalid.value ? (true as const) : undefined,
 		required: (attrs.required as boolean | undefined) ?? (field?.required.value || undefined),
+		placeholder: (attrs.placeholder as string | undefined) ?? field?.placeholder?.value,
 	}))
 }
 
