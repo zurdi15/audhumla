@@ -10,8 +10,13 @@ export function useMediaQuery(query: string): Readonly<Ref<boolean>> {
 	const list = window.matchMedia(query)
 	const update = () => (matches.value = list.matches)
 	update()
-	list.addEventListener('change', update)
-	onScopeDispose(() => list.removeEventListener('change', update), true)
+	if (typeof list.addEventListener === 'function') {
+		list.addEventListener('change', update)
+		onScopeDispose(() => list.removeEventListener('change', update), true)
+	} else {
+		list.addListener?.(update)
+		onScopeDispose(() => list.removeListener?.(update), true)
+	}
 	return readonly(matches)
 }
 

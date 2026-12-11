@@ -58,3 +58,21 @@ describe('useBreakpoints', () => {
 		expect(media.listeners('(pointer: fine)')).toBe(0)
 	})
 })
+
+describe('useMediaQuery on an older MediaQueryList', () => {
+	it('falls back to addListener, or to nothing at all, instead of throwing', () => {
+		const listeners: Array<() => void> = []
+		vi.spyOn(window, 'matchMedia').mockReturnValue({
+			matches: true,
+			addListener: (listener: () => void) => listeners.push(listener),
+			removeListener: () => undefined,
+		} as unknown as MediaQueryList)
+		const scope = effectScope()
+		expect(scope.run(() => useMediaQuery('(x)'))!.value).toBe(true)
+		expect(listeners).toHaveLength(1)
+		scope.stop()
+
+		vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false } as unknown as MediaQueryList)
+		expect(effectScope().run(() => useMediaQuery('(y)'))!.value).toBe(false)
+	})
+})

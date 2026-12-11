@@ -3,6 +3,20 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.12.0 - 2026-12-12
+
+### Added
+
+- `AuStepper` takes `repeatDelay`, `repeatInterval`, `disableAtLimits`, `buttonClass` and `figureClass`, so an app can give it its own feel (repeat at once, buttons that stay enabled at the ends) and skin without forking it.
+
+### Changed
+
+- `AuStepper`'s `label` is optional: leave it out when a visible label already names the control.
+
+### Fixed
+
+- `useMediaQuery` no longer throws on a `MediaQueryList` without `addEventListener`: it falls back to `addListener`, or to the first value alone.
+
 ## 0.11.0 - 2026-12-12
 
 ### Added

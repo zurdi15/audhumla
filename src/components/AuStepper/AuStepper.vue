@@ -14,8 +14,8 @@ import { MinusGlyph, PlusGlyph } from '../icons'
  */
 const props = withDefaults(
 	defineProps<{
-		/** Names the group for assistive tech. */
-		label: string
+		/** Names the group for assistive tech; leave it out when a visible label already names the control. */
+		label?: string
 		step?: number
 		min?: number
 		max?: number
@@ -28,9 +28,20 @@ const props = withDefaults(
 		precision?: number
 		size?: 'md' | 'compact'
 		disabled?: boolean
+		/** Milliseconds a button is held before it starts repeating. */
+		repeatDelay?: number
+		/** Milliseconds between two repeats. */
+		repeatInterval?: number
+		/** Disables a button once the value reaches the end of its range. */
+		disableAtLimits?: boolean
+		/** Classes for the minus and plus buttons, to give them an app's own skin. */
+		buttonClass?: HTMLAttributes['class']
+		/** Classes for the figure. */
+		figureClass?: HTMLAttributes['class']
 		class?: HTMLAttributes['class']
 	}>(),
 	{
+		label: undefined,
 		step: 1,
 		min: 0,
 		max: 999,
@@ -40,15 +51,17 @@ const props = withDefaults(
 		precision: 2,
 		size: 'md',
 		disabled: false,
+		repeatDelay: 400,
+		repeatInterval: 120,
+		disableAtLimits: true,
+		buttonClass: undefined,
+		figureClass: undefined,
 		class: undefined,
 	},
 )
 
 const model = defineModel<number>({ required: true })
 const messages = useAudhumlaMessages()
-
-const REPEAT_DELAY = 400
-const REPEAT_INTERVAL = 120
 
 const clamp = (value: number) => Math.min(props.max, Math.max(props.min, value))
 const round = (value: number) => Number(value.toFixed(props.precision))
@@ -71,8 +84,8 @@ function press(direction: 1 | -1) {
 	current = model.value
 	nudge(direction)
 	holdTimer = setTimeout(() => {
-		repeatTimer = setInterval(() => nudge(direction), REPEAT_INTERVAL)
-	}, REPEAT_DELAY)
+		repeatTimer = setInterval(() => nudge(direction), props.repeatInterval)
+	}, props.repeatDelay)
 }
 
 /** Also runs when the browser cancels the pointer mid-press (a scroll, a call): no pointerup comes. */
@@ -125,9 +138,9 @@ const FIGURE = 'min-w-0 text-center font-mono tabular-nums text-ink'
 	>
 		<button
 			type="button"
-			:disabled="disabled || model <= min"
+			:disabled="disabled || (disableAtLimits && model <= min)"
 			:aria-label="messages.decrease"
-			:class="cn(BUTTON, size === 'compact' ? 'size-8' : 'size-12')"
+			:class="cn(BUTTON, size === 'compact' ? 'size-8' : 'size-12', buttonClass)"
 			@pointerdown="press(-1)"
 			@pointerup="release"
 			@pointerleave="release"
@@ -144,8 +157,8 @@ const FIGURE = 'min-w-0 text-center font-mono tabular-nums text-ink'
 			type="text"
 			inputmode="decimal"
 			autocomplete="off"
-			:aria-label="label"
-			:class="cn(FIGURE, 'w-24 border-b border-accent bg-transparent focus:outline-none', size === 'compact' ? 'text-lg' : 'text-2xl')"
+			:aria-label="label ?? messages.editValue"
+			:class="cn(FIGURE, 'w-24 border-b border-accent bg-transparent focus:outline-none', size === 'compact' ? 'text-lg' : 'text-2xl', figureClass)"
 			@keydown.enter.prevent="commit"
 			@keydown.esc.prevent="editing = false"
 			@blur="commit"
@@ -155,7 +168,7 @@ const FIGURE = 'min-w-0 text-center font-mono tabular-nums text-ink'
 			type="button"
 			:disabled="disabled"
 			:aria-label="`${messages.editValue}: ${display ?? model}`"
-			:class="cn(FIGURE, 'cursor-pointer disabled:cursor-not-allowed', size === 'compact' ? 'text-lg' : 'text-2xl')"
+			:class="cn(FIGURE, 'cursor-pointer disabled:cursor-not-allowed', size === 'compact' ? 'text-lg' : 'text-2xl', figureClass)"
 			@click="startEdit"
 		>
 			{{ display ?? model }}<span
@@ -166,7 +179,7 @@ const FIGURE = 'min-w-0 text-center font-mono tabular-nums text-ink'
 		<span
 			v-else
 			role="status"
-			:class="cn(FIGURE, size === 'compact' ? 'text-lg' : 'text-2xl')"
+			:class="cn(FIGURE, size === 'compact' ? 'text-lg' : 'text-2xl', figureClass)"
 		>
 			{{ display ?? model }}<span
 				v-if="suffix"
@@ -175,9 +188,9 @@ const FIGURE = 'min-w-0 text-center font-mono tabular-nums text-ink'
 		</span>
 		<button
 			type="button"
-			:disabled="disabled || model >= max"
+			:disabled="disabled || (disableAtLimits && model >= max)"
 			:aria-label="messages.increase"
-			:class="cn(BUTTON, 'text-accent hover:text-accent-hover', size === 'compact' ? 'size-8' : 'size-12')"
+			:class="cn(BUTTON, 'text-accent hover:text-accent-hover', size === 'compact' ? 'size-8' : 'size-12', buttonClass)"
 			@pointerdown="press(1)"
 			@pointerup="release"
 			@pointerleave="release"
