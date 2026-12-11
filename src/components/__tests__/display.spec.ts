@@ -7,6 +7,8 @@ import AuAlert from '../AuAlert/AuAlert.vue'
 import AuAvatar from '../AuAvatar/AuAvatar.vue'
 import AuAvatarStack from '../AuAvatar/AuAvatarStack.vue'
 import AuCard from '../AuCard/AuCard.vue'
+import AuListRow from '../AuListRow/AuListRow.vue'
+import AuMedia from '../AuMedia/AuMedia.vue'
 import AuActionBar from '../AuActionBar/AuActionBar.vue'
 import AuChip from '../AuChip/AuChip.vue'
 import AuDisclosure from '../AuDisclosure/AuDisclosure.vue'
@@ -437,5 +439,50 @@ describe('AuMarquee', () => {
 		const track = marquee.get('.animate-marquee')
 		expect(track.classes()).toContain('motion-reduce:animate-none')
 		expect(Number.parseFloat((track.element as HTMLElement).style.animationDuration)).toBeGreaterThan(0)
+	})
+})
+
+describe('AuListRow', () => {
+	it('is a button with the label, a second line and a chevron', async () => {
+		const wrapper = mount(AuListRow, { props: { label: 'Routines', sublabel: '3 saved', chevron: true } })
+		expect(wrapper.element.tagName).toBe('BUTTON')
+		expect(wrapper.attributes('type')).toBe('button')
+		expect(wrapper.text()).toContain('Routines')
+		expect(wrapper.text()).toContain('3 saved')
+		expect(wrapper.find('svg').exists()).toBe(true)
+	})
+
+	it('renders as a link and fills the leading and trailing slots', () => {
+		const wrapper = mount(AuListRow, {
+			props: { label: 'Docs', as: 'a' },
+			attrs: { href: '/docs' },
+			slots: { leading: '<i class="lead" />', trailing: '<b class="trail" />' },
+		})
+		expect(wrapper.element.tagName).toBe('A')
+		expect(wrapper.attributes('type')).toBeUndefined()
+		expect(wrapper.find('.lead').exists() && wrapper.find('.trail').exists()).toBe(true)
+	})
+})
+
+describe('AuMedia', () => {
+	const picture = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('img').find((img) => img.attributes('alt') !== '')!
+
+	it('shows the blurred preview until the picture has loaded', async () => {
+		const wrapper = mount(AuMedia, { props: { src: '/a.jpg', previewSrc: '/a.lq.jpg', alt: 'A' } })
+		expect(wrapper.findAll('img')).toHaveLength(2)
+		expect(picture(wrapper).classes()).toContain('opacity-0')
+		await picture(wrapper).trigger('load')
+		expect(wrapper.findAll('img')).toHaveLength(1)
+		expect(picture(wrapper).classes()).toContain('opacity-100')
+	})
+
+	it('falls back when there is no source, or when it fails', async () => {
+		const slots = { fallback: '<i class="hole" />' }
+		expect(mount(AuMedia, { slots }).find('.hole').exists()).toBe(true)
+		const wrapper = mount(AuMedia, { props: { src: '/broken.jpg', alt: 'B' }, slots })
+		await picture(wrapper).trigger('error')
+		expect(wrapper.find('.hole').exists()).toBe(true)
+		await wrapper.setProps({ src: '/fixed.jpg' })
+		expect(wrapper.find('.hole').exists()).toBe(false)
 	})
 })

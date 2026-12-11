@@ -85,7 +85,7 @@ import { Save } from '@lucide/vue'
 | --- | --- |
 | Actions | `AuButton` `AuIconButton` `AuIcon` `AuSpinner` `AuKbd` |
 | Forms | `AuField` `AuInput` `AuTextarea` `AuCheckbox` `AuRadioGroup` + `AuRadio` `AuSwitch` `AuSegmented` `AuDropzone` |
-| Display | `AuChip` `AuCard` `AuAlert` `AuDisclosure` `AuCollapse` `AuMarquee` `AuBreakText` `AuEmptyState` `AuSkeleton` `AuProgress` `AuProgressRing` `AuAvatar` `AuAvatarStack` `AuSeparator` `AuSectionHeading` `AuColorDot` `AuThreads` `AuAnimatedNumber` `AuSegmentedProgress` |
+| Display | `AuChip` `AuCard` `AuAlert` `AuDisclosure` `AuCollapse` `AuMarquee` `AuBreakText` `AuEmptyState` `AuSkeleton` `AuProgress` `AuProgressRing` `AuAvatar` `AuAvatarStack` `AuSeparator` `AuSectionHeading` `AuColorDot` `AuThreads` `AuAnimatedNumber` `AuSegmentedProgress` `AuListRow` `AuMedia` |
 | Layout | `AuActionBar` `AuSteps` `AuBottomNav` `AuLoginScreen` |
 | Overlays | `AuDialog` `AuDrawer` `AuPopover` `AuAdaptivePopover` `AuMenu` `AuContextMenu` `AuTooltip` `AuToaster` + `toast()` `AuConfirmHost` + `confirm()` |
 | Pickers and navigation | `AuSelect` `AuListbox` `AuTabs` `AuCalendar` `AuColorSwatches` `AuDateField` `AuDateRangeField` `AuTimeField` `AuStepper` |

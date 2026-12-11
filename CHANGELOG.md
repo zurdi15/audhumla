@@ -3,6 +3,13 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.16.0 - 2026-12-12
+
+### Added
+
+- `AuListRow`: a row that is one big target, with a leading visual, a label and second line, trailing content and an optional chevron; a button by default, a link or RouterLink through `as`.
+- `AuMedia`: an image that fades in over a blurred preview and falls back to a slot when it is missing or fails.
+
 ## 0.15.0 - 2026-12-12
 
 ### Added

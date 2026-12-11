@@ -7,6 +7,8 @@ import {
 	AuAvatarStack,
 	AuButton,
 	AuCard,
+	AuListRow,
+	AuMedia,
 	AuActionBar,
 	AuChip,
 	AuDisclosure,
@@ -327,3 +329,17 @@ export const Transfer: Story = {
 	}),
 }
 
+
+export const ListRows: StoryObj = {
+	render: () => ({
+		components: { AuListRow, AuMedia },
+		template: `
+			<div class="grid max-w-sm gap-2">
+				<AuListRow label="Routines" sublabel="3 saved" chevron>
+					<template #leading><AuMedia class="size-10 rounded-ctl" /></template>
+				</AuListRow>
+				<AuListRow label="Settings" chevron />
+			</div>
+		`,
+	}),
+}
