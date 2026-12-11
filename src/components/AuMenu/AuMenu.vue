@@ -25,16 +25,21 @@ const props = withDefaults(
 		align?: Align
 		/** Give the focus back to the trigger after an action. Off when the action moves it elsewhere. */
 		restoreFocus?: boolean
+		/** Opens beside this element instead of the trigger (a context menu's pointer). */
+		anchor?: HTMLElement | null
+		/** `sheet` is an action sheet at any width. */
+		presentation?: 'auto' | 'sheet'
 	}>(),
-	{ side: 'bottom', align: 'end', restoreFocus: true },
+	{ side: 'bottom', align: 'end', restoreFocus: true, anchor: undefined, presentation: 'auto' },
 )
 
 const open = defineModel<boolean>('open', { default: false })
-const { isMd } = useBreakpoints()
+const { isMd: wide } = useBreakpoints()
+const asPopup = computed(() => props.presentation === 'auto' && wide.value)
 const menuId = useId()
 
 const trigger = useTemplateRef<ComponentPublicInstance>('trigger')
-const triggerElement = computed(() => rootElement(trigger.value))
+const triggerElement = computed(() => props.anchor ?? rootElement(trigger.value))
 const floating = useTemplateRef<InstanceType<typeof FloatingPanel>>('floating')
 const panel = computed(() => floating.value?.panel ?? null)
 
@@ -46,7 +51,7 @@ let startAtEnd = false
 
 useFocusTrap(
 	panel,
-	computed(() => open.value && isMd.value),
+	computed(() => open.value && asPopup.value),
 	{
 		initialFocus: () => (startAtEnd ? menuItems().at(-1) : menuItems()[0]),
 		restoreFocus: () => props.restoreFocus,
@@ -63,7 +68,7 @@ function run(action: AuMenuAction) {
 	if (action.disabled) return
 	open.value = false
 	// Before the action runs: a dialog it opens then hands the focus back here when it closes.
-	if (props.restoreFocus && isMd.value) triggerElement.value?.focus({ preventScroll: true })
+	if (props.restoreFocus && asPopup.value) triggerElement.value?.focus({ preventScroll: true })
 	action.onSelect()
 }
 
@@ -113,17 +118,18 @@ const SHEET_ITEM =
 
 <template>
 	<Slot
+		v-if="$slots.trigger"
 		ref="trigger"
-		:aria-haspopup="isMd ? 'menu' : 'dialog'"
+		:aria-haspopup="asPopup ? 'menu' : 'dialog'"
 		:aria-expanded="open"
-		:aria-controls="open && isMd ? menuId : undefined"
+		:aria-controls="open && asPopup ? menuId : undefined"
 		@click="onTriggerClick"
 		@keydown="onTriggerKeydown"
 	>
 		<slot name="trigger" />
 	</Slot>
 	<FloatingPanel
-		v-if="isMd"
+		v-if="asPopup"
 		:id="menuId"
 		ref="floating"
 		v-model:open="open"

@@ -6,6 +6,8 @@ import { computed, inject, provide, toValue, type ComputedRef, type InjectionKey
  * props, in the app's own i18n.
  */
 export interface AudhumlaMessages {
+	/** BCP 47 tag for the dates a component formats itself. */
+	locale: string
 	loading: string
 	dismiss: string
 	remove: string
@@ -34,11 +36,18 @@ export interface AudhumlaMessages {
 	navigation: string
 	/** Read after a finished step's name. */
 	stepDone: string
+	/** The month arrows of a calendar. */
+	previousMonth: string
+	nextMonth: string
+	/** The swatch that clears a colour, and the one that opens the system colour picker. */
+	noColor: string
+	customColor: string
 	/** A dropzone between opening the system picker and getting the files. */
 	preparingFiles: string
 }
 
 export const en: AudhumlaMessages = {
+	locale: 'en',
 	loading: 'Loading',
 	dismiss: 'Dismiss',
 	remove: 'Remove',
@@ -56,10 +65,15 @@ export const en: AudhumlaMessages = {
 	steps: 'Steps',
 	navigation: 'Navigation',
 	stepDone: 'done',
+	previousMonth: 'Previous month',
+	nextMonth: 'Next month',
+	noColor: 'No colour',
+	customColor: 'Custom colour',
 	preparingFiles: 'Getting the files ready…',
 }
 
 export const es: AudhumlaMessages = {
+	locale: 'es',
 	loading: 'Cargando',
 	dismiss: 'Cerrar',
 	remove: 'Quitar',
@@ -77,6 +91,10 @@ export const es: AudhumlaMessages = {
 	steps: 'Pasos',
 	navigation: 'Navegación',
 	stepDone: 'hecho',
+	previousMonth: 'Mes anterior',
+	nextMonth: 'Mes siguiente',
+	noColor: 'Sin color',
+	customColor: 'Color personalizado',
 	preparingFiles: 'Preparando los archivos…',
 }
 

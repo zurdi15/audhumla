@@ -1,0 +1,92 @@
+<script setup lang="ts">
+import { computed, type HTMLAttributes } from 'vue'
+
+import { useAudhumlaMessages } from '../../i18n'
+import { cn } from '../../utils/cn'
+import { toCssHex } from '../../utils/color'
+import AuIcon from '../AuIcon/AuIcon.vue'
+import { BanGlyph, PipetteGlyph } from '../icons'
+
+export interface AuColorSwatch {
+	/** `#rrggbb`. */
+	value: string
+	/** Names the swatch for screen readers. */
+	label: string
+}
+
+/** A row of colours to pick from, with an optional "no colour" and a system picker for any other. */
+const props = withDefaults(
+	defineProps<{
+		/** Names the group. */
+		label: string
+		swatches: AuColorSwatch[]
+		/** Offers a swatch that sets the model to ''. */
+		clearable?: boolean
+		class?: HTMLAttributes['class']
+	}>(),
+	{ clearable: true, class: undefined },
+)
+
+/** `#rrggbb`, or '' for no colour. */
+const model = defineModel<string>({ default: '' })
+
+const messages = useAudhumlaMessages()
+
+const current = computed(() => toCssHex(model.value)?.toLowerCase() ?? '')
+const isCustom = computed(() => current.value !== '' && !props.swatches.some((swatch) => swatch.value === current.value))
+const BLANK = '#000000' // audhumla-guard-ignore: a colour input needs a literal hex to open on
+
+const SWATCH =
+	'relative grid size-7 cursor-pointer place-items-center rounded-ctl ring-offset-2 ring-offset-surface transition-shadow duration-fast pointer-coarse:size-9'
+</script>
+
+<template>
+	<div
+		role="radiogroup"
+		:aria-label="label"
+		:class="cn('flex flex-wrap gap-2', props.class)"
+	>
+		<button
+			v-if="clearable"
+			type="button"
+			role="radio"
+			:aria-checked="current === ''"
+			:aria-label="messages.noColor"
+			:class="cn(SWATCH, 'border border-line-strong text-ink-faint', current === '' && 'ring-2 ring-accent')"
+			@click="model = ''"
+		>
+			<AuIcon
+				:icon="BanGlyph"
+				size="sm"
+			/>
+		</button>
+		<button
+			v-for="swatch in swatches"
+			:key="swatch.value"
+			type="button"
+			role="radio"
+			:aria-checked="current === swatch.value"
+			:aria-label="swatch.label"
+			:class="cn(SWATCH, current === swatch.value && 'ring-2 ring-accent')"
+			:style="{ backgroundColor: swatch.value }"
+			@click="model = swatch.value"
+		/>
+		<label
+			:class="cn(SWATCH, 'border border-dashed border-line-strong text-ink-muted', isCustom && 'ring-2 ring-accent')"
+			:style="isCustom ? { backgroundColor: current, borderStyle: 'solid' } : undefined"
+		>
+			<AuIcon
+				v-if="!isCustom"
+				:icon="PipetteGlyph"
+				size="sm"
+			/>
+			<span class="sr-only">{{ messages.customColor }}</span>
+			<input
+				type="color"
+				class="absolute inset-0 cursor-pointer opacity-0"
+				:value="current || swatches[0]?.value || BLANK"
+				@input="model = ($event.target as HTMLInputElement).value"
+			>
+		</label>
+	</div>
+</template>

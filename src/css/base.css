@@ -98,6 +98,36 @@
 	}
 }
 
+/* Padding exactly the size of a safe area (notch, home indicator, rounded corners), one per side. */
+@utility au-safe-top {
+	padding-block-start: env(safe-area-inset-top, 0);
+}
+
+@utility au-safe-start {
+	padding-inline-start: env(safe-area-inset-left, 0);
+}
+
+@utility au-safe-end {
+	padding-inline-end: env(safe-area-inset-right, 0);
+}
+
+@utility au-safe-bottom {
+	padding-block-end: env(safe-area-inset-bottom, 0);
+}
+
+/* A 1px line that fills the rest of a row after a heading. */
+@utility au-thread {
+	flex: 1 1 0%;
+	block-size: 1px;
+	min-inline-size: 1rem;
+	background-color: var(--au-line);
+}
+
+/* Long-press targets: keep iOS from showing its own link and image callout. */
+@utility au-no-callout {
+	-webkit-touch-callout: none;
+}
+
 /* Bottom padding that clears the home indicator, unless a bottom nav below (--au-dock-height) already does. */
 @utility au-safe-pb {
 	padding-block-end: max(calc(var(--spacing) * 3), calc(env(safe-area-inset-bottom) - var(--au-dock-height)));

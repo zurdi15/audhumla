@@ -39,12 +39,18 @@ export { default as AuLoginScreen } from './AuLoginScreen/AuLoginScreen.vue'
 export { default as AuMarquee } from './AuMarquee/AuMarquee.vue'
 export { default as AuBreakText } from './AuBreakText/AuBreakText.vue'
 
+export { default as AuColorDot } from './AuColor/AuColorDot.vue'
+export { default as AuColorSwatches, type AuColorSwatch } from './AuColor/AuColorSwatches.vue'
+export { default as AuThreads } from './AuThreads/AuThreads.vue'
+export { default as AuCalendar } from './AuCalendar/AuCalendar.vue'
+
 // Overlays
 export { default as AuDialog } from './AuDialog/AuDialog.vue'
 export { default as AuDrawer } from './AuDrawer/AuDrawer.vue'
 export { default as AuPopover } from './AuPopover/AuPopover.vue'
 export { default as AuAdaptivePopover } from './AuPopover/AuAdaptivePopover.vue'
 export { default as AuMenu } from './AuMenu/AuMenu.vue'
+export { default as AuContextMenu } from './AuContextMenu/AuContextMenu.vue'
 export type { AuMenuAction, AuMenuEntry, AuMenuHeading, AuMenuSeparator } from './AuMenu/menu'
 export { default as AuTooltip } from './AuTooltip/AuTooltip.vue'
 export { default as AuToaster } from './AuToast/AuToaster.vue'

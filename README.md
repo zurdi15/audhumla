@@ -85,10 +85,10 @@ import { Save } from '@lucide/vue'
 | --- | --- |
 | Actions | `AuButton` `AuIconButton` `AuIcon` `AuSpinner` `AuKbd` |
 | Forms | `AuField` `AuInput` `AuTextarea` `AuCheckbox` `AuRadioGroup` + `AuRadio` `AuSwitch` `AuSegmented` `AuDropzone` |
-| Display | `AuChip` `AuCard` `AuAlert` `AuDisclosure` `AuCollapse` `AuMarquee` `AuBreakText` `AuEmptyState` `AuSkeleton` `AuProgress` `AuProgressRing` `AuAvatar` `AuAvatarStack` `AuSeparator` `AuSectionHeading` |
+| Display | `AuChip` `AuCard` `AuAlert` `AuDisclosure` `AuCollapse` `AuMarquee` `AuBreakText` `AuEmptyState` `AuSkeleton` `AuProgress` `AuProgressRing` `AuAvatar` `AuAvatarStack` `AuSeparator` `AuSectionHeading` `AuColorDot` `AuThreads` |
 | Layout | `AuActionBar` `AuSteps` `AuBottomNav` `AuLoginScreen` |
-| Overlays | `AuDialog` `AuDrawer` `AuPopover` `AuAdaptivePopover` `AuMenu` `AuTooltip` `AuToaster` + `toast()` `AuConfirmHost` + `confirm()` |
-| Pickers and navigation | `AuSelect` `AuListbox` `AuTabs` |
+| Overlays | `AuDialog` `AuDrawer` `AuPopover` `AuAdaptivePopover` `AuMenu` `AuContextMenu` `AuTooltip` `AuToaster` + `toast()` `AuConfirmHost` + `confirm()` |
+| Pickers and navigation | `AuSelect` `AuListbox` `AuTabs` `AuCalendar` `AuColorSwatches` |
 
 They all follow the same conventions:
 
@@ -212,6 +212,9 @@ Utilities for an app's own markup, from `base.css`:
 | `au-accent-press` | A large target lights up with the accent when pressed, and fades back slowly; `data-au-lit` holds the light |
 | `au-dock-pb` | The end of the page in the scroller: room for a fixed `AuBottomNav` (none in the flow) and a breath, or nothing more when the page ends in an `AuActionBar` |
 | `au-safe-pb` | Bottom padding that clears the home indicator, unless a bottom nav below already does |
+| `au-safe-top` `au-safe-bottom` `au-safe-start` `au-safe-end` | Padding exactly the size of a safe area, one per side |
+| `au-thread` | A 1px line that fills the rest of a row after a heading |
+| `au-no-callout` | Keeps iOS from showing its link and image callout on a long-press target |
 | `au-float-bottom` | Bottom offset for what floats over the page, clear of the bottom nav and an action bar |
 | `au-no-scrollbar` | A row that scrolls sideways with no scrollbar |
 | `au-stagger` | Children rise in one after another (set `--i` on each) |
@@ -268,6 +271,8 @@ The composables the components are built on, for an app's own pieces:
 | `useListNavigation` | The combobox pattern: arrows and Enter in a search box over a list |
 | `useAnchoredPosition` | Keeps a fixed panel next to its anchor: flips, shifts, follows scrolling |
 | `useSwipeDismiss` | Drag a bottom sheet down to close it |
+| `useSwipeAction` | Swipe a list row sideways to act on it, with the row following the finger |
+| `useLongPress` | Runs a handler when a touch rests on an element, and swallows the click that follows |
 | `useKeyboardInset` | Height of the iOS on-screen keyboard, to keep sheets above it |
 | `useBreakpoints` `useMediaQuery` `useReducedMotion` | Media queries, at the widths of Tailwind's `md` and `lg` |
 | `usePageCovered` | Whether a layer covers the page, including its exit animation |

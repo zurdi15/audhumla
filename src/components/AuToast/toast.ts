@@ -9,6 +9,8 @@ export interface ToastAction {
 
 export interface ToastOptions {
 	title: string
+	/** Names the toast: showing another with the same id replaces it, and `toast.dismiss(id)` closes it. */
+	id?: string
 	description?: string
 	tone?: ToastTone
 	/** In ms. `Infinity` keeps it until dismissed. */
@@ -16,8 +18,9 @@ export interface ToastOptions {
 	action?: ToastAction
 }
 
-export interface Toast extends ToastOptions {
+export interface Toast extends Omit<ToastOptions, 'id'> {
 	id: number
+	key?: string
 	tone: ToastTone
 	duration: number
 }
@@ -42,9 +45,11 @@ function startTimer(item: Toast) {
 	if (Number.isFinite(item.duration)) timers.set(item.id, setTimeout(() => dismissToast(item.id), item.duration))
 }
 
-export function dismissToast(id: number): void {
-	stopTimer(id)
-	toasts.value = toasts.value.filter((item) => item.id !== id)
+export function dismissToast(id: number | string): void {
+	const item = typeof id === 'string' ? toasts.value.find((entry) => entry.key === id) : { id }
+	if (!item) return
+	stopTimer(item.id)
+	toasts.value = toasts.value.filter((entry) => entry.id !== item.id)
 }
 
 /** While the pointer or the focus is on a toast, it stays. */
@@ -58,8 +63,16 @@ export function resumeToast(id: number): void {
 }
 
 function show(input: string | ToastOptions, extra: Omit<ToastOptions, 'title'> = {}): number {
-	const options = typeof input === 'string' ? { ...extra, title: input } : input
+	const { id: key, ...options } = typeof input === 'string' ? { ...extra, title: input } : input
 	const tone = options.tone ?? 'neutral'
+
+	const named = key === undefined ? undefined : toasts.value.find((item) => item.key === key)
+	if (named) {
+		const renewed: Toast = { ...options, id: named.id, key, tone, duration: options.duration ?? DURATIONS[tone] }
+		toasts.value = toasts.value.map((item) => (item === named ? renewed : item))
+		startTimer(renewed)
+		return named.id
+	}
 
 	// The same message again (three taps with the server down) renews the toast on
 	// screen instead of stacking copies of it.
@@ -71,7 +84,7 @@ function show(input: string | ToastOptions, extra: Omit<ToastOptions, 'title'> =
 		return existing.id
 	}
 
-	const item: Toast = { ...options, id: nextId++, tone, duration: options.duration ?? DURATIONS[tone] }
+	const item: Toast = { ...options, id: nextId++, key, tone, duration: options.duration ?? DURATIONS[tone] }
 	const kept = toasts.value.slice(-(MAX_VISIBLE - 1))
 	for (const old of toasts.value) if (!kept.includes(old)) stopTimer(old.id)
 	toasts.value = [...kept, item]

@@ -3,6 +3,21 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.9.0 - 2026-12-11
+
+What Norna kept to itself now lives here: a calendar, colour pickers, a context menu, toasts you can address, and an icon button that explains itself.
+
+### Added
+
+- `AuCalendar`: a month grid to pick one day, with arrow-key, Home/End and Page Up/Down navigation. The model is a `Date` and picking keeps its time of day; `minValue`, `weekStartsOn` and `locale` configure it.
+- `AuColorSwatches` (a row of colours, an optional "no colour" and the system picker for any other), `AuColorDot` and `AuThreads` (a decorative motif for empty pages).
+- `AuContextMenu`: right-click on pointer screens, long press as an action sheet on touch. It reuses `AuMenu`, which gains an `anchor` and a `presentation` prop to open beside any element, or as a sheet at any width.
+- `AuIconButton` takes `tooltip`, `tooltipSide` and `shortcut`: the label shows on hover and focus, with the shortcut. Off by default; parent attributes (a menu trigger's) reach the button either way.
+- Toasts have an optional `id`: showing another with the same id replaces it, and `toast.dismiss(id)` closes by id or number.
+- `useLongPress` and `useSwipeAction` behaviours; `toCssHex` and `contrastInk` (black or white ink for a user-chosen background, at least 4.58:1).
+- Utilities `au-thread`, `au-no-callout` and `au-safe-top`, `-bottom`, `-start`, `-end` (padding exactly the size of a safe area).
+- `locale`, `previousMonth`, `nextMonth`, `noColor` and `customColor` in `AudhumlaMessages`, in English and Spanish. A custom `AudhumlaMessages` object must now include them.
+
 ## 0.8.1 - 2026-12-11
 
 Menus open where their trigger is, whatever the trigger is made of.

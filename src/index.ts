@@ -30,6 +30,8 @@ export { isAppleDevice } from './behaviors/platform'
 export { useRovingFocus, type RovingOrientation, type UseRovingFocusOptions } from './behaviors/useRovingFocus'
 export { useSwipeDismiss, type SwipeDismiss, type UseSwipeDismissOptions } from './behaviors/useSwipeDismiss'
 export { useRate, type Rate, type UseRateOptions } from './behaviors/useRate'
+export { useLongPress, type UseLongPressOptions } from './behaviors/useLongPress'
+export { useSwipeAction, type UseSwipeActionOptions } from './behaviors/useSwipeAction'
 export { useVirtualRows, type UseVirtualRowsOptions, type VirtualRows } from './behaviors/useVirtualRows'
 
 export {
@@ -43,5 +45,6 @@ export {
 } from './i18n'
 
 export { cn } from './utils/cn'
+export { contrastInk, toCssHex } from './utils/color'
 export { formatBytes, formatDuration, formatRate } from './utils/format'
 export { matchesSearch, normalizeForSearch } from './utils/search'
