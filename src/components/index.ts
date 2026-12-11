@@ -9,7 +9,7 @@ export { default as AuSpinner, type AuSpinnerSize } from './AuSpinner/AuSpinner.
 
 // Forms
 export { default as AuField } from './AuField/AuField.vue'
-export { fieldBoxVariants, useFieldContext, type FieldContext } from './AuField/field'
+export { fieldBoxVariants, provideField, useFieldContext, type FieldContext } from './AuField/field'
 export { default as AuInput } from './AuInput/AuInput.vue'
 export { default as AuTextarea } from './AuTextarea/AuTextarea.vue'
 export { default as AuCheckbox } from './AuCheckbox/AuCheckbox.vue'

@@ -12,6 +12,7 @@ import AuKbd from '../AuKbd/AuKbd.vue'
 import { CheckGlyph } from '../icons'
 import FloatingPanel from '../internal/FloatingPanel.vue'
 import { Slot } from '../internal/Slot'
+import { rootElement } from '../../utils/rootElement'
 import type { AuMenuAction, AuMenuEntry } from './menu'
 
 /** A dropdown menu from md up; an action sheet with large touch rows below. */
@@ -33,7 +34,7 @@ const { isMd } = useBreakpoints()
 const menuId = useId()
 
 const trigger = useTemplateRef<ComponentPublicInstance>('trigger')
-const triggerElement = computed(() => (trigger.value?.$el ?? null) as HTMLElement | null)
+const triggerElement = computed(() => rootElement(trigger.value))
 const floating = useTemplateRef<InstanceType<typeof FloatingPanel>>('floating')
 const panel = computed(() => floating.value?.panel ?? null)
 

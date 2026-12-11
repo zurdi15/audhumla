@@ -6,6 +6,7 @@ import { useFocusTrap } from '../../behaviors/useFocusTrap'
 import { cn } from '../../utils/cn'
 import FloatingPanel from '../internal/FloatingPanel.vue'
 import { Slot } from '../internal/Slot'
+import { rootElement } from '../../utils/rootElement'
 
 /**
  * A panel anchored to its trigger. It opens from the `trigger` slot, or points at
@@ -31,7 +32,7 @@ const panelId = useId()
 
 const trigger = useTemplateRef<ComponentPublicInstance>('trigger')
 const anchorSlot = useTemplateRef<ComponentPublicInstance>('anchor')
-const anchor = computed(() => ((trigger.value ?? anchorSlot.value)?.$el ?? null) as HTMLElement | null)
+const anchor = computed(() => rootElement(trigger.value ?? anchorSlot.value))
 
 const floating = useTemplateRef<InstanceType<typeof FloatingPanel>>('floating')
 const panel = computed(() => floating.value?.panel ?? null)
