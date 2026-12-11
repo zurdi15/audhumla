@@ -3,6 +3,21 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.8.1 - 2026-12-11
+
+Menus open where their trigger is, whatever the trigger is made of.
+
+### Added
+
+- `provideField` is exported, for an app's own row that frames a control the way `AuField` does.
+
+### Fixed
+
+- `AuMenu` and `AuPopover` anchored to `$el`, which is a text node when the trigger is a
+  component with several roots (an icon button wrapped in an `AuTooltip`): the panel opened in
+  the corner of the page and logged `getBoundingClientRect is not a function`. They now anchor
+  to the first element the trigger draws.
+
 ## 0.8.0 - 2026-12-11
 
 One sign-in screen for every app, and one way to name the tab.
