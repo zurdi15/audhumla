@@ -3,6 +3,16 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.8.0 - 2026-12-11
+
+One sign-in screen for every app, and one way to name the tab.
+
+### Added
+
+- `AuLoginScreen`: the whole signed-out screen, a centred card with the app's icon, name and
+  tagline. Its buttons go in the default slot.
+- `useDocumentTitle(page, app)`: names the tab "Page | App".
+
 ## 0.7.0 - 2026-12-10
 
 A dropzone that says the files are on their way.
