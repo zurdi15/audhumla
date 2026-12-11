@@ -16,6 +16,7 @@ const props = withDefaults(
 		items: AuMenuEntry[]
 		/** Names the menu, and heads the action sheet. */
 		title: string
+		/** Turns off the right-click and long-press gestures; `open()` still works for a parent that drives it. */
 		disabled?: boolean
 	}>(),
 	{ disabled: false },
@@ -30,7 +31,6 @@ const point = ref({ x: 0, y: 0 })
 const asSheet = ref(false)
 
 function openAt(x: number, y: number, sheet: boolean) {
-	if (props.disabled) return
 	point.value = { x, y }
 	asSheet.value = sheet
 	open.value = true
@@ -38,10 +38,10 @@ function openAt(x: number, y: number, sheet: boolean) {
 
 function onContextMenu(event: MouseEvent) {
 	event.preventDefault()
-	if (hasFinePointer.value) openAt(event.clientX, event.clientY, false)
+	if (!props.disabled && hasFinePointer.value) openAt(event.clientX, event.clientY, false)
 }
 
-useLongPress(root, (event) => openAt(event.clientX, event.clientY, true))
+useLongPress(root, (event) => !props.disabled && openAt(event.clientX, event.clientY, true))
 
 defineExpose({ open: () => openAt(0, 0, true) })
 </script>

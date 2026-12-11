@@ -177,6 +177,20 @@ describe('AuContextMenu', () => {
 		expect(document.querySelector('[role="menuitem"]')).toBeNull()
 	})
 
+	it('still opens from its parent while the gestures are disabled', async () => {
+		const wrapper = track(
+			mount(AuContextMenu, {
+				props: { title: 'Task', disabled: true, items: [{ label: 'Duplicate', onSelect: vi.fn() }] },
+				slots: { default: () => h('p', { id: 'row' }, 'Row') },
+				attachTo: document.body,
+			}),
+		)
+		;(wrapper.vm as unknown as { open: () => void }).open()
+		await nextTick()
+		await nextTick()
+		expect(document.querySelector('dialog')).not.toBeNull()
+	})
+
 	it('opens as a sheet after a long press', async () => {
 		vi.useFakeTimers()
 		const wrapper = mountMenu()
