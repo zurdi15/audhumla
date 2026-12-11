@@ -1,0 +1,211 @@
+import { mount, type VueWrapper } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
+import { defineComponent, h, nextTick, ref, type Component } from 'vue'
+
+import AuAutoComplete from '../AuAutoComplete/AuAutoComplete.vue'
+import AuDataTable from '../AuDataTable/AuDataTable.vue'
+import AuMultiSelect from '../AuMultiSelect/AuMultiSelect.vue'
+import AuPaginator from '../AuPaginator/AuPaginator.vue'
+
+const mounted: VueWrapper[] = []
+
+afterEach(() => {
+	mounted.splice(0).forEach((wrapper) => wrapper.unmount())
+	document.body.innerHTML = ''
+})
+
+function attach<T extends VueWrapper>(wrapper: T): T {
+	mounted.push(wrapper)
+	return wrapper
+}
+
+const options = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+
+describe('AuMultiSelect', () => {
+	const items = [
+		{ value: 'a', label: 'Ana' },
+		{ value: 'b', label: 'Beto' },
+		{ value: 'c', label: 'Cleo' },
+		{ value: 'd', label: 'Dan' },
+	]
+
+	function mountMulti(initial: string[] = [], props: Record<string, unknown> = {}) {
+		const model = ref(initial)
+		attach(
+			mount(
+				defineComponent({
+					setup: () => () =>
+						h(AuMultiSelect as never, { items, label: 'People', modelValue: model.value, 'onUpdate:modelValue': (value: string[]) => (model.value = value), ...props }),
+				}),
+				{ attachTo: document.body },
+			),
+		)
+		return { model, trigger: () => document.querySelector<HTMLButtonElement>('button')! }
+	}
+
+	it('spells the chosen labels out, then falls back to a count', () => {
+		expect(mountMulti(['a', 'b']).trigger().textContent).toContain('Ana, Beto')
+		document.body.innerHTML = ''
+		expect(mountMulti(['a', 'b', 'c', 'd']).trigger().textContent).toContain('4 selected')
+	})
+
+	it('toggles values and stays open while choosing', async () => {
+		const { model, trigger } = mountMulti(['a'])
+		trigger().click()
+		await nextTick()
+		options()[1]!.click()
+		await nextTick()
+		options()[0]!.click()
+		await nextTick()
+		expect(model.value).toEqual(['b'])
+		expect(trigger().getAttribute('aria-expanded')).toBe('true')
+	})
+
+	it('draws chips when asked', () => {
+		const { trigger } = mountMulti(['a', 'b'], { display: 'chips' })
+		expect(trigger().querySelectorAll('.rounded-pill')).toHaveLength(2)
+	})
+})
+
+describe('AuAutoComplete', () => {
+	const cities = [
+		{ id: 1, name: 'Bodø', country: 'NO' },
+		{ id: 2, name: 'Bergen', country: 'NO' },
+		{ id: 3, name: 'Berlin', country: 'DE' },
+	]
+
+	function mountAuto(props: Record<string, unknown> = {}) {
+		const text = ref('')
+		const searches: string[] = []
+		const picks: unknown[] = []
+		const suggestions = ref<typeof cities>([])
+		attach(
+			mount(
+				defineComponent({
+					setup: () => () =>
+						h(AuAutoComplete as never, {
+							modelValue: text.value,
+							'onUpdate:modelValue': (value: string) => (text.value = value),
+							suggestions: suggestions.value,
+							itemLabel: (city: (typeof cities)[number]) => city.name,
+							onSearch: (query: string) => {
+								searches.push(query)
+								suggestions.value = cities.filter((city) => city.name.toLowerCase().includes(query.toLowerCase()))
+							},
+							onSelect: (city: unknown) => picks.push(city),
+							'aria-label': 'City',
+							...props,
+						}),
+				}),
+				{ attachTo: document.body },
+			),
+		)
+		const input = () => document.querySelector<HTMLInputElement>('input')!
+		return { text, searches, picks, input }
+	}
+
+	async function type(input: HTMLInputElement, value: string) {
+		input.value = value
+		input.dispatchEvent(new Event('input'))
+		await nextTick()
+		await nextTick()
+	}
+
+	it('asks for suggestions as you type and lists them', async () => {
+		const { searches, input } = mountAuto()
+		await type(input(), 'ber')
+		expect(searches).toEqual(['ber'])
+		expect(options().map((option) => option.textContent?.trim())).toEqual(['Bergen', 'Berlin'])
+		expect(input().getAttribute('role')).toBe('combobox')
+	})
+
+	it('picks with the mouse, filling the box with the label', async () => {
+		const { text, picks, input } = mountAuto()
+		await type(input(), 'ber')
+		options()[1]!.click()
+		await nextTick()
+		expect(text.value).toBe('Berlin')
+		expect(picks).toEqual([cities[2]])
+		expect(options()).toHaveLength(0)
+	})
+
+	it('picks with the keyboard: arrow down, Enter', async () => {
+		const { text, input } = mountAuto()
+		await type(input(), 'ber')
+		input().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+		await nextTick()
+		input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+		await nextTick()
+		expect(text.value).toBe('Berlin')
+	})
+
+	it('says when nothing matches, and heads each group once', async () => {
+		const { input } = mountAuto()
+		await type(input(), 'zzz')
+		expect(document.body.textContent).toContain('No results')
+		document.body.innerHTML = ''
+		const grouped = mountAuto({ itemGroup: (city: (typeof cities)[number]) => city.country })
+		await type(grouped.input(), 'ber')
+		expect([...document.querySelectorAll('[role="presentation"]')].map((heading) => heading.textContent?.trim())).toEqual(['NO', 'DE'])
+	})
+})
+
+describe('AuPaginator', () => {
+	it('moves a page at a time and disables the ends', async () => {
+		const first = ref(0)
+		const wrapper = attach(
+			mount(defineComponent({ setup: () => () => h(AuPaginator, { total: 95, first: first.value, rows: 50, 'onUpdate:first': (value: number) => (first.value = value) }) })),
+		)
+		expect(wrapper.text()).toContain('1 / 2')
+		const [previous, next] = wrapper.findAll('button')
+		expect(previous!.attributes('disabled')).toBeDefined()
+		await next!.trigger('click')
+		expect(first.value).toBe(50)
+	})
+})
+
+describe('AuDataTable', () => {
+	const rows = Array.from({ length: 5 }, (_, index) => ({ id: index + 1, name: `Row ${index + 1}` }))
+	const columns = [{ key: 'name', header: 'Name' }, { key: 'extra', header: 'Extra', align: 'end' as const }]
+
+	it('shows headers, the property of each row, and a cell slot', () => {
+		const wrapper = attach(
+			mount(AuDataTable as unknown as Component, {
+				props: { rows, columns, rowKey: (row: { id: number }) => row.id },
+				slots: { 'cell-extra': '<template #cell-extra="{ row }"><b>#{{ row.id }}</b></template>' },
+			}),
+		)
+		expect(wrapper.findAll('th').map((cell) => cell.text())).toEqual(['Name', 'Extra'])
+		expect(wrapper.findAll('tbody tr')).toHaveLength(5)
+		expect(wrapper.find('tbody tr td').text()).toBe('Row 1')
+		expect(wrapper.find('b').text()).toBe('#1')
+		expect(wrapper.findAll('th')[1]!.classes()).toContain('text-end')
+	})
+
+	it('pages and selects rows', async () => {
+		const selection = ref<typeof rows>([])
+		const wrapper = attach(
+			mount(
+				defineComponent({
+					setup: () => () =>
+						h(AuDataTable as never, {
+							rows,
+							columns,
+							rowKey: (row: { id: number }) => row.id,
+							selectable: true,
+							pageSize: 2,
+							selection: selection.value,
+							'onUpdate:selection': (value: typeof rows) => (selection.value = value),
+						}),
+				}),
+			),
+		)
+		expect(wrapper.findAll('tbody tr')).toHaveLength(2)
+		await wrapper.findAll('tbody input[type="checkbox"]')[0]!.setValue(true)
+		expect(selection.value.map((row) => row.id)).toEqual([1])
+		await wrapper.get('thead input[type="checkbox"]').setValue(true)
+		expect(selection.value.map((row) => row.id).sort()).toEqual([1, 2])
+		await wrapper.findAll('nav button')[1]!.trigger('click')
+		expect(wrapper.find('tbody td:nth-child(2)').text()).toBe('Row 3')
+	})
+})

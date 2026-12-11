@@ -57,6 +57,13 @@ export interface AudhumlaMessages {
 	/** A date or time field with nothing chosen. */
 	noDate: string
 	noTime: string
+	/** What a multiple picker says when more are chosen than fit: "3 selected". */
+	selectedCount: (count: number) => string
+	/** The pager of a table or a long list. */
+	previousPage: string
+	nextPage: string
+	pageOf: (page: number, pages: number) => string
+	rowsPerPage: string
 	/** A dropzone between opening the system picker and getting the files. */
 	preparingFiles: string
 }
@@ -76,6 +83,11 @@ export const en: AudhumlaMessages = {
 	noResults: 'No results',
 	createNamed: (query) => `Create “${query}”`,
 	choose: 'Choose…',
+	selectedCount: (count) => `${count} selected`,
+	previousPage: 'Previous page',
+	nextPage: 'Next page',
+	pageOf: (page, pages) => `${page} / ${pages}`,
+	rowsPerPage: 'Rows per page',
 	clear: 'Clear',
 	steps: 'Steps',
 	navigation: 'Navigation',
@@ -112,6 +124,11 @@ export const es: AudhumlaMessages = {
 	noResults: 'Sin resultados',
 	createNamed: (query) => `Crear «${query}»`,
 	choose: 'Elegir…',
+	selectedCount: (count) => `${count} seleccionados`,
+	previousPage: 'Página anterior',
+	nextPage: 'Página siguiente',
+	pageOf: (page, pages) => `${page} / ${pages}`,
+	rowsPerPage: 'Filas por página',
 	clear: 'Borrar',
 	steps: 'Pasos',
 	navigation: 'Navegación',

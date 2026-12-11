@@ -7,7 +7,10 @@ import {
 	AuAvatarStack,
 	AuButton,
 	AuCard,
+	AuAutoComplete,
+	AuDataTable,
 	AuListRow,
+	AuMultiSelect,
 	AuMedia,
 	AuActionBar,
 	AuChip,
@@ -339,6 +342,28 @@ export const ListRows: StoryObj = {
 					<template #leading><AuMedia class="size-10 rounded-ctl" /></template>
 				</AuListRow>
 				<AuListRow label="Settings" chevron />
+			</div>
+		`,
+	}),
+}
+
+export const Collections: StoryObj = {
+	render: () => ({
+		components: { AuMultiSelect, AuAutoComplete, AuDataTable },
+		setup: () => {
+			const people = ref(['a'])
+			const text = ref('')
+			const suggestions = ref<{ name: string }[]>([])
+			const search = (query: string) => (suggestions.value = ['Bodø', 'Bergen', 'Berlin'].filter((n) => n.toLowerCase().includes(query.toLowerCase())).map((name) => ({ name })))
+			const rows = [{ id: 1, name: 'Flights', total: '420' }, { id: 2, name: 'Food', total: '180' }]
+			const columns = [{ key: 'name', header: 'Category' }, { key: 'total', header: 'Total', align: 'end' as const }]
+			return { people, text, suggestions, search, rows, columns }
+		},
+		template: `
+			<div class="grid max-w-md gap-4">
+				<AuMultiSelect v-model="people" label="People" display="chips" :items="[{ value: 'a', label: 'Ana' }, { value: 'b', label: 'Beto' }]" />
+				<AuAutoComplete v-model="text" aria-label="City" dropdown :suggestions="suggestions" :item-label="(c) => c.name" @search="search" />
+				<AuDataTable :rows="rows" :columns="columns" :row-key="(r) => r.id" />
 			</div>
 		`,
 	}),

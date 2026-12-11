@@ -3,6 +3,16 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.18.0 - 2026-12-12
+
+### Added
+
+- `AuMultiSelect`: picks several values, with the list open while choosing, chips or a comma line on the trigger and a count past `maxLabels`.
+- `AuAutoComplete`: a text box that asks for suggestions as you type (`search`), lists them, optionally grouped, and reports the pick (`select`); focus stays in the input.
+- `AuDataTable`: header, striped rows, cell slots, checkbox selection and paging.
+- `AuPaginator`: previous, next and "page / pages", with an optional rows-per-page choice.
+- Messages `selectedCount`, `previousPage`, `nextPage`, `pageOf` and `rowsPerPage`.
+
 ## 0.17.1 - 2026-12-12
 
 ### Fixed
