@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T extends string | number">
+<script setup lang="ts" generic="T extends string | number | null">
 import { computed, ref, useAttrs, type Component, type HTMLAttributes } from 'vue'
 
 import { useAudhumlaMessages } from '../../i18n'
@@ -20,7 +20,8 @@ export interface AuSelectItem<V> {
 
 /**
  * Picks one value out of a list: a popover from md up, a sheet below. Never a
- * native `<select>`, whose Android WebView picker ignores the app's theme.
+ * native `<select>`, whose Android WebView picker ignores the app's theme. `null` can be an
+ * option's value ("none"). The `item` slot draws a row of the list, the `value` slot the choice on the trigger.
  */
 const props = withDefaults(
 	defineProps<{
@@ -58,8 +59,12 @@ function onTriggerKeydown(event: KeyboardEvent) {
 	open.value = true
 }
 
+// A list key is a string or a number: a null value gets one no real value can have.
+const NULL_KEY = '\u0000null'
+const keyOf = (value: T): string | number => (value === null ? NULL_KEY : value)
+
 function choose(value: unknown) {
-	model.value = value as T
+	model.value = (value === NULL_KEY ? null : value) as T
 }
 </script>
 
@@ -89,7 +94,17 @@ function choose(value: unknown) {
 						:icon="selected.icon"
 						class="shrink-0 text-ink-muted"
 					/>
-					<span :class="cn('truncate', !selected && 'text-ink-muted')">{{ selected?.label ?? placeholder ?? messages.choose }}</span>
+					<slot
+						v-if="selected"
+						name="value"
+						:item="selected"
+					>
+						<span class="truncate">{{ selected.label }}</span>
+					</slot>
+					<span
+						v-else
+						class="truncate text-ink-muted"
+					>{{ placeholder ?? messages.choose }}</span>
 				</span>
 				<AuIcon
 					:icon="ChevronsUpDownGlyph"
@@ -99,9 +114,9 @@ function choose(value: unknown) {
 			</button>
 		</template>
 		<AuListbox
-			:model-value="model"
+			:model-value="model === undefined ? undefined : keyOf(model)"
 			:items="items"
-			:item-key="(item) => item.value"
+			:item-key="(item) => keyOf(item.value)"
 			:item-label="(item) => item.label"
 			:item-disabled="(item) => Boolean(item.disabled)"
 			:label="name"
@@ -110,18 +125,23 @@ function choose(value: unknown) {
 			@select="open = false"
 		>
 			<template #item="{ item }">
-				<AuIcon
-					v-if="item.icon"
-					:icon="item.icon"
-					class="shrink-0 text-ink-muted"
-				/>
-				<span class="flex min-w-0 flex-1 flex-col">
-					<span class="truncate">{{ item.label }}</span>
-					<span
-						v-if="item.description"
-						class="truncate text-xs text-ink-muted"
-					>{{ item.description }}</span>
-				</span>
+				<slot
+					name="item"
+					:item="item"
+				>
+					<AuIcon
+						v-if="item.icon"
+						:icon="item.icon"
+						class="shrink-0 text-ink-muted"
+					/>
+					<span class="flex min-w-0 flex-1 flex-col">
+						<span class="truncate">{{ item.label }}</span>
+						<span
+							v-if="item.description"
+							class="truncate text-xs text-ink-muted"
+						>{{ item.description }}</span>
+					</span>
+				</slot>
 			</template>
 		</AuListbox>
 	</AuAdaptivePopover>

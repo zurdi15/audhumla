@@ -3,6 +3,12 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.19.1 - 2026-12-12
+
+### Added
+
+- `AuSelect` takes `null` as a value ("none"), and draws a row of the list from an `item` slot and the choice on the trigger from a `value` slot.
+
 ## 0.19.0 - 2026-12-12
 
 ### Added

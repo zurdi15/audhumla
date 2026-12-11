@@ -7,6 +7,7 @@ import AuDataTable from '../AuDataTable/AuDataTable.vue'
 import AuMultiSelect from '../AuMultiSelect/AuMultiSelect.vue'
 import AuNumberInput from '../AuNumberInput/AuNumberInput.vue'
 import AuPasswordInput from '../AuPasswordInput/AuPasswordInput.vue'
+import AuSelect from '../AuSelect/AuSelect.vue'
 import AuPaginator from '../AuPaginator/AuPaginator.vue'
 
 const mounted: VueWrapper[] = []
@@ -257,5 +258,41 @@ describe('AuPasswordInput', () => {
 		await wrapper.get('button').trigger('click')
 		expect(wrapper.get('input').attributes('type')).toBe('text')
 		expect(wrapper.get('button').attributes('aria-label')).toBe('Hide password')
+	})
+})
+
+describe('AuSelect with null and slots', () => {
+	it('lets null be a value, and draws rows and the choice from slots', async () => {
+		const model = ref<number | null | undefined>(null)
+		attach(
+			mount(
+				defineComponent({
+					setup: () => () =>
+						h(
+							AuSelect as never,
+							{
+								label: 'Payer',
+								items: [{ value: null, label: 'Nobody' }, { value: 7, label: 'Ana' }],
+								modelValue: model.value,
+								'onUpdate:modelValue': (value: number | null) => (model.value = value),
+							},
+							{ item: ({ item }: { item: { label: string } }) => h('i', { class: 'row' }, item.label), value: ({ item }: { item: { label: string } }) => h('b', { class: 'shown' }, item.label) },
+						),
+				}),
+				{ attachTo: document.body },
+			),
+		)
+		expect(document.querySelector('.shown')?.textContent).toBe('Nobody')
+		document.querySelector<HTMLButtonElement>('button')!.click()
+		await nextTick()
+		expect(document.querySelectorAll('.row')).toHaveLength(2)
+		options()[1]!.click()
+		await nextTick()
+		expect(model.value).toBe(7)
+		document.querySelector<HTMLButtonElement>('button')!.click()
+		await nextTick()
+		options()[0]!.click()
+		await nextTick()
+		expect(model.value).toBeNull()
 	})
 })
