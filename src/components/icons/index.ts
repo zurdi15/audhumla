@@ -69,3 +69,11 @@ export const PipetteGlyph = glyph('PipetteGlyph', [
 ])
 export const ChevronLeftGlyph = glyph('ChevronLeftGlyph', [['path', { d: 'm15 18-6-6 6-6' }]])
 export const ChevronRightGlyph = glyph('ChevronRightGlyph', [['path', { d: 'm9 18 6-6-6-6' }]])
+
+export const CalendarGlyph = glyph('CalendarGlyph', [
+	['path', { d: 'M8 2v4' }],
+	['path', { d: 'M16 2v4' }],
+	['path', { d: 'M3 10h18' }],
+	['path', { d: 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z' }],
+])
+export const ClockGlyph = glyph('ClockGlyph', [ring, ['path', { d: 'M12 7v5l3 3' }]])

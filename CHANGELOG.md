@@ -3,6 +3,22 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.10.0 - 2026-12-12
+
+The inputs that Berserk and Turtle Trips each wrote for themselves, once.
+
+### Added
+
+- `AuStepper`: minus and plus at the edges with the figure between. Holding a button repeats it (and stops if the browser cancels the pointer); `editable` turns the figure into a field that takes comma or point, clamped to the range but not snapped to the step; `display` draws something else than the value, such as `10:00` for 600 seconds.
+- `AuDateField` and `AuDateRangeField`: a day, or two, picked in an `AuCalendar` in a popover from md up and a sheet below, never the native date input. Models are `YYYY-MM-DD` strings so no timezone moves the day. The range field takes two clicks (the earlier day always starts) and shades a `context` span, such as the dates of a trip.
+- `AuTimeField`: hour and minute columns applied with a button; `step` sets the minute options and `min` greys out earlier times. A time off the step snaps to the nearest option.
+- `AuAnimatedNumber` and `useAnimatedNumber`: a count-up that rounds its in-between frames, jumps under reduced motion and gives screen readers the final value.
+- `AuSegmentedProgress`: one filled segment per block, a dot above the current one, each segment a button.
+- `AuProgress` takes `thresholds`: success, warning from 80 %, danger from 100 %.
+- `AuCalendar` takes `range` (a selected span) and `bands` (shaded context spans).
+- `parseIsoDate` and `toIsoDate`.
+- `increase`, `decrease`, `editValue`, `hours`, `minutes`, `apply`, `rangeStart`, `rangeEnd`, `noDate` and `noTime` in `AudhumlaMessages`, in English and Spanish. A custom `AudhumlaMessages` object must now include them.
+
 ## 0.9.0 - 2026-12-11
 
 What Norna kept to itself now lives here: a calendar, colour pickers, a context menu, toasts you can address, and an icon button that explains itself.

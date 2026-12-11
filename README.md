@@ -85,10 +85,10 @@ import { Save } from '@lucide/vue'
 | --- | --- |
 | Actions | `AuButton` `AuIconButton` `AuIcon` `AuSpinner` `AuKbd` |
 | Forms | `AuField` `AuInput` `AuTextarea` `AuCheckbox` `AuRadioGroup` + `AuRadio` `AuSwitch` `AuSegmented` `AuDropzone` |
-| Display | `AuChip` `AuCard` `AuAlert` `AuDisclosure` `AuCollapse` `AuMarquee` `AuBreakText` `AuEmptyState` `AuSkeleton` `AuProgress` `AuProgressRing` `AuAvatar` `AuAvatarStack` `AuSeparator` `AuSectionHeading` `AuColorDot` `AuThreads` |
+| Display | `AuChip` `AuCard` `AuAlert` `AuDisclosure` `AuCollapse` `AuMarquee` `AuBreakText` `AuEmptyState` `AuSkeleton` `AuProgress` `AuProgressRing` `AuAvatar` `AuAvatarStack` `AuSeparator` `AuSectionHeading` `AuColorDot` `AuThreads` `AuAnimatedNumber` `AuSegmentedProgress` |
 | Layout | `AuActionBar` `AuSteps` `AuBottomNav` `AuLoginScreen` |
 | Overlays | `AuDialog` `AuDrawer` `AuPopover` `AuAdaptivePopover` `AuMenu` `AuContextMenu` `AuTooltip` `AuToaster` + `toast()` `AuConfirmHost` + `confirm()` |
-| Pickers and navigation | `AuSelect` `AuListbox` `AuTabs` `AuCalendar` `AuColorSwatches` |
+| Pickers and navigation | `AuSelect` `AuListbox` `AuTabs` `AuCalendar` `AuColorSwatches` `AuDateField` `AuDateRangeField` `AuTimeField` `AuStepper` |
 
 They all follow the same conventions:
 
@@ -272,6 +272,7 @@ The composables the components are built on, for an app's own pieces:
 | `useAnchoredPosition` | Keeps a fixed panel next to its anchor: flips, shifts, follows scrolling |
 | `useSwipeDismiss` | Drag a bottom sheet down to close it |
 | `useSwipeAction` | Swipe a list row sideways to act on it, with the row following the finger |
+| `useAnimatedNumber` | A number that counts up to its source, honouring reduced motion |
 | `useLongPress` | Runs a handler when a touch rests on an element, and swallows the click that follows |
 | `useKeyboardInset` | Height of the iOS on-screen keyboard, to keep sheets above it |
 | `useBreakpoints` `useMediaQuery` `useReducedMotion` | Media queries, at the widths of Tailwind's `md` and `lg` |

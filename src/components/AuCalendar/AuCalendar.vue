@@ -24,11 +24,15 @@ const props = withDefaults(
 		weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
 		/** The first day that can be picked. */
 		minValue?: Date
+		/** A span drawn as selected, for pickers that choose two days: both ends solid, the days between tinted. */
+		range?: { start: Date | null; end: Date | null }
+		/** Spans shaded for context (the dates of a trip) without being selected. */
+		bands?: { start: Date; end: Date }[]
 		/** BCP 47 tag for month and weekday names; the library's language by default. */
 		locale?: string
 		class?: HTMLAttributes['class']
 	}>(),
-	{ weekStartsOn: 1, minValue: undefined, locale: undefined, class: undefined },
+	{ weekStartsOn: 1, minValue: undefined, range: undefined, bands: () => [], locale: undefined, class: undefined },
 )
 
 const model = defineModel<Date | null>({ default: null })
@@ -78,6 +82,14 @@ const weeks = computed<Cell[][]>(() => {
 })
 
 const selectedKey = computed(() => (model.value ? keyOf(model.value) : null))
+const rangeStart = computed(() => (props.range?.start ? keyOf(props.range.start) : null))
+const rangeEnd = computed(() => (props.range?.end ? keyOf(props.range.end) : null))
+const bandKeys = computed(() => props.bands.map((band) => [keyOf(band.start), keyOf(band.end)] as const))
+
+function inSpan(key: number, start: number | null, end: number | null) {
+	return start !== null && end !== null && key > Math.min(start, end) && key < Math.max(start, end)
+}
+const isEdge = (key: number) => key === selectedKey.value || key === rangeStart.value || key === rangeEnd.value
 const todayKey = keyOf(today)
 
 const tabKey = computed(() => {
@@ -200,7 +212,7 @@ const NAV =
 					v-for="cell in week"
 					:key="cell.key"
 					role="gridcell"
-					:aria-selected="cell.key === selectedKey"
+					:aria-selected="isEdge(cell.key) || inSpan(cell.key, rangeStart, rangeEnd)"
 					class="grid place-items-center p-px"
 				>
 					<button
@@ -215,7 +227,9 @@ const NAV =
 							'hover:bg-surface-sunken disabled:pointer-events-none disabled:opacity-40 pointer-coarse:size-10 pointer-coarse:text-sm',
 							!cell.inMonth && 'text-ink-faint',
 							cell.key === todayKey && 'font-semibold text-accent',
-							cell.key === selectedKey && 'bg-accent text-on-accent hover:bg-accent-hover',
+							bandKeys.some(([start, end]) => cell.key >= start && cell.key <= end) && 'bg-surface-sunken',
+							inSpan(cell.key, rangeStart, rangeEnd) && 'rounded-none bg-accent-subtle',
+							isEdge(cell.key) && 'bg-accent text-on-accent hover:bg-accent-hover',
 						)"
 						@click="pick(cell)"
 						@keydown="onKeydown($event, cell)"

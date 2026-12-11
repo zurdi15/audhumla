@@ -31,6 +31,7 @@ export { useRovingFocus, type RovingOrientation, type UseRovingFocusOptions } fr
 export { useSwipeDismiss, type SwipeDismiss, type UseSwipeDismissOptions } from './behaviors/useSwipeDismiss'
 export { useRate, type Rate, type UseRateOptions } from './behaviors/useRate'
 export { useLongPress, type UseLongPressOptions } from './behaviors/useLongPress'
+export { useAnimatedNumber, type UseAnimatedNumberOptions } from './behaviors/useAnimatedNumber'
 export { useSwipeAction, type UseSwipeActionOptions } from './behaviors/useSwipeAction'
 export { useVirtualRows, type UseVirtualRowsOptions, type VirtualRows } from './behaviors/useVirtualRows'
 
@@ -47,4 +48,5 @@ export {
 export { cn } from './utils/cn'
 export { contrastInk, toCssHex } from './utils/color'
 export { formatBytes, formatDuration, formatRate } from './utils/format'
+export { parseIsoDate, toIsoDate } from './utils/isoDate'
 export { matchesSearch, normalizeForSearch } from './utils/search'

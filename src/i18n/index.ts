@@ -42,6 +42,21 @@ export interface AudhumlaMessages {
 	/** The swatch that clears a colour, and the one that opens the system colour picker. */
 	noColor: string
 	customColor: string
+	/** The buttons of a stepper, and the one that turns its value into a field. */
+	increase: string
+	decrease: string
+	editValue: string
+	/** The two columns of a time picker. */
+	hours: string
+	minutes: string
+	/** Confirms a picker that stages its choice. */
+	apply: string
+	/** A date range's two ends. */
+	rangeStart: string
+	rangeEnd: string
+	/** A date or time field with nothing chosen. */
+	noDate: string
+	noTime: string
 	/** A dropzone between opening the system picker and getting the files. */
 	preparingFiles: string
 }
@@ -70,6 +85,16 @@ export const en: AudhumlaMessages = {
 	noColor: 'No colour',
 	customColor: 'Custom colour',
 	preparingFiles: 'Getting the files ready…',
+	increase: 'Increase',
+	decrease: 'Decrease',
+	editValue: 'Edit value',
+	hours: 'Hours',
+	minutes: 'Minutes',
+	apply: 'Apply',
+	rangeStart: 'Start',
+	rangeEnd: 'End',
+	noDate: 'Pick a date',
+	noTime: '--:--',
 }
 
 export const es: AudhumlaMessages = {
@@ -96,6 +121,16 @@ export const es: AudhumlaMessages = {
 	noColor: 'Sin color',
 	customColor: 'Color personalizado',
 	preparingFiles: 'Preparando los archivos…',
+	increase: 'Aumentar',
+	decrease: 'Disminuir',
+	editValue: 'Editar valor',
+	hours: 'Horas',
+	minutes: 'Minutos',
+	apply: 'Aplicar',
+	rangeStart: 'Inicio',
+	rangeEnd: 'Fin',
+	noDate: 'Elige una fecha',
+	noTime: '--:--',
 }
 
 export const locales = { en, es } as const

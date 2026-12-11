@@ -19,15 +19,26 @@ const props = withDefaults(
 		/** Names the bar; leave it out only when visible text next to it already does. */
 		label?: string
 		tone?: 'accent' | 'success' | 'warning' | 'danger'
+		/**
+		 * Tones the bar by how full it is, for a budget or a quota: success, warning from 80 %,
+		 * danger from 100 %. Overrides `tone`.
+		 */
+		thresholds?: boolean
 		class?: HTMLAttributes['class']
 	}>(),
-	{ value: undefined, max: 100, indeterminate: false, live: false, size: 'sm', label: undefined, tone: 'accent', class: undefined },
+	{ value: undefined, max: 100, indeterminate: false, live: false, size: 'sm', label: undefined, tone: 'accent', thresholds: false, class: undefined },
 )
 
 const unknown = computed(() => props.indeterminate || props.value === undefined)
 const fraction = computed(() =>
 	props.max > 0 && props.value !== undefined ? Math.min(1, Math.max(0, props.value / props.max)) : 0,
 )
+
+const activeTone = computed(() => {
+	if (!props.thresholds) return props.tone
+	if (fraction.value >= 1) return 'danger'
+	return fraction.value >= 0.8 ? 'warning' : 'success'
+})
 
 const TONES = {
 	accent: 'bg-accent',
@@ -50,14 +61,14 @@ const TONES = {
 		<div
 			v-if="unknown"
 			data-au-motion="essential"
-			:class="cn('h-full w-1/3 animate-indeterminate rounded-pill', TONES[tone])"
+			:class="cn('h-full w-1/3 animate-indeterminate rounded-pill', TONES[activeTone])"
 		/>
 		<div
 			v-else
 			:class="cn(
 				'h-full origin-left transition-transform duration-slow ease-out rtl:origin-right',
 				live && 'relative overflow-hidden',
-				TONES[tone],
+				TONES[activeTone],
 			)"
 			:style="{ transform: `scaleX(${fraction})` }"
 		>
