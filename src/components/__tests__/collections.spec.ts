@@ -276,7 +276,7 @@ describe('AuSelect with null and slots', () => {
 								modelValue: model.value,
 								'onUpdate:modelValue': (value: number | null) => (model.value = value),
 							},
-							{ item: ({ item }: { item: { label: string } }) => h('i', { class: 'row' }, item.label), value: ({ item }: { item: { label: string } }) => h('b', { class: 'shown' }, item.label) },
+							{ item: ({ item }: { item: { label: string } }) => h('i', { class: 'row' }, item.label), value: ({ item }: { item?: { label: string } }) => h('b', { class: 'shown' }, item?.label ?? 'none') },
 						),
 				}),
 				{ attachTo: document.body },

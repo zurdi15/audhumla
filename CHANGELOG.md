@@ -3,6 +3,12 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.19.2 - 2026-12-12
+
+### Changed
+
+- `AuSelect` items may carry more than a value and a label (a colour, an owner), and the `item` and `value` slots get them back typed. The `value` slot is always drawn, with the chosen item or none, so a value that matches no option can still be shown.
+
 ## 0.19.1 - 2026-12-12
 
 ### Added

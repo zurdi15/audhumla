@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T extends string | number | null">
+<script setup lang="ts" generic="T extends string | number | null, I extends AuSelectItem<T> = AuSelectItem<T>">
 import { computed, ref, useAttrs, type Component, type HTMLAttributes } from 'vue'
 
 import { useAudhumlaMessages } from '../../i18n'
@@ -21,11 +21,12 @@ export interface AuSelectItem<V> {
 /**
  * Picks one value out of a list: a popover from md up, a sheet below. Never a
  * native `<select>`, whose Android WebView picker ignores the app's theme. `null` can be an
- * option's value ("none"). The `item` slot draws a row of the list, the `value` slot the choice on the trigger.
+ * option's value ("none"). The `item` slot draws a row of the list; the `value` slot the trigger, with the chosen item (none when the value matches no item).
  */
 const props = withDefaults(
 	defineProps<{
-		items: AuSelectItem<T>[]
+		/** Items may carry more than the select reads (a colour, an owner): the `item` and `value` slots get them back. */
+		items: I[]
 		/** Names the list, the sheet on touch screens and, outside an AuField, the trigger. Default: the field's label. */
 		label?: string
 		placeholder?: string
@@ -95,16 +96,20 @@ function choose(value: unknown) {
 						class="shrink-0 text-ink-muted"
 					/>
 					<slot
-						v-if="selected"
 						name="value"
 						:item="selected"
+						:value="model"
+						:placeholder="placeholder ?? messages.choose"
 					>
-						<span class="truncate">{{ selected.label }}</span>
+						<span
+							v-if="selected"
+							class="truncate"
+						>{{ selected.label }}</span>
+						<span
+							v-else
+							class="truncate text-ink-muted"
+						>{{ placeholder ?? messages.choose }}</span>
 					</slot>
-					<span
-						v-else
-						class="truncate text-ink-muted"
-					>{{ placeholder ?? messages.choose }}</span>
 				</span>
 				<AuIcon
 					:icon="ChevronsUpDownGlyph"
