@@ -3,6 +3,14 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.17.0 - 2026-12-12
+
+### Added
+
+- `audhumla/chart`, a separate entry so the base package never pulls in a chart engine: `AuChart` (a line chart over time, drawn by uPlot, with a reveal and a touch tooltip) and `AuHeatmap` (a year of activity as twelve month grids). `uplot` is an optional peer dependency.
+- `AuAnimatedText`: text that arrives letter by letter, with the `animate-letter-in` utility.
+- `AuAnimatedNumber` hands its running value to a default slot, for figures that carry their own markup.
+
 ## 0.16.0 - 2026-12-12
 
 ### Added

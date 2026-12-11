@@ -8,6 +8,8 @@ import AuAvatar from '../AuAvatar/AuAvatar.vue'
 import AuAvatarStack from '../AuAvatar/AuAvatarStack.vue'
 import AuCard from '../AuCard/AuCard.vue'
 import AuListRow from '../AuListRow/AuListRow.vue'
+import AuAnimatedText from '../AuAnimatedText/AuAnimatedText.vue'
+import AuAnimatedNumber from '../AuAnimatedNumber/AuAnimatedNumber.vue'
 import AuMedia from '../AuMedia/AuMedia.vue'
 import AuActionBar from '../AuActionBar/AuActionBar.vue'
 import AuChip from '../AuChip/AuChip.vue'
@@ -484,5 +486,24 @@ describe('AuMedia', () => {
 		expect(wrapper.find('.hole').exists()).toBe(true)
 		await wrapper.setProps({ src: '/fixed.jpg' })
 		expect(wrapper.find('.hole').exists()).toBe(false)
+	})
+})
+
+describe('AuAnimatedText', () => {
+	it('spells the text out letter by letter but is read as one word, and replays on change', async () => {
+		const wrapper = mount(AuAnimatedText, { props: { text: 'Push' } })
+		expect(wrapper.attributes('aria-label')).toBe('Push')
+		expect(wrapper.findAll('span[aria-hidden]')).toHaveLength(4)
+		expect(wrapper.findAll('span[aria-hidden]')[2]!.attributes('style')).toContain('52ms')
+		const before = wrapper.findAll('span[aria-hidden]')[0]!.element
+		await wrapper.setProps({ text: 'Pull' })
+		expect(wrapper.findAll('span[aria-hidden]')[0]!.element).not.toBe(before)
+	})
+})
+
+describe('AuAnimatedNumber slot', () => {
+	it('hands the running value to the slot', () => {
+		const wrapper = mount(AuAnimatedNumber, { props: { value: 5 }, slots: { default: '<template #default="{ value }"><b>{{ value }}</b></template>' } })
+		expect(wrapper.find('b').exists()).toBe(true)
 	})
 })

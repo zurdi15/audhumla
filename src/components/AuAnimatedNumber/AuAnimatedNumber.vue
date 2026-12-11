@@ -35,7 +35,14 @@ const spoken = computed(() => (props.value == null ? props.placeholder : format(
 </script>
 
 <template>
-	<span :class="cn('tabular-nums', props.class)">
+	<slot
+		v-if="$slots.default"
+		:value="display"
+	/>
+	<span
+		v-else
+		:class="cn('tabular-nums', props.class)"
+	>
 		<span aria-hidden="true">{{ shown }}</span>
 		<span class="sr-only">{{ spoken }}</span>
 	</span>

@@ -1,6 +1,6 @@
 {
   "name": "audhumla",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "The shared UI library behind every zurdi15 app: one token contract, one component set, a theme per app.",
   "license": "MIT",
   "author": "Zurdi",
@@ -47,6 +47,10 @@
       "import": "./dist/themes/index.js"
     },
     "./themes/*.css": "./dist/themes/*.css",
+    "./chart": {
+      "types": "./dist/chart/index.d.ts",
+      "import": "./dist/chart/index.js"
+    },
     "./tailwind.css": "./dist/css/tailwind.css",
     "./base.css": "./dist/css/base.css",
     "./motion.css": "./dist/css/motion.css",
@@ -69,7 +73,8 @@
   },
   "peerDependencies": {
     "tailwindcss": "^4.1.0",
-    "vue": "^3.5.0"
+    "vue": "^3.5.0",
+    "uplot": "^1.6.32"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^5.3.1",
@@ -106,9 +111,15 @@
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
+    "uplot": "^1.6.32",
     "vite": "^8.4.1",
     "vitest": "^5.1.2",
     "vue": "^3.5.47",
     "vue-tsc": "^3.4.1"
+  },
+  "peerDependenciesMeta": {
+    "uplot": {
+      "optional": true
+    }
   }
 }

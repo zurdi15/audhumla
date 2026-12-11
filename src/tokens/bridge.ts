@@ -42,6 +42,7 @@ export function tailwindBridge(componentSources: string): string {
 		`\t--animate-fade-in: au-fade-in ${v('dur-base')} ${v('ease-out')} both;`,
 		`\t--animate-rise-in: au-rise-in ${v('dur-slow')} ${v('ease-out')} both;`,
 		`\t--animate-pop-in: au-pop-in ${v('dur-base')} ${v('ease-out')} both;`,
+		`\t--animate-letter-in: au-letter-in ${v('dur-base')} ${v('ease-out')} both;`,
 		`\t--animate-sheet-in: au-sheet-in ${v('dur-slow')} ${v('ease-spring')} both;`,
 		`\t--animate-drawer-in: au-drawer-in ${v('dur-slow')} ${v('ease-spring')} both;`,
 		'',

@@ -205,6 +205,13 @@
 	}
 }
 
+@keyframes au-letter-in {
+	from {
+		opacity: 0;
+		transform: translateY(0.35em);
+	}
+}
+
 @keyframes au-pop-in {
 	from {
 		opacity: 0;

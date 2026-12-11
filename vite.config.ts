@@ -20,6 +20,7 @@ export default defineConfig({
 				index: 'src/index.ts',
 				'tokens/index': 'src/tokens/index.ts',
 				'themes/index': 'src/themes/index.ts',
+				'chart/index': 'src/chart/index.ts',
 				'cli/audhumla': 'src/cli/audhumla.ts',
 			},
 			formats: ['es'],
