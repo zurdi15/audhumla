@@ -26,7 +26,7 @@ function write(path: string, content: string) {
 
 // The bridge points Tailwind at the compiled components: dist/components when
 // shipped, src/components when working in this repo.
-write('css/tailwind.css', tailwindBridge(toDist ? '../components' : '../../src/components'))
+write('css/tailwind.css', tailwindBridge(...(toDist ? ['../components', '../chart'] : ['../../src/components', '../../src/chart'])))
 
 for (const theme of themes) {
 	write(`themes/${theme.name}.css`, themeStylesheet(theme))

@@ -3,6 +3,12 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.17.1 - 2026-12-12
+
+### Fixed
+
+- `AuHeatmap` cells were transparent in apps: `tailwind.css` only scanned the components, so the utilities used by `audhumla/chart` were never generated.
+
 ## 0.17.0 - 2026-12-12
 
 ### Added

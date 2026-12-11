@@ -12,10 +12,10 @@ const v = (name: string) => `var(--${PREFIX}-${name})`
  * utility can only use a contract token (`bg-surface`, `text-ink-muted`,
  * `rounded-card`), never a raw palette step.
  *
- * @param componentSources where the compiled components live, relative to the
+ * @param componentSources where the compiled components and charts live, relative to the
  *   emitted file, so Tailwind generates the utilities they use.
  */
-export function tailwindBridge(componentSources: string): string {
+export function tailwindBridge(...componentSources: string[]): string {
 	const lines: string[] = [
 		GENERATED_HEADER,
 		'/*',
@@ -24,7 +24,7 @@ export function tailwindBridge(componentSources: string): string {
 		' *   @import "audhumla/tailwind.css";',
 		' */',
 		'',
-		`@source "${componentSources}";`,
+		...componentSources.map((path) => `@source "${path}";`),
 		'',
 		'@theme {',
 		'\t--color-*: initial;',

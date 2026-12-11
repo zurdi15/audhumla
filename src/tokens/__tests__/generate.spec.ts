@@ -83,6 +83,7 @@ describe('the Tailwind bridge', () => {
 
 	it('points Tailwind at the compiled components', () => {
 		expect(bridge).toContain('@source "../components";')
+		expect(tailwindBridge('../components', '../chart')).toContain('@source "../chart";')
 	})
 
 	it('only references variables, never raw values (except the shared type scale)', () => {
