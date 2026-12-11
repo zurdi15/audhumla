@@ -5,6 +5,8 @@ import { defineComponent, h, nextTick, ref, type Component } from 'vue'
 import AuAutoComplete from '../AuAutoComplete/AuAutoComplete.vue'
 import AuDataTable from '../AuDataTable/AuDataTable.vue'
 import AuMultiSelect from '../AuMultiSelect/AuMultiSelect.vue'
+import AuNumberInput from '../AuNumberInput/AuNumberInput.vue'
+import AuPasswordInput from '../AuPasswordInput/AuPasswordInput.vue'
 import AuPaginator from '../AuPaginator/AuPaginator.vue'
 
 const mounted: VueWrapper[] = []
@@ -207,5 +209,53 @@ describe('AuDataTable', () => {
 		expect(selection.value.map((row) => row.id).sort()).toEqual([1, 2])
 		await wrapper.findAll('nav button')[1]!.trigger('click')
 		expect(wrapper.find('tbody td:nth-child(2)').text()).toBe('Row 3')
+	})
+})
+
+describe('AuNumberInput', () => {
+	function mountNumber(props: Record<string, unknown> = {}, initial: number | null = null) {
+		const model = ref<number | null>(initial)
+		const wrapper = attach(
+			mount(
+				defineComponent({
+					setup: () => () => h(AuNumberInput, { modelValue: model.value, 'onUpdate:modelValue': (value: number | null) => (model.value = value), locale: 'en', ...props }),
+				}),
+			),
+		)
+		return { model, input: () => wrapper.get('input') }
+	}
+
+	it('formats the value with the digits asked for and edits it raw', async () => {
+		const { model, input } = mountNumber({ minFractionDigits: 2, suffix: ' kg' }, 1234.5)
+		expect(input().element.value).toBe('1234.50 kg')
+		await input().trigger('focus')
+		expect(input().element.value).toBe('1234.50')
+		await input().setValue('12,5')
+		expect(model.value).toBe(12.5)
+		await input().trigger('blur')
+		expect(input().element.value).toBe('12.50 kg')
+	})
+
+	it('accepts both separators, clamps on blur and is null when empty', async () => {
+		const { model, input } = mountNumber({ min: 0, max: 100 })
+		await input().trigger('focus')
+		await input().setValue('1.234,5')
+		expect(model.value).toBe(1234.5)
+		await input().trigger('blur')
+		expect(model.value).toBe(100)
+		await input().trigger('focus')
+		await input().setValue('')
+		await input().trigger('blur')
+		expect(model.value).toBeNull()
+	})
+})
+
+describe('AuPasswordInput', () => {
+	it('hides what is typed until the eye is pressed', async () => {
+		const wrapper = attach(mount(AuPasswordInput, { props: { modelValue: 'secret' } }))
+		expect(wrapper.get('input').attributes('type')).toBe('password')
+		await wrapper.get('button').trigger('click')
+		expect(wrapper.get('input').attributes('type')).toBe('text')
+		expect(wrapper.get('button').attributes('aria-label')).toBe('Hide password')
 	})
 })

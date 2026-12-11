@@ -9,7 +9,8 @@ import { iconButtonSizes, type ButtonSize, type ButtonTone, type ButtonVariant }
 
 const props = withDefaults(
 	defineProps<{
-		icon: Component
+		/** Without it, the `icon` slot draws the glyph: an icon font, say. */
+		icon?: Component
 		/** Required: the button's only accessible name. */
 		label: string
 		variant?: ButtonVariant
@@ -27,6 +28,7 @@ const props = withDefaults(
 		class?: HTMLAttributes['class']
 	}>(),
 	{
+		icon: undefined,
 		variant: 'ghost',
 		tone: 'default',
 		size: 'md',
@@ -73,10 +75,13 @@ const GLYPH_SIZES = { sm: 'sm', md: 'md', lg: 'lg' } as const
 			:class="cn(iconButtonSizes[size], props.class)"
 		>
 			<template #icon>
-				<AuIcon
-					:icon="icon"
-					:size="GLYPH_SIZES[size]"
-				/>
+				<slot name="icon">
+					<AuIcon
+						v-if="icon"
+						:icon="icon"
+						:size="GLYPH_SIZES[size]"
+					/>
+				</slot>
 			</template>
 			<template
 				v-if="$slots.loader"

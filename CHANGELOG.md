@@ -3,6 +3,15 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.19.0 - 2026-12-12
+
+### Added
+
+- `AuNumberInput`: a number field for amounts and measures; shows what you type, takes a comma or a point, and formats and clamps on leaving.
+- `AuPasswordInput`: a password field with an eye that shows what is typed.
+- `AuIconButton` draws its glyph from an `icon` slot when no `icon` component is given, for icon fonts.
+- Messages `showPassword` and `hidePassword`; the `EyeGlyph` and `EyeOffGlyph` glyphs.
+
 ## 0.18.0 - 2026-12-12
 
 ### Added

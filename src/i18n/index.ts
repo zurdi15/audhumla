@@ -59,6 +59,9 @@ export interface AudhumlaMessages {
 	noTime: string
 	/** What a multiple picker says when more are chosen than fit: "3 selected". */
 	selectedCount: (count: number) => string
+	/** The eye of a password field. */
+	showPassword: string
+	hidePassword: string
 	/** The pager of a table or a long list. */
 	previousPage: string
 	nextPage: string
@@ -84,6 +87,8 @@ export const en: AudhumlaMessages = {
 	createNamed: (query) => `Create “${query}”`,
 	choose: 'Choose…',
 	selectedCount: (count) => `${count} selected`,
+	showPassword: 'Show password',
+	hidePassword: 'Hide password',
 	previousPage: 'Previous page',
 	nextPage: 'Next page',
 	pageOf: (page, pages) => `${page} / ${pages}`,
@@ -125,6 +130,8 @@ export const es: AudhumlaMessages = {
 	createNamed: (query) => `Crear «${query}»`,
 	choose: 'Elegir…',
 	selectedCount: (count) => `${count} seleccionados`,
+	showPassword: 'Mostrar contraseña',
+	hidePassword: 'Ocultar contraseña',
 	previousPage: 'Página anterior',
 	nextPage: 'Página siguiente',
 	pageOf: (page, pages) => `${page} / ${pages}`,
