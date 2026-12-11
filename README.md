@@ -1,11 +1,25 @@
-# Audhumla
+<p align="center">
+  <img src="docs/logo.svg" width="96" alt="Audhumla logo" />
+</p>
+
+<h1 align="center">Audhumla</h1>
+
+<p align="center">
+  The shared UI library that feeds every app.
+</p>
+
+<p align="center">
+  <a href="https://github.com/zurdi15/audhumla/actions/workflows/ci.yml"><img src="https://github.com/zurdi15/audhumla/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
+  <a href="https://github.com/zurdi15/audhumla/tags"><img src="https://img.shields.io/github/v/tag/zurdi15/audhumla?sort=semver&amp;label=release&amp;color=orange" alt="Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/zurdi15/audhumla" alt="License" /></a>
+</p>
 
 > Before the gods there was Auðumbla, the cosmic cow. Her milk fed Ymir, the first
 > giant, and she licked Búri, the first of the gods, out of the salty rime ice.
 
-Audhumla is the shared UI library behind every [zurdi15](https://github.com/zurdi15) app:
-norna, bifrost, berserk, turtletrips, muninn and reorganizer. It feeds them all, and each
-one is carved out of the same block:
+Audhumla is the shared UI library of the [zurdi15](https://github.com/zurdi15) apps. It has a
+theme for each of norna, bifrost, berserk, turtletrips, muninn and reorganizer (muninn and
+reorganizer run on it today), and each one is carved out of the same block:
 
 - **One token contract.** Every component reads the same semantic names (`surface`, `ink-muted`,
   `accent`, `radius-card`…), so any theme that fills the contract drives every component.
@@ -371,6 +385,6 @@ pnpm lint && pnpm guard && pnpm typecheck
 pnpm build              # dist/: JS, types, theme stylesheets, bridge
 ```
 
-## Licence
+## License
 
-[MIT](LICENSE)
+MIT — see [LICENSE](LICENSE).
