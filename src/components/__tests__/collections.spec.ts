@@ -43,7 +43,7 @@ describe('AuMultiSelect', () => {
 				{ attachTo: document.body },
 			),
 		)
-		return { model, trigger: () => document.querySelector<HTMLButtonElement>('button')! }
+		return { model, trigger: () => document.querySelector<HTMLElement>('[role="combobox"]')! }
 	}
 
 	it('spells the chosen labels out, then falls back to a count', () => {
@@ -66,7 +66,14 @@ describe('AuMultiSelect', () => {
 
 	it('draws chips when asked', () => {
 		const { trigger } = mountMulti(['a', 'b'], { display: 'chips' })
-		expect(trigger().querySelectorAll('.rounded-pill')).toHaveLength(2)
+		expect(trigger().querySelectorAll('span.rounded-pill')).toHaveLength(2)
+	})
+
+	it('drops a chip from its own remove button', async () => {
+		const { model, trigger } = mountMulti(['a', 'b'], { display: 'chips' })
+		trigger().querySelector<HTMLButtonElement>('button')!.click()
+		await nextTick()
+		expect(model.value).toEqual(['b'])
 	})
 })
 

@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T extends string | number">
+<script setup lang="ts" generic="T extends string | number, I extends AuSelectItem<T> = AuSelectItem<T>">
 import { computed, ref, useAttrs, type HTMLAttributes } from 'vue'
 
 import { useAudhumlaMessages } from '../../i18n'
@@ -8,16 +8,18 @@ import AuIcon from '../AuIcon/AuIcon.vue'
 import AuListbox from '../AuListbox/AuListbox.vue'
 import AuAdaptivePopover from '../AuPopover/AuAdaptivePopover.vue'
 import type { AuSelectItem } from '../AuSelect/AuSelect.vue'
-import { ChevronsUpDownGlyph } from '../icons'
+import { ChevronsUpDownGlyph, CloseGlyph } from '../icons'
 
 /**
  * Picks several values out of a list. The list stays open while you choose; the trigger shows
  * what is chosen as chips or a comma-separated line, and as a count once more are chosen than
- * `maxLabels`. A popover from md up, a sheet below.
+ * `maxLabels`. A popover from md up, a sheet below. The `item` slot draws a row of the list, the
+ * `chip` slot a chosen one on the trigger (with `remove` to drop it).
  */
 const props = withDefaults(
 	defineProps<{
-		items: AuSelectItem<T>[]
+		/** Items may carry more than a value and a label: the `item` and `chip` slots get them back. */
+		items: I[]
 		label?: string
 		placeholder?: string
 		size?: 'sm' | 'md'
@@ -56,9 +58,14 @@ const ariaLabel = computed(() => (field ? undefined : props.label))
 const spelledOut = computed(() => chosen.value.length <= props.maxLabels)
 
 function onTriggerKeydown(event: KeyboardEvent) {
-	if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+	if (event.target !== event.currentTarget) return
+	if (!['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) return
 	event.preventDefault()
 	open.value = true
+}
+
+function remove(item: I) {
+	model.value = model.value.filter((value) => value !== item.value)
 }
 </script>
 
@@ -70,14 +77,17 @@ function onTriggerKeydown(event: KeyboardEvent) {
 		class="w-auto max-w-sm"
 	>
 		<template #trigger>
-			<button
-				type="button"
+			<div
+				role="combobox"
 				v-bind="{ 'aria-label': ariaLabel, ...attrs, ...fieldAttrs, required: undefined }"
+				:aria-expanded="open"
+				:aria-disabled="disabled || undefined"
 				:aria-required="field?.required.value || undefined"
-				:disabled="disabled"
+				:tabindex="disabled ? -1 : 0"
 				:class="cn(
 					fieldBoxVariants({ size, invalid: Boolean(fieldAttrs['aria-invalid']) }),
-					'h-auto min-h-9 min-w-0 cursor-pointer justify-between py-1 text-start disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:h-auto pointer-coarse:min-h-11',
+					'h-auto min-h-9 min-w-0 cursor-pointer justify-between py-1 text-start pointer-coarse:h-auto pointer-coarse:min-h-11',
+					disabled && 'pointer-events-none cursor-not-allowed opacity-60',
 					props.class,
 				)"
 				@keydown="onTriggerKeydown"
@@ -87,15 +97,33 @@ function onTriggerKeydown(event: KeyboardEvent) {
 						v-if="chosen.length === 0"
 						class="truncate text-ink-muted"
 					>{{ placeholder ?? messages.choose }}</span>
-					<template v-else-if="!spelledOut">
-						<span class="truncate">{{ messages.selectedCount(chosen.length) }}</span>
-					</template>
+					<span
+						v-else-if="!spelledOut"
+						class="truncate"
+					>{{ messages.selectedCount(chosen.length) }}</span>
 					<template v-else-if="display === 'chips'">
-						<span
+						<slot
 							v-for="item in chosen"
 							:key="item.value"
-							class="rounded-pill border border-line bg-surface-sunken px-2 py-0.5 text-xs"
-						>{{ item.label }}</span>
+							name="chip"
+							:item="item"
+							:remove="() => remove(item)"
+						>
+							<span class="inline-flex items-center gap-1 rounded-pill border border-line bg-surface-sunken ps-2 pe-1 text-xs">
+								{{ item.label }}
+								<button
+									type="button"
+									class="grid size-4 cursor-pointer place-items-center rounded-pill text-ink-muted hover:text-ink"
+									:aria-label="messages.removeNamed(item.label)"
+									@click.stop="remove(item)"
+								>
+									<AuIcon
+										:icon="CloseGlyph"
+										size="xs"
+									/>
+								</button>
+							</span>
+						</slot>
 					</template>
 					<span
 						v-else
@@ -107,7 +135,7 @@ function onTriggerKeydown(event: KeyboardEvent) {
 					size="sm"
 					class="shrink-0 text-ink-muted"
 				/>
-			</button>
+			</div>
 		</template>
 		<AuListbox
 			v-model="model"
@@ -120,12 +148,17 @@ function onTriggerKeydown(event: KeyboardEvent) {
 			:searchable="searchable"
 		>
 			<template #item="{ item }">
-				<AuIcon
-					v-if="item.icon"
-					:icon="item.icon"
-					class="shrink-0 text-ink-muted"
-				/>
-				<span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+				<slot
+					name="item"
+					:item="item"
+				>
+					<AuIcon
+						v-if="item.icon"
+						:icon="item.icon"
+						class="shrink-0 text-ink-muted"
+					/>
+					<span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+				</slot>
 			</template>
 		</AuListbox>
 	</AuAdaptivePopover>

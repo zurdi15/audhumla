@@ -3,6 +3,16 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.20.0 - 2026-12-12
+
+### Added
+
+- `AuMultiSelect` takes items that carry more than a value and a label, and its `item` slot draws a row of the list and its `chip` slot a chosen one (with `remove`).
+
+### Changed
+
+- The trigger of `AuMultiSelect` is a `combobox` element, so a chip can hold its own remove button; chips are removable one by one.
+
 ## 0.19.2 - 2026-12-12
 
 ### Changed
