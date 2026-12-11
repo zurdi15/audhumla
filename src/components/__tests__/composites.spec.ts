@@ -70,6 +70,11 @@ describe('AuColorSwatches', () => {
 		expect(wrapper.emitted('update:modelValue')?.[1]).toEqual([''])
 	})
 
+	it('leaves out the system picker when `custom` is off', () => {
+		const wrapper = track(mount(AuColorSwatches, { props: { label: 'Colour', swatches, modelValue: '', custom: false } }))
+		expect(wrapper.find('input[type="color"]').exists()).toBe(false)
+	})
+
 	it('takes any other colour from the system picker', async () => {
 		const wrapper = track(mount(AuColorSwatches, { props: { label: 'Colour', swatches, modelValue: '#123456' } }))
 		const input = wrapper.get('input[type="color"]')

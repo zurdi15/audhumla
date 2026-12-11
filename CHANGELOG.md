@@ -3,6 +3,12 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.15.0 - 2026-12-12
+
+### Added
+
+- `AuColorSwatches` takes `custom` (default on): turn it off to keep the system colour picker out of an app that offers only its palette.
+
 ## 0.14.0 - 2026-12-12
 
 ### Added

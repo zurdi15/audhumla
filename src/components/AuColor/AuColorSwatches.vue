@@ -22,9 +22,11 @@ const props = withDefaults(
 		swatches: AuColorSwatch[]
 		/** Offers a swatch that sets the model to ''. */
 		clearable?: boolean
+		/** Offers the system colour picker for any other colour. */
+		custom?: boolean
 		class?: HTMLAttributes['class']
 	}>(),
-	{ clearable: true, class: undefined },
+	{ clearable: true, custom: true, class: undefined },
 )
 
 /** `#rrggbb`, or '' for no colour. */
@@ -72,6 +74,7 @@ const SWATCH =
 			@click="model = swatch.value"
 		/>
 		<label
+			v-if="custom"
 			:class="cn(SWATCH, 'border border-dashed border-line-strong text-ink-muted', isCustom && 'ring-2 ring-accent')"
 			:style="isCustom ? { backgroundColor: current, borderStyle: 'solid' } : undefined"
 		>
