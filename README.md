@@ -72,7 +72,7 @@ import { Save } from '@lucide/vue'
 | Actions | `AuButton` `AuIconButton` `AuIcon` `AuSpinner` `AuKbd` |
 | Forms | `AuField` `AuInput` `AuTextarea` `AuCheckbox` `AuRadioGroup` + `AuRadio` `AuSwitch` `AuSegmented` `AuDropzone` |
 | Display | `AuChip` `AuCard` `AuAlert` `AuDisclosure` `AuCollapse` `AuMarquee` `AuBreakText` `AuEmptyState` `AuSkeleton` `AuProgress` `AuProgressRing` `AuAvatar` `AuAvatarStack` `AuSeparator` `AuSectionHeading` |
-| Layout | `AuActionBar` `AuSteps` `AuBottomNav` |
+| Layout | `AuActionBar` `AuSteps` `AuBottomNav` `AuLoginScreen` |
 | Overlays | `AuDialog` `AuDrawer` `AuPopover` `AuAdaptivePopover` `AuMenu` `AuTooltip` `AuToaster` + `toast()` `AuConfirmHost` + `confirm()` |
 | Pickers and navigation | `AuSelect` `AuListbox` `AuTabs` |
 
@@ -92,6 +92,15 @@ They all follow the same conventions:
   `AuButton`, a link) becomes the trigger itself, with no wrapper.
 - A busy `AuButton` keeps its size: the spinner takes its icon's place, or covers the
   label when it has none. The `loader`, `icon` and `icon-end` slots take your own.
+
+The signed-out screen is the same in every app: `AuLoginScreen` takes the app's icon, name
+and tagline, and its buttons go in the slot.
+
+```vue
+<AuLoginScreen title="Muninn" description="Tu memoria personal" logo="/icon-192.png">
+  <AuButton as="a" href="/api/auth/login" variant="primary" size="lg" block :icon="LogIn">SSO</AuButton>
+</AuLoginScreen>
+```
 
 On phones, `AuBottomNav` holds the app's main sections: equal items at the bottom, with a
 pill that travels to the section on screen. Give it `:as="RouterLink"` and a `to` per item;
@@ -238,6 +247,7 @@ The composables the components are built on, for an app's own pieces:
 
 | Composable | What it does |
 | --- | --- |
+| `useDocumentTitle` | Names the tab `Page \| App`: `useDocumentTitle('Home', 'Muninn')` |
 | `useDismiss` | Escape and outside press close a layer, only the topmost one (`useLayerStack` underneath) |
 | `useFocusTrap` | Keeps Tab inside a non-modal panel and gives focus back on close |
 | `useRovingFocus` | Arrow keys across a group that is one Tab stop, mirrored in RTL |

@@ -35,6 +35,7 @@ export { default as AuDisclosure } from './AuDisclosure/AuDisclosure.vue'
 export { default as AuCollapse } from './AuCollapse/AuCollapse.vue'
 export { default as AuDropzone } from './AuDropzone/AuDropzone.vue'
 export { default as AuActionBar } from './AuActionBar/AuActionBar.vue'
+export { default as AuLoginScreen } from './AuLoginScreen/AuLoginScreen.vue'
 export { default as AuMarquee } from './AuMarquee/AuMarquee.vue'
 export { default as AuBreakText } from './AuBreakText/AuBreakText.vue'
 

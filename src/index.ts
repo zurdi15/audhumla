@@ -19,6 +19,7 @@ export {
 	type UseAnchoredPositionOptions,
 } from './behaviors/useAnchoredPosition'
 export { useDismiss, type DismissReason, type UseDismissOptions } from './behaviors/useDismiss'
+export { useDocumentTitle } from './behaviors/useDocumentTitle'
 export { tabbables } from './behaviors/focus'
 export { useFocusTrap, type UseFocusTrapOptions } from './behaviors/useFocusTrap'
 export { useKeyboardInset } from './behaviors/useKeyboardInset'
