@@ -6,8 +6,8 @@ import { tailwindBridge } from '../../tokens/bridge'
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
 
-describe('base.css', () => {
-	const css = read('../base.css')
+describe('motion.css', () => {
+	const css = read('../motion.css')
 
 	it('has exactly one reduced-motion guard, and it is universal', () => {
 		expect(css.match(/prefers-reduced-motion/g)).toHaveLength(1)

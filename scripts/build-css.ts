@@ -33,7 +33,7 @@ for (const theme of themes) {
 }
 
 if (toDist) {
-	for (const file of ['base.css', 'fonts.css']) {
+	for (const file of ['base.css', 'motion.css', 'fonts.css']) {
 		copyFileSync(join(root, 'src/css', file), join(out, 'css', file))
 	}
 } else {

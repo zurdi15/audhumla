@@ -1,6 +1,6 @@
 {
   "name": "audhumla",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "The shared UI library behind every zurdi15 app: one token contract, one component set, a theme per app.",
   "license": "MIT",
   "author": "Zurdi",
@@ -49,6 +49,7 @@
     "./themes/*.css": "./dist/themes/*.css",
     "./tailwind.css": "./dist/css/tailwind.css",
     "./base.css": "./dist/css/base.css",
+    "./motion.css": "./dist/css/motion.css",
     "./fonts.css": "./dist/css/fonts.css",
     "./package.json": "./package.json"
   },

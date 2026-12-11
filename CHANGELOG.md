@@ -3,6 +3,16 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.11.0 - 2026-12-12
+
+### Added
+
+- `audhumla/motion.css`: the entrance keyframes, the `au-*` utilities and the reduced-motion guard, without the document defaults. An app with its own base styles (Berserk) imports it instead of `base.css` and gets the components' motion without its `html`, `body`, heading and focus rules changing under it.
+
+### Changed
+
+- `base.css` now only holds the document defaults and the focus ring, and imports `motion.css`. Apps that import `base.css` see no difference.
+
 ## 0.10.0 - 2026-12-12
 
 The inputs that Berserk and Turtle Trips each wrote for themselves, once.

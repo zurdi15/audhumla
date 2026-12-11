@@ -48,7 +48,7 @@ The CLI needs Node 22.18 or newer (it loads TypeScript token files natively).
 @import "tailwindcss";
 @import "audhumla/tailwind.css";        /* the bridge: token utilities, Tailwind palette wiped */
 @import "audhumla/fonts.css";           /* Inter + JetBrains Mono, self-hosted */
-@import "audhumla/base.css";            /* document defaults, focus ring, motion, au-* utilities */
+@import "audhumla/base.css";            /* document defaults and focus ring, plus motion.css */
 @import "audhumla/themes/berserk.css";  /* the app's identity, with its display face */
 ```
 
@@ -204,7 +204,7 @@ whole card), `AuCollapse` is that same unfolding panel on its own:
 <AuCollapse id="job-42" :open="open" class="border-t border-line p-4">…</AuCollapse>
 ```
 
-Utilities for an app's own markup, from `base.css`:
+Utilities for an app's own markup, from `motion.css` (`base.css` imports it; an app with its own document styles imports only `audhumla/motion.css`):
 
 | Utility | What it does |
 | --- | --- |

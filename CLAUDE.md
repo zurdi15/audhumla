@@ -10,7 +10,7 @@ English: code, comments, docs, commits and the CHANGELOG.
   generator (`generate.ts`), `defineTheme`/`defineTokens` (`define.ts`) and the Tailwind
   bridge (`bridge.ts`).
 - `src/themes/`: one file per app theme plus `rime.ts`, the library's own.
-- `src/css/`: `base.css` (document defaults, `au-*` utilities, keyframes, the single
+- `src/css/`: `base.css` (document defaults, focus ring) and `motion.css` (`au-*` utilities, keyframes, the single
   reduced-motion guard) and `fonts.css`.
 - `src/behaviors/`: composables (`useColorScheme`, layers and dismissal, focus, media queries).
 - `src/components/`: `Au*` components, one folder each, with their variants and contexts;
@@ -45,7 +45,7 @@ English: code, comments, docs, commits and the CHANGELOG.
   segmented thumb sliding over), what follows travels with `ease-spring`. Keep the same
   elements across states (lay a button over, toggle `disabled`); never swap the tag with
   `<component :is>`: Vue rebuilds what it swaps, and the new element takes its state without
-  a transition. One `prefers-reduced-motion` block, in `base.css`; a spinner or an
+  a transition. One `prefers-reduced-motion` block, in `motion.css`; a spinner or an
   indeterminate bar carries `data-au-motion="essential"` so it slows down there instead of
   stopping.
 - **Class strings live under `src/components/`.** It is the only folder an app's Tailwind scans

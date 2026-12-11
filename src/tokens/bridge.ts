@@ -38,7 +38,7 @@ export function tailwindBridge(componentSources: string): string {
 		'\t--ease-*: initial;',
 		'\t--animate-*: initial;',
 		'',
-		'\t/* Entrances. The keyframes live in base.css, next to the reduced-motion guard. */',
+		'\t/* Entrances. The keyframes live in motion.css, next to the reduced-motion guard. */',
 		`\t--animate-fade-in: au-fade-in ${v('dur-base')} ${v('ease-out')} both;`,
 		`\t--animate-rise-in: au-rise-in ${v('dur-slow')} ${v('ease-out')} both;`,
 		`\t--animate-pop-in: au-pop-in ${v('dur-base')} ${v('ease-out')} both;`,
