@@ -256,6 +256,11 @@ describe('AuSegmentedProgress', () => {
 		expect(wrapper.findAll('button')[1]?.attributes('aria-current')).toBe('step')
 	})
 
+	it('numbers the segments so a page can address them', () => {
+		const wrapper = track(mount(AuSegmentedProgress, { props: { segments } }))
+		expect(wrapper.findAll('[data-segment]').map((el) => el.attributes('data-segment'))).toEqual(['0', '1'])
+	})
+
 	it('lets the user jump to a segment', async () => {
 		const wrapper = track(mount(AuSegmentedProgress, { props: { segments } }))
 		await wrapper.findAll('button')[0]?.trigger('click')

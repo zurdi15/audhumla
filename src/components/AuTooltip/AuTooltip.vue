@@ -16,13 +16,15 @@ const props = withDefaults(
 		shortcut?: string
 		side?: Side
 		disabled?: boolean
+		/** A tap opens it, and a tap elsewhere closes it: for a trigger whose only job is to explain itself, on touch screens too. */
+		tap?: boolean
 	}>(),
-	{ content: undefined, shortcut: undefined, side: 'top', disabled: false },
+	{ content: undefined, shortcut: undefined, side: 'top', disabled: false, tap: false },
 )
 
-// Touch screens have no hover: a tooltip there would only appear after a tap, over the target.
+// Touch screens have no hover: without `tap`, a tooltip there would only appear after a tap, over the target.
 const { hasFinePointer } = useBreakpoints()
-const active = computed(() => hasFinePointer.value && !props.disabled && Boolean(props.content))
+const active = computed(() => (hasFinePointer.value || props.tap) && !props.disabled && Boolean(props.content))
 
 const id = useId()
 const open = ref(false)
@@ -32,6 +34,7 @@ const portal = usePortalTarget()
 const position = useAnchoredPosition(anchor, panel, { side: () => props.side, align: 'center' })
 
 let timer: ReturnType<typeof setTimeout> | undefined
+let pointerType = ''
 
 function show(target: HTMLElement, immediate: boolean) {
 	clearTimeout(timer)
@@ -57,7 +60,15 @@ const triggerAttrs = computed(() => ({
 		if (event.pointerType !== 'touch') show(event.currentTarget as HTMLElement, false)
 	},
 	onPointerleave: () => hide(true),
-	onPointerdown: () => hide(false),
+	onPointerdown: (event: PointerEvent) => {
+		pointerType = event.pointerType
+		if (!props.tap) hide(false)
+	},
+	onClick: (event: MouseEvent) => {
+		if (!props.tap || pointerType === 'mouse') return
+		if (open.value) hide(false)
+		else show(event.currentTarget as HTMLElement, true)
+	},
 	// Keyboard focus shows it at once; a click focuses too, but the pointer is already there.
 	onFocusin: (event: FocusEvent) => {
 		const target = event.target as HTMLElement
@@ -76,6 +87,15 @@ listen(
 		hide(false)
 	},
 	{ capture: true },
+)
+
+listen(
+	() => (inBrowser && props.tap && open.value ? document : null),
+	'pointerdown',
+	(event) => {
+		const target = event.target as Node
+		if (!anchor.value?.contains(target) && !panel.value?.contains(target)) hide(false)
+	},
 )
 
 watch(active, (isActive) => {

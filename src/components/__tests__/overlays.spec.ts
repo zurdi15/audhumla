@@ -324,4 +324,22 @@ describe('AuTooltip', () => {
 		trigger.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
 		expect(tooltip()).toBeNull()
 	})
+
+	it('with `tap`, a touch tap opens it and a tap elsewhere closes it', async () => {
+		const trigger = mountTooltip({ tap: true })
+		const tap = async () => {
+			trigger.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }))
+			trigger.click()
+			await nextTick()
+		}
+		await tap()
+		expect(trigger.getAttribute('aria-describedby')).toBe(tooltip()?.id)
+		await tap()
+		expect(trigger.getAttribute('aria-describedby')).toBeNull()
+		await tap()
+		expect(trigger.getAttribute('aria-describedby')).not.toBeNull()
+		document.body.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }))
+		await nextTick()
+		expect(trigger.getAttribute('aria-describedby')).toBeNull()
+	})
 })

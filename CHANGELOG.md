@@ -3,6 +3,13 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.13.0 - 2026-12-12
+
+### Added
+
+- `AuTooltip` takes `tap`: a tap opens it and a tap elsewhere closes it, for a trigger whose only job is to explain itself on touch screens.
+- `AuSegmentedProgress` numbers its segments with `data-segment`, so a page can address them.
+
 ## 0.12.0 - 2026-12-12
 
 ### Added

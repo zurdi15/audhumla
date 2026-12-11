@@ -49,6 +49,7 @@ const fill = (segment: AuProgressSegment) =>
 			type="button"
 			:aria-label="segment.label"
 			:aria-current="index === current ? 'step' : undefined"
+			:data-segment="index"
 			class="flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-1 py-1.5"
 			@click="emit('select', index)"
 		>
