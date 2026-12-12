@@ -27,8 +27,8 @@ export const buttonVariants = cva(
 				danger: '',
 			},
 			size: {
-				sm: 'h-7 px-2.5 text-sm',
-				md: 'h-8.5 px-3.5 text-base pointer-coarse:h-10 pointer-coarse:text-md',
+				sm: 'h-8 px-2.5 text-sm',
+				md: 'h-9 px-3.5 text-base pointer-coarse:h-10 pointer-coarse:text-md',
 				lg: 'h-11 px-5 text-lg',
 			},
 			block: {
@@ -53,8 +53,8 @@ export const buttonVariants = cva(
 )
 
 export const iconButtonSizes = {
-	sm: 'size-7 px-0',
-	md: 'size-8.5 px-0 pointer-coarse:size-10',
+	sm: 'size-8 px-0',
+	md: 'size-9 px-0 pointer-coarse:size-10',
 	lg: 'size-11 px-0',
 } as const
 

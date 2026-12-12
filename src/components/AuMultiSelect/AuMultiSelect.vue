@@ -86,7 +86,7 @@ function remove(item: I) {
 				:tabindex="disabled ? -1 : 0"
 				:class="cn(
 					fieldBoxVariants({ size, invalid: Boolean(fieldAttrs['aria-invalid']) }),
-					'h-auto min-h-9 min-w-0 cursor-pointer justify-between py-1 text-start pointer-coarse:h-auto pointer-coarse:min-h-11',
+					'h-auto min-h-9 min-w-0 cursor-pointer justify-between py-1 text-start pointer-coarse:h-auto pointer-coarse:min-h-10',
 					disabled && 'pointer-events-none cursor-not-allowed opacity-60',
 					props.class,
 				)"

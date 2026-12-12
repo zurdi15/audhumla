@@ -51,7 +51,7 @@ export const fieldBoxVariants = cva(
 		variants: {
 			size: {
 				sm: 'h-8 px-2 text-sm',
-				md: 'h-9 px-2.5 text-base pointer-coarse:h-11 pointer-coarse:text-lg',
+				md: 'h-9 px-2.5 text-base pointer-coarse:h-10 pointer-coarse:text-lg',
 			},
 			invalid: {
 				true: 'border-danger focus-within:outline-danger',

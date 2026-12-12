@@ -104,7 +104,7 @@ onScopeDispose(() => observer?.disconnect())
 				'text-ink-muted transition duration-fast ease-out hover:text-ink active:scale-95 aria-checked:text-ink',
 				!thumb && 'aria-checked:bg-surface-raised aria-checked:shadow-raised aria-checked:ring-1 aria-checked:ring-line',
 				'disabled:cursor-not-allowed disabled:opacity-50',
-				size === 'sm' ? 'h-6 text-xs pointer-coarse:h-9' : 'h-7 text-sm pointer-coarse:h-10',
+				size === 'sm' ? 'h-6.5 text-xs' : 'h-7.5 text-sm pointer-coarse:h-8.5',
 				block && 'min-w-0 flex-1',
 			)"
 			@click="model = item.value"

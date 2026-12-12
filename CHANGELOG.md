@@ -3,6 +3,12 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.24.0 - 2026-12-12
+
+### Changed
+
+- One height for every control, so a button, a field, a select and a segmented control line up in a row: `sm` 32px, `md` 36px (40px under a coarse pointer), `lg` 44px. Buttons grow from 34px to 36px (`sm` from 28px to 32px), fields under a coarse pointer shrink from 44px to 40px, and `AuSegmented` and `AuMultiSelect` measure the same as the rest from the outside.
+
 ## 0.23.0 - 2026-12-12
 
 ### Added

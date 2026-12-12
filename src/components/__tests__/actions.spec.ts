@@ -119,7 +119,7 @@ describe('AuIconButton', () => {
 		const button = mount(AuIconButton, { props: { icon: CheckGlyph, label: 'Mark done' } })
 		expect(button.attributes('aria-label')).toBe('Mark done')
 		expect(button.get('svg').attributes('aria-hidden')).toBe('true')
-		expect(button.classes()).toContain('size-8.5')
+		expect(button.classes()).toContain('size-9')
 	})
 
 	it('swaps its icon for the spinner while loading', () => {
