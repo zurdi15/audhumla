@@ -219,6 +219,13 @@ describe('AuTabs', () => {
 		expect(tabElements().map((tab) => tab.tabIndex)).toEqual([0, -1, -1, -1])
 	})
 
+	it('scrolls sideways only, never vertically', () => {
+		mountTabs()
+		const list = document.querySelector('[role="tablist"]')!
+		expect(list.className).toContain('overflow-x-auto')
+		expect(list.className).toContain('overflow-y-hidden')
+	})
+
 	it('selects with the arrows, skipping disabled tabs', async () => {
 		const model = mountTabs()
 		tabElements()[0]!.focus()

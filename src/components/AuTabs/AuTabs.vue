@@ -71,7 +71,7 @@ onScopeDispose(() => observer?.disconnect())
 			ref="list"
 			role="tablist"
 			:aria-label="label"
-			class="relative flex shrink-0 gap-5 overflow-x-auto border-b border-line"
+			class="relative flex shrink-0 gap-5 overflow-x-auto overflow-y-hidden border-b border-line"
 			@keydown="onKeydown"
 		>
 			<button

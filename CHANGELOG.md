@@ -3,6 +3,12 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.26.1 - 2026-12-12
+
+### Fixed
+
+- `AuTabs` no longer scrolls vertically inside its tab strip: scrolling sideways made the other axis scrollable too.
+
 ## 0.26.0 - 2026-12-12
 
 ### Added
