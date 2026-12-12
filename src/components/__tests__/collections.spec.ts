@@ -218,6 +218,22 @@ describe('AuDataTable', () => {
 		await wrapper.findAll('nav button')[1]!.trigger('click')
 		expect(wrapper.find('tbody td:nth-child(2)').text()).toBe('Row 3')
 	})
+
+	it('draws a heading row where the group changes', () => {
+		const wrapper = attach(
+			mount(
+				defineComponent({
+					setup: () => () =>
+						h(
+							AuDataTable as never,
+							{ rows, columns, rowKey: (row: { id: number }) => row.id, groupBy: (row: { id: number }) => (row.id <= 2 ? 'low' : 'high') },
+							{ group: ({ row }: { row: { id: number } }) => `Group ${row.id <= 2 ? 'low' : 'high'}` },
+						),
+				}),
+			),
+		)
+		expect(wrapper.findAll('tbody td[colspan]').map((cell) => cell.text())).toEqual(['Group low', 'Group high'])
+	})
 })
 
 describe('AuNumberInput', () => {

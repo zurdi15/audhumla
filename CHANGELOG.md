@@ -3,6 +3,16 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.22.0 - 2026-12-12
+
+### Added
+
+- `AuDataTable` groups rows with `groupBy`: a heading row, drawn by the `group` slot, opens each run of rows that share a key.
+
+### Changed
+
+- The page size of `AuDataTable` is a model (`v-model:page-size`), so the app can read it and jump to the page of a row.
+
 ## 0.21.0 - 2026-12-12
 
 ### Added

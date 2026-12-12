@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="Row extends object, K extends string | number">
-import { computed, ref, watch, type HTMLAttributes } from 'vue'
+import { computed, type HTMLAttributes } from 'vue'
 
 import { cn } from '../../utils/cn'
 import AuCheckbox from '../AuCheckbox/AuCheckbox.vue'
@@ -28,9 +28,9 @@ const props = withDefaults(
 		rowClass?: (row: Row) => HTMLAttributes['class']
 		striped?: boolean
 		selectable?: boolean
-		/** Rows per page; without it, every row shows. */
-		pageSize?: number
 		pageSizes?: number[]
+		/** Rows that share this key sit under one heading drawn by the `group` slot; sort them first. */
+		groupBy?: (row: Row) => string
 		/** A scrolling body of this height (CSS), with the header pinned. */
 		scrollHeight?: string
 		minWidth?: string
@@ -40,8 +40,8 @@ const props = withDefaults(
 		rowClass: undefined,
 		striped: true,
 		selectable: false,
-		pageSize: undefined,
 		pageSizes: undefined,
+		groupBy: undefined,
 		scrollHeight: undefined,
 		minWidth: undefined,
 		class: undefined,
@@ -50,15 +50,14 @@ const props = withDefaults(
 
 const selection = defineModel<Row[]>('selection', { default: () => [] })
 const first = defineModel<number>('first', { default: 0 })
-const size = ref(0)
+/** Rows per page; without it, every row shows. */
+const pageSize = defineModel<number | undefined>('pageSize', { default: undefined })
+const size = computed({
+	get: () => pageSize.value ?? 0,
+	set: (value: number) => (pageSize.value = value),
+})
 
-watch(
-	() => props.pageSize,
-	(value) => (size.value = value ?? 0),
-	{ immediate: true },
-)
-
-const paged = computed(() => props.pageSize !== undefined && props.rows.length > size.value)
+const paged = computed(() => pageSize.value !== undefined && props.rows.length > size.value)
 const visible = computed(() => (paged.value ? props.rows.slice(first.value, first.value + size.value) : props.rows))
 const selectedKeys = computed(() => new Set(selection.value.map(props.rowKey)))
 const allSelected = computed(() => visible.value.length > 0 && visible.value.every((row) => selectedKeys.value.has(props.rowKey(row))))
@@ -118,37 +117,56 @@ function alignment(align: AuDataColumn['align']): string {
 					</tr>
 				</thead>
 				<tbody>
-					<tr
+					<template
 						v-for="(row, index) in visible"
 						:key="rowKey(row)"
-						:class="cn(
-							'border-t border-line',
-							striped && index % 2 === 1 && 'bg-surface-sunken/50',
-							rowClass?.(row),
-						)"
 					>
-						<td
-							v-if="selectable"
-							class="px-3 py-2"
+						<tr
+							v-if="groupBy && (index === 0 || groupBy(visible[index - 1] as Row) !== groupBy(row))"
+							class="border-t border-line bg-surface-sunken"
 						>
-							<AuCheckbox
-								:model-value="selectedKeys.has(rowKey(row))"
-								@update:model-value="toggle(row, Boolean($event))"
-							/>
-						</td>
-						<td
-							v-for="column in columns"
-							:key="column.key"
-							:class="cn('px-3 py-2', alignment(column.align), column.class)"
-						>
-							<slot
-								:name="`cell-${column.key}`"
-								:row="row"
+							<td
+								:colspan="columns.length + (selectable ? 1 : 0)"
+								class="px-3 py-2"
 							>
-								{{ (row as Record<string, unknown>)[column.key] }}
-							</slot>
-						</td>
-					</tr>
+								<slot
+									name="group"
+									:row="row"
+								>
+									{{ groupBy(row) }}
+								</slot>
+							</td>
+						</tr>
+						<tr
+							:class="cn(
+								'border-t border-line',
+								striped && index % 2 === 1 && 'bg-surface-sunken/50',
+								rowClass?.(row),
+							)"
+						>
+							<td
+								v-if="selectable"
+								class="px-3 py-2"
+							>
+								<AuCheckbox
+									:model-value="selectedKeys.has(rowKey(row))"
+									@update:model-value="toggle(row, Boolean($event))"
+								/>
+							</td>
+							<td
+								v-for="column in columns"
+								:key="column.key"
+								:class="cn('px-3 py-2', alignment(column.align), column.class)"
+							>
+								<slot
+									:name="`cell-${column.key}`"
+									:row="row"
+								>
+									{{ (row as Record<string, unknown>)[column.key] }}
+								</slot>
+							</td>
+						</tr>
+					</template>
 				</tbody>
 			</table>
 		</div>
