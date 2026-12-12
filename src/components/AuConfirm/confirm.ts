@@ -1,4 +1,4 @@
-import { shallowRef } from 'vue'
+import { shallowRef, type Component } from 'vue'
 
 export interface ConfirmOptions {
 	title: string
@@ -7,6 +7,8 @@ export interface ConfirmOptions {
 	confirmLabel: string
 	cancelLabel?: string
 	tone?: 'default' | 'danger'
+	/** Drawn above the question, tinted by the tone. */
+	icon?: Component
 }
 
 interface PendingConfirm extends ConfirmOptions {

@@ -1,6 +1,6 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { defineComponent, h, nextTick } from 'vue'
 
 import AuConfirmHost from '../AuConfirm/AuConfirmHost.vue'
 import { confirm, pendingConfirm } from '../AuConfirm/confirm'
@@ -111,6 +111,14 @@ describe('confirm', () => {
 
 	const button = (text: string) =>
 		[...document.querySelectorAll<HTMLElement>('dialog button')].find((element) => element.textContent?.includes(text))!
+
+	it('draws the icon it is given, tinted by the tone', async () => {
+		mountHost()
+		void confirm({ title: 'Delete?', confirmLabel: 'Delete', tone: 'danger', icon: defineComponent({ render: () => h('svg', { id: 'glyph' }) }) })
+		await rendered()
+		expect(document.querySelector('dialog svg#glyph')).not.toBeNull()
+		expect(document.querySelector('dialog .text-danger')).not.toBeNull()
+	})
 
 	it('resolves true when confirmed and false when cancelled', async () => {
 		mountHost()

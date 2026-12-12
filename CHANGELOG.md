@@ -3,6 +3,18 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.23.0 - 2026-12-12
+
+### Added
+
+- `AuNumberInput` takes `currency` (an ISO 4217 code): it shows the amount as money for the locale, with the currency's own digits unless you set them, and edits the bare number.
+- `AuButton` takes `collapseLabel` (`true`, `'sm'` or `'md'`): below that width only the icon shows and the label stays as the accessible name.
+- `confirm()` takes an `icon`, drawn above the question and tinted by its tone.
+
+### Changed
+
+- `minFractionDigits` of `AuNumberInput` is unset by default (it was 0); without a currency it still means 0.
+
 ## 0.22.0 - 2026-12-12
 
 ### Added

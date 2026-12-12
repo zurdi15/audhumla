@@ -16,6 +16,8 @@ const props = withDefaults(
 		max?: number
 		minFractionDigits?: number
 		maxFractionDigits?: number
+		/** An ISO 4217 code (`EUR`): shows the amount as money for the locale, with that currency's own digits unless you set them. */
+		currency?: string
 		/** BCP 47 tag; the library's language by default. */
 		locale?: string
 		/** Drawn before and after the number, such as `€` or ` kg`. */
@@ -28,8 +30,9 @@ const props = withDefaults(
 	{
 		min: undefined,
 		max: undefined,
-		minFractionDigits: 0,
+		minFractionDigits: undefined,
 		maxFractionDigits: undefined,
+		currency: undefined,
 		locale: undefined,
 		prefix: '',
 		suffix: '',
@@ -47,11 +50,24 @@ const attrs = useAttrs()
 const messages = useAudhumlaMessages()
 const typing = ref<string | null>(null)
 
-const digits = computed(() => Math.max(props.minFractionDigits, props.maxFractionDigits ?? Math.max(props.minFractionDigits, 3)))
+const tag = computed(() => props.locale ?? messages.value.locale)
+const money = computed(() =>
+	props.currency
+		? new Intl.NumberFormat(tag.value, {
+			style: 'currency',
+			currency: props.currency,
+			minimumFractionDigits: props.minFractionDigits,
+			maximumFractionDigits: props.maxFractionDigits,
+		})
+		: null,
+)
+const minDigits = computed(() => money.value?.resolvedOptions().minimumFractionDigits ?? props.minFractionDigits ?? 0)
+const digits = computed(() => money.value?.resolvedOptions().maximumFractionDigits ?? Math.max(minDigits.value, props.maxFractionDigits ?? Math.max(minDigits.value, 3)))
+/** What you edit: the bare number, never the currency symbol. */
 const format = computed(
 	() =>
-		new Intl.NumberFormat(props.locale ?? messages.value.locale, {
-			minimumFractionDigits: props.minFractionDigits,
+		new Intl.NumberFormat(tag.value, {
+			minimumFractionDigits: minDigits.value,
 			maximumFractionDigits: digits.value,
 			useGrouping: false,
 		}),
@@ -59,7 +75,8 @@ const format = computed(
 
 const shown = computed(() => {
 	if (typing.value !== null) return typing.value
-	return model.value === null ? '' : `${props.prefix}${format.value.format(model.value)}${props.suffix}`
+	if (model.value === null) return ''
+	return `${props.prefix}${(money.value ?? format.value).format(model.value)}${props.suffix}`
 })
 
 /** Both separators may show up ("1.234,5"): the last one is the decimal mark. */

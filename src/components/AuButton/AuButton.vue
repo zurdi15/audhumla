@@ -29,6 +29,8 @@ const props = withDefaults(
 		iconEnd?: Component
 		/** Keyboard hint shown on pointer devices, e.g. "Mod+Enter". Binding the key is up to the app. */
 		shortcut?: string
+		/** Below this width only the icon shows; the label stays as the accessible name. `true` means below `sm`. */
+		collapseLabel?: boolean | 'sm' | 'md'
 		class?: HTMLAttributes['class']
 	}>(),
 	{
@@ -43,6 +45,7 @@ const props = withDefaults(
 		icon: undefined,
 		iconEnd: undefined,
 		shortcut: undefined,
+		collapseLabel: false,
 		class: undefined,
 	},
 )
@@ -58,6 +61,8 @@ const hasIcon = computed(() => Boolean(props.icon || slots.icon))
 const hasIconEnd = computed(() => Boolean(props.iconEnd || slots['icon-end']))
 /** Where the spinner goes while loading: in an icon's place, or over the whole label. */
 const loaderAt = computed(() => (hasIcon.value ? 'start' : hasIconEnd.value ? 'end' : 'over'))
+
+const collapseClass = computed(() => (props.collapseLabel === 'md' ? 'max-md:sr-only' : props.collapseLabel ? 'max-sm:sr-only' : undefined))
 
 function onClickCapture(event: MouseEvent) {
 	if (!ariaDisabled.value) return
@@ -102,6 +107,10 @@ function onClickCapture(event: MouseEvent) {
 		<span
 			v-if="loading && loaderAt === 'over'"
 			class="inline-flex items-center gap-2 opacity-0"
+		><slot /></span>
+		<span
+			v-else-if="collapseLabel"
+			:class="collapseClass"
 		><slot /></span>
 		<slot v-else />
 		<slot

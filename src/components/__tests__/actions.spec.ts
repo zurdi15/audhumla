@@ -12,6 +12,14 @@ import AuSpinner from '../AuSpinner/AuSpinner.vue'
 import { CheckGlyph } from '../icons'
 
 describe('AuButton', () => {
+	it('keeps the label as the accessible name when it collapses to the icon', () => {
+		const button = mount(AuButton, { props: { collapseLabel: true }, slots: { default: 'Delete' } })
+		const label = button.get('span')
+		expect(label.classes()).toContain('max-sm:sr-only')
+		expect(button.text()).toBe('Delete')
+		expect(mount(AuButton, { props: { collapseLabel: 'md' }, slots: { default: 'Delete' } }).get('span').classes()).toContain('max-md:sr-only')
+	})
+
 	it('is a plain button that does not submit forms by accident', () => {
 		const button = mount(AuButton, { slots: { default: 'Save' } })
 		expect(button.element.tagName).toBe('BUTTON')

@@ -260,6 +260,17 @@ describe('AuNumberInput', () => {
 		expect(input().element.value).toBe('12.50 kg')
 	})
 
+	it('shows an amount as money for the locale and edits the bare number', async () => {
+		const { model, input } = mountNumber({ currency: 'EUR' }, 1234.5)
+		expect(input().element.value).toBe('€1,234.50')
+		await input().trigger('focus')
+		expect(input().element.value).toBe('1234.50')
+		await input().setValue('7,125')
+		await input().trigger('blur')
+		expect(model.value).toBe(7.13)
+		expect(input().element.value).toBe('€7.13')
+	})
+
 	it('accepts both separators, clamps on blur and is null when empty', async () => {
 		const { model, input } = mountNumber({ min: 0, max: 100 })
 		await input().trigger('focus')
