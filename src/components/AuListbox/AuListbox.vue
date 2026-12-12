@@ -152,6 +152,8 @@ const OPTION = [
 	'flex min-h-8 cursor-pointer items-center gap-2.5 rounded-ctl px-2 py-1 text-base select-none',
 	'pointer-fine:data-highlighted:bg-surface-sunken aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
 	'pointer-coarse:min-h-11 pointer-coarse:text-md pointer-coarse:active:bg-surface-sunken',
+	// The check alone is easy to miss, above all in a sheet held at arm's length: the chosen row is tinted too.
+	'aria-selected:bg-accent-subtle aria-selected:font-medium',
 ]
 </script>
 

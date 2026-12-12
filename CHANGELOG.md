@@ -3,6 +3,12 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.25.1 - 2026-12-12
+
+### Changed
+
+- The selected option of a listbox (`AuSelect`, `AuMultiSelect`, `AuAutoComplete`) is tinted and set in medium weight, not only marked with a check, so the current choice reads at a glance in a bottom sheet.
+
 ## 0.25.0 - 2026-12-12
 
 ### Changed
