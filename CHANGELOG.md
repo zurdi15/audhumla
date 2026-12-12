@@ -3,6 +3,12 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.24.1 - 2026-12-12
+
+### Fixed
+
+- `AuStepper` `compact` buttons measure like the other controls (36px, 40px under a coarse pointer) instead of 32px, so a compact stepper lines up with the fields and buttons beside it.
+
 ## 0.24.0 - 2026-12-12
 
 ### Changed
