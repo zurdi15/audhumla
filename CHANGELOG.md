@@ -3,6 +3,16 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.26.0 - 2026-12-12
+
+### Added
+
+- `AuDialog` `icon` and `iconTone` (`accent` | `danger`): a glyph in a tinted badge before the title.
+
+### Changed
+
+- `confirm()` draws its `icon` through that badge, beside the title, instead of as a lone glyph below the message.
+
 ## 0.25.1 - 2026-12-12
 
 ### Changed

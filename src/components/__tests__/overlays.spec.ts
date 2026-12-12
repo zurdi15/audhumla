@@ -48,6 +48,15 @@ describe('AuDialog', () => {
 		expect(document.getElementById(dialog!.getAttribute('aria-describedby')!)?.textContent).toContain('every card')
 	})
 
+	it('draws an icon in a tinted badge before the title', async () => {
+		const glyph = defineComponent({ render: () => h('svg', { id: 'glyph' }) })
+		mountOverlay(AuDialog, { title: 'Delete trip', icon: glyph, iconTone: 'danger' }, { default: () => 'Body' })
+		await nextTick()
+		const badge = document.getElementById('glyph')?.closest('span.rounded-pill')
+		expect(badge?.className).toContain('text-danger')
+		expect(badge?.nextElementSibling?.textContent).toContain('Delete trip')
+	})
+
 	it('closes on Escape, and the <dialog> closes once its content has left', async () => {
 		const { open } = mountOverlay(AuDialog, { title: 'Rename' }, { default: () => 'Body' })
 		await nextTick()

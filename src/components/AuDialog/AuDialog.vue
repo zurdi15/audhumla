@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch, type HTMLAttributes } from 'vue'
+import { computed, ref, useId, watch, type Component, type HTMLAttributes } from 'vue'
 
 import { useKeyboardInset } from '../../behaviors/useKeyboardInset'
 import { useBreakpoints } from '../../behaviors/useMediaQuery'
@@ -7,6 +7,7 @@ import { useSwipeDismiss } from '../../behaviors/useSwipeDismiss'
 import { useAudhumlaMessages } from '../../i18n'
 import { cn } from '../../utils/cn'
 import AuIconButton from '../AuButton/AuIconButton.vue'
+import AuIcon from '../AuIcon/AuIcon.vue'
 import { CloseGlyph } from '../icons'
 import { useModalDialog } from '../internal/modal'
 import { providePortal } from '../internal/portal'
@@ -17,6 +18,9 @@ const props = withDefaults(
 		/** Required: names the dialog for assistive tech, even when hidden. */
 		title: string
 		description?: string
+		/** A glyph in a tinted badge before the title: what the question is about at a glance. */
+		icon?: Component
+		iconTone?: 'accent' | 'danger'
 		hideTitle?: boolean
 		/** auto: a centred panel from md up, a bottom sheet below. */
 		presentation?: 'auto' | 'sheet' | 'center'
@@ -30,6 +34,8 @@ const props = withDefaults(
 	}>(),
 	{
 		description: undefined,
+		icon: undefined,
+		iconTone: 'accent',
 		hideTitle: false,
 		presentation: 'auto',
 		position: 'middle',
@@ -145,6 +151,15 @@ function close() {
 								hideTitle && 'sr-only',
 							)"
 						>
+							<span
+								v-if="icon"
+								:class="cn('grid size-9 shrink-0 place-items-center rounded-pill', iconTone === 'danger' ? 'bg-danger-subtle text-danger' : 'bg-accent-subtle text-accent')"
+							>
+								<AuIcon
+									:icon="icon"
+									size="lg"
+								/>
+							</span>
 							<div class="min-w-0 flex-1">
 								<h2
 									:id="titleId"

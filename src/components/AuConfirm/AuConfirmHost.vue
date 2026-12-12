@@ -3,7 +3,6 @@ import { computed, shallowRef, watch } from 'vue'
 
 import { useAudhumlaMessages } from '../../i18n'
 import AuButton from '../AuButton/AuButton.vue'
-import AuIcon from '../AuIcon/AuIcon.vue'
 import AuDialog from '../AuDialog/AuDialog.vue'
 import { pendingConfirm, settleConfirm, type ConfirmOptions } from './confirm'
 
@@ -35,14 +34,10 @@ const danger = computed(() => question.value?.tone === 'danger')
 		v-model:open="open"
 		:title="question?.title ?? ''"
 		:description="question?.description"
+		:icon="question?.icon"
+		:icon-tone="danger ? 'danger' : 'accent'"
 		size="sm"
 	>
-		<AuIcon
-			v-if="question?.icon"
-			:icon="question.icon"
-			size="xl"
-			:class="danger ? 'text-danger' : 'text-accent'"
-		/>
 		<template #footer>
 			<AuButton
 				variant="ghost"
