@@ -3,6 +3,12 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.25.0 - 2026-12-12
+
+### Changed
+
+- Bottom sheets and side drawers open over 450ms on a new `--au-ease-sheet` curve instead of 320ms on `--au-ease-spring`. The old curve covered 57% of the travel in the first 50ms and then sat still, which on a phone felt like the sheet slamming into place. New tokens: `--au-dur-sheet`, `--au-ease-sheet`.
+
 ## 0.24.1 - 2026-12-12
 
 ### Fixed

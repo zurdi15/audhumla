@@ -13,6 +13,8 @@ export const core = {
 		base: '200ms',
 		slow: '320ms',
 		slower: '600ms',
+		// A sheet or drawer travels most of the screen: shorter than this it reads as a slam.
+		sheet: '450ms',
 	},
 	ease: {
 		// Default for entrances and colour changes.
@@ -20,6 +22,8 @@ export const core = {
 		'in-out': 'cubic-bezier(0.65, 0, 0.35, 1)',
 		// Settles without overshoot: sheets, panels.
 		spring: 'cubic-bezier(0.22, 1, 0.36, 1)',
+		// Eases into the travel before settling, so a sheet gathers speed instead of starting at full tilt.
+		sheet: 'cubic-bezier(0.32, 0.72, 0, 1)',
 		// Overshoots and comes back: only for indicators that travel (tab pills).
 		bounce: 'cubic-bezier(0.34, 1.3, 0.5, 1)',
 	},
