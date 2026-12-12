@@ -17,12 +17,14 @@ const props = withDefaults(
 		/** Names the panel for assistive tech; pickers pass their title. */
 		label?: string
 		side?: Side
+		/** An element outside the component to hang the panel from, for a panel several rows share. */
+		anchorTo?: HTMLElement | null
 		align?: Align
 		/** At least as wide as the trigger, like a select's list. */
 		matchWidth?: boolean
 		class?: HTMLAttributes['class']
 	}>(),
-	{ label: undefined, side: 'bottom', align: 'start', matchWidth: false, class: undefined },
+	{ label: undefined, anchorTo: undefined, side: 'bottom', align: 'start', matchWidth: false, class: undefined },
 )
 
 defineOptions({ inheritAttrs: false })
@@ -32,7 +34,7 @@ const panelId = useId()
 
 const trigger = useTemplateRef<ComponentPublicInstance>('trigger')
 const anchorSlot = useTemplateRef<ComponentPublicInstance>('anchor')
-const anchor = computed(() => rootElement(trigger.value ?? anchorSlot.value))
+const anchor = computed(() => props.anchorTo ?? rootElement(trigger.value ?? anchorSlot.value))
 
 const floating = useTemplateRef<InstanceType<typeof FloatingPanel>>('floating')
 const panel = computed(() => floating.value?.panel ?? null)

@@ -3,6 +3,12 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.21.0 - 2026-12-12
+
+### Added
+
+- `AuPopover` takes `anchorTo`: an element outside the component to hang the panel from, so one panel can serve many rows.
+
 ## 0.20.0 - 2026-12-12
 
 ### Added

@@ -189,6 +189,17 @@ describe('AuPopover', () => {
 		press(document.body)
 		expect(open.value).toBe(false)
 	})
+
+	it('hangs from an outside element, so one panel can serve many rows', async () => {
+		const row = document.createElement('button')
+		document.body.append(row)
+		const { open } = mountOverlay(AuPopover, { label: 'Row', open: true, anchorTo: row }, { default: () => h('span', 'Shared') })
+		await nextTick()
+		expect(document.querySelector('[role="dialog"]')?.textContent).toBe('Shared')
+		press(row)
+		expect(open.value).toBe(true)
+		row.remove()
+	})
 })
 
 describe('AuMenu', () => {
