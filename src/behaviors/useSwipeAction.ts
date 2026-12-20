@@ -18,12 +18,16 @@ export interface UseSwipeActionOptions {
 	enabled: Readonly<Ref<boolean>>
 	onSwipeRight?: () => void
 	onSwipeLeft?: () => void
-	/** Pixels past which letting go acts. */
-	threshold?: number
+	/** Pixels past which letting go acts; a function is read when each swipe starts (a share of the row's width, say). */
+	threshold?: number | (() => number)
 }
 
 export function useSwipeAction(options: UseSwipeActionOptions) {
-	const threshold = options.threshold ?? 72
+	const thresholdOf = () => {
+		const value = options.threshold ?? 72
+		return typeof value === 'function' ? value() : value
+	}
+	let threshold = thresholdOf()
 	const offset = ref(0)
 	const swiping = ref(false)
 	const settling = ref(false)
@@ -36,7 +40,8 @@ export function useSwipeAction(options: UseSwipeActionOptions) {
 	let suppressClick = false
 
 	const direction = computed<'left' | 'right' | null>(() => offset.value > 0 ? 'right' : offset.value < 0 ? 'left' : null)
-	const armed = computed(() => Math.abs(offset.value) >= threshold)
+	const pixels = ref(threshold)
+	const armed = computed(() => Math.abs(offset.value) >= pixels.value)
 
 	watch(armed, isArmed => {
 		if (isArmed && swiping.value) {
@@ -67,6 +72,8 @@ export function useSwipeAction(options: UseSwipeActionOptions) {
 		}
 		startX = event.clientX
 		startY = event.clientY
+		threshold = thresholdOf()
+		pixels.value = threshold
 		tracking = true
 		pointerId = event.pointerId
 		settling.value = false
@@ -87,7 +94,11 @@ export function useSwipeAction(options: UseSwipeActionOptions) {
 				return
 			}
 			swiping.value = true
-			options.target.value?.setPointerCapture(event.pointerId)
+			try {
+				options.target.value?.setPointerCapture(event.pointerId)
+			} catch {
+				// The pointer is already gone (released between events): the swipe goes on uncaptured.
+			}
 		}
 		offset.value = follow(dx)
 	})

@@ -88,3 +88,19 @@ export const EyeOffGlyph = glyph('EyeOffGlyph', [
 	['path', { d: 'M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143' }],
 	['path', { d: 'm2 2 20 20' }],
 ])
+// Lucide's copy, wrap-text and arrow-down-to-line, for the log view's tools.
+export const CopyGlyph = glyph('CopyGlyph', [
+	['path', { d: 'M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z' }],
+	['path', { d: 'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2' }],
+])
+export const WrapTextGlyph = glyph('WrapTextGlyph', [
+	['path', { d: 'M3 6h18' }],
+	['path', { d: 'M3 12h15a3 3 0 1 1 0 6h-4' }],
+	['path', { d: 'm16 16-2 2 2 2' }],
+	['path', { d: 'M3 18h7' }],
+])
+export const ArrowDownToLineGlyph = glyph('ArrowDownToLineGlyph', [
+	['path', { d: 'M12 17V3' }],
+	['path', { d: 'm6 11 6 6 6-6' }],
+	['path', { d: 'M19 21H5' }],
+])

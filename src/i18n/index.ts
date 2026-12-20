@@ -69,6 +69,15 @@ export interface AudhumlaMessages {
 	rowsPerPage: string
 	/** A dropzone between opening the system picker and getting the files. */
 	preparingFiles: string
+	/** Announced while a pull to refresh waits for its data. */
+	refreshing: string
+	/** The tools of a log view. */
+	wrapLines: string
+	copyLog: string
+	copied: string
+	jumpToEnd: string
+	/** Over a log that keeps only its newest lines: "1,204 earlier lines hidden". */
+	earlierLines: (count: number) => string
 }
 
 export const en: AudhumlaMessages = {
@@ -102,6 +111,12 @@ export const en: AudhumlaMessages = {
 	noColor: 'No colour',
 	customColor: 'Custom colour',
 	preparingFiles: 'Getting the files ready…',
+	refreshing: 'Refreshing',
+	wrapLines: 'Wrap lines',
+	copyLog: 'Copy',
+	copied: 'Copied',
+	jumpToEnd: 'Jump to the end',
+	earlierLines: (count) => `${count.toLocaleString('en')} earlier lines hidden`,
 	increase: 'Increase',
 	decrease: 'Decrease',
 	editValue: 'Edit value',
@@ -145,6 +160,12 @@ export const es: AudhumlaMessages = {
 	noColor: 'Sin color',
 	customColor: 'Color personalizado',
 	preparingFiles: 'Preparando los archivos…',
+	refreshing: 'Actualizando',
+	wrapLines: 'Ajustar líneas',
+	copyLog: 'Copiar',
+	copied: 'Copiado',
+	jumpToEnd: 'Ir al final',
+	earlierLines: (count) => `${count.toLocaleString('es')} líneas anteriores ocultas`,
 	increase: 'Aumentar',
 	decrease: 'Disminuir',
 	editValue: 'Editar valor',
