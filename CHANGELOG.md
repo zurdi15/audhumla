@@ -3,6 +3,18 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.27.0 - 2026-12-20
+
+### Added
+
+- `AuListRow` `leadingAction` and `trailingAction` (`{ label, icon?, tone?, onAction }`): on a touch screen, swiping the row right or left past 40% of its width and letting go runs the action, over a backdrop in its tone. Each action is also a button that keyboard and screen reader users reach after the row. A row without actions renders exactly as before.
+- `AuPullToRefresh`: a scroller that reloads when pulled down from its top. `@refresh` may return a promise; the spinner stays until it settles. `refresh()` is exposed for a button that does the same.
+- `AuStatusDot`: a dot in a chip tone with a required `label` for assistive tech; `live` pulses.
+- `AuLogView`: log lines in mono with tabular timestamps, ANSI escapes stripped, only the newest `max` lines drawn (5000 by default), `v-model:wrap`, copy, and it follows the tail until scrolled up, when a button brings it back. `stripAnsi()` is exported too.
+- `AuRelativeTime`: a `<time>` that reads "5 minutes ago" in the components' language and refreshes every minute; `formatRelativeTime()` is exported too.
+- `useSwipeAction` `threshold` accepts a function, read when each swipe starts.
+- Messages: `refreshing`, `wrapLines`, `copyLog`, `copied`, `jumpToEnd`, `earlierLines`. An app that passes its own `AudhumlaMessages` object must add them.
+
 ## 0.26.1 - 2026-12-12
 
 ### Fixed
