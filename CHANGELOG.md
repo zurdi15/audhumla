@@ -3,6 +3,20 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.28.0 - 2026-12-20
+
+### Added
+
+- `AuTimeSeries`: values over time in SVG, one or more series in the contract's `chart-*` colours (or a state tone), so it follows the colour scheme without repainting. `null` values break the line; a series with `min` and `max` gets a band. The axes take round ticks, `min`/`max` pin the values and `start`/`end` the time window. Dragging across the plot, hovering, or the arrow keys once it is focused read a moment in the legend, which otherwise shows the newest values; vertical drags still scroll the page. It needs no `uplot`, unlike `AuChart` in `audhumla/chart`.
+- `AuSparkline`: a trend line without axes, decorative unless it gets a `label`.
+- `AuGauge`: a 270° dial (`role="meter"`) with the number and a caption in the middle; past `warnAt` and `dangerAt` the arc turns warning and danger, and both marks sit on the track.
+- `niceTicks()` and the `AuSeriesTone` type are exported too.
+- Messages: `noData`. An app that passes its own `AudhumlaMessages` object must add it.
+
+### Changed
+
+- `AuProgress` `thresholds` also takes `{ warning, danger }` fractions, for a quota that is in danger before it is full. `true` keeps 0.8 and 1.
+
 ## 0.27.0 - 2026-12-20
 
 ### Added

@@ -86,6 +86,7 @@ import { Save } from '@lucide/vue'
 | Actions | `AuButton` `AuIconButton` `AuIcon` `AuSpinner` `AuKbd` |
 | Forms | `AuField` `AuInput` `AuTextarea` `AuCheckbox` `AuRadioGroup` + `AuRadio` `AuSwitch` `AuSegmented` `AuDropzone` |
 | Display | `AuChip` `AuCard` `AuAlert` `AuDisclosure` `AuCollapse` `AuMarquee` `AuBreakText` `AuEmptyState` `AuSkeleton` `AuProgress` `AuProgressRing` `AuAvatar` `AuAvatarStack` `AuSeparator` `AuSectionHeading` `AuColorDot` `AuThreads` `AuAnimatedNumber` `AuSegmentedProgress` `AuListRow` `AuStatusDot` `AuRelativeTime` `AuLogView` `AuMedia` `AuAnimatedText` `AuMultiSelect` `AuAutoComplete` `AuDataTable` `AuPaginator` `AuNumberInput` `AuPasswordInput` |
+| Data (SVG, no dependencies) | `AuTimeSeries` `AuSparkline` `AuGauge` |
 | Charts (`audhumla/chart`, needs `uplot`) | `AuChart` `AuHeatmap` |
 | Layout | `AuActionBar` `AuSteps` `AuBottomNav` `AuLoginScreen` `AuPullToRefresh` |
 | Overlays | `AuDialog` `AuDrawer` `AuPopover` `AuAdaptivePopover` `AuMenu` `AuContextMenu` `AuTooltip` `AuToaster` + `toast()` `AuConfirmHost` + `confirm()` |

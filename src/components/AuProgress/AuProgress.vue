@@ -21,9 +21,10 @@ const props = withDefaults(
 		tone?: 'accent' | 'success' | 'warning' | 'danger'
 		/**
 		 * Tones the bar by how full it is, for a budget or a quota: success, warning from 80 %,
-		 * danger from 100 %. Overrides `tone`.
+		 * danger from 100 %. Pass the two fractions to move them (a disk is in danger well before
+		 * it is full). Overrides `tone`.
 		 */
-		thresholds?: boolean
+		thresholds?: boolean | { warning: number; danger: number }
 		class?: HTMLAttributes['class']
 	}>(),
 	{ value: undefined, max: 100, indeterminate: false, live: false, size: 'sm', label: undefined, tone: 'accent', thresholds: false, class: undefined },
@@ -36,8 +37,9 @@ const fraction = computed(() =>
 
 const activeTone = computed(() => {
 	if (!props.thresholds) return props.tone
-	if (fraction.value >= 1) return 'danger'
-	return fraction.value >= 0.8 ? 'warning' : 'success'
+	const { warning, danger } = props.thresholds === true ? { warning: 0.8, danger: 1 } : props.thresholds
+	if (fraction.value >= danger) return 'danger'
+	return fraction.value >= warning ? 'warning' : 'success'
 })
 
 const TONES = {

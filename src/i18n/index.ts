@@ -78,6 +78,8 @@ export interface AudhumlaMessages {
 	jumpToEnd: string
 	/** Over a log that keeps only its newest lines: "1,204 earlier lines hidden". */
 	earlierLines: (count: number) => string
+	/** A chart with nothing to draw yet. */
+	noData: string
 }
 
 export const en: AudhumlaMessages = {
@@ -117,6 +119,7 @@ export const en: AudhumlaMessages = {
 	copied: 'Copied',
 	jumpToEnd: 'Jump to the end',
 	earlierLines: (count) => `${count.toLocaleString('en')} earlier lines hidden`,
+	noData: 'No data yet',
 	increase: 'Increase',
 	decrease: 'Decrease',
 	editValue: 'Edit value',
@@ -166,6 +169,7 @@ export const es: AudhumlaMessages = {
 	copied: 'Copiado',
 	jumpToEnd: 'Ir al final',
 	earlierLines: (count) => `${count.toLocaleString('es')} líneas anteriores ocultas`,
+	noData: 'Aún no hay datos',
 	increase: 'Aumentar',
 	decrease: 'Disminuir',
 	editValue: 'Editar valor',
