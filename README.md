@@ -32,6 +32,23 @@ reorganizer run on it today), and each one is carved out of the same block:
 
 Vue 3 and Tailwind CSS 4. Components land from 0.2.0 (see the [roadmap](#roadmap)).
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/theme-rime.png" alt="Rime, the library's own theme: the visual language and its tokens" width="100%" />
+</p>
+
+<table align="center">
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/theme-bifrost.png" alt="Time series in the Bifrost theme" /><br /><sub>Bifrost</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/theme-berserk.png" alt="Cards in the Berserk theme" /><br /><sub>Berserk</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/theme-muninn.png" alt="Calendar in the Muninn theme" /><br /><sub>Muninn</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/theme-turtletrips.png" alt="Form fields in the Turtle Trips theme" /><br /><sub>Turtle Trips</sub></td>
+  </tr>
+</table>
+
 ## Install
 
 ```sh
