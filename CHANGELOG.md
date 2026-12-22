@@ -3,6 +3,14 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.29.0 - 2026-12-22
+
+### Added
+
+- `AuTabs` `align="center"`: the tabs sit in the middle of their rule, for a page's top-level switch.
+- `AuTabs` `variant="caps"`: uppercase, tracked labels with the active tab in the accent.
+- `AuTab` `count` also takes a short text, such as `10/14` (running of total).
+
 ## 0.28.1 - 2026-12-22
 
 ### Fixed
