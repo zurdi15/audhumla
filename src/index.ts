@@ -46,7 +46,7 @@ export {
 } from './i18n'
 
 export { cn } from './utils/cn'
-export { contrastInk, toCssHex } from './utils/color'
+export { contrastInk, toCssColor, toCssHex } from './utils/color'
 export { formatBytes, formatDuration, formatRate } from './utils/format'
 export { parseIsoDate, toIsoDate } from './utils/isoDate'
 export { matchesSearch, normalizeForSearch } from './utils/search'

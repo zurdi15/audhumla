@@ -3,12 +3,12 @@ import { computed, type HTMLAttributes } from 'vue'
 
 import { useAudhumlaMessages } from '../../i18n'
 import { cn } from '../../utils/cn'
-import { toCssHex } from '../../utils/color'
+import { toCssColor, toCssHex } from '../../utils/color'
 import AuIcon from '../AuIcon/AuIcon.vue'
 import { BanGlyph, PipetteGlyph } from '../icons'
 
 export interface AuColorSwatch {
-	/** `#rrggbb`. */
+	/** `#rrggbb`, or a colour function such as `oklch(…)`. */
 	value: string
 	/** Names the swatch for screen readers. */
 	label: string
@@ -29,13 +29,14 @@ const props = withDefaults(
 	{ clearable: true, custom: true, class: undefined },
 )
 
-/** `#rrggbb`, or '' for no colour. */
+/** The picked swatch's value, `#rrggbb` from the system picker, or '' for no colour. */
 const model = defineModel<string>({ default: '' })
 
 const messages = useAudhumlaMessages()
 
-const current = computed(() => toCssHex(model.value)?.toLowerCase() ?? '')
-const isCustom = computed(() => current.value !== '' && !props.swatches.some((swatch) => swatch.value === current.value))
+const current = computed(() => toCssColor(model.value)?.toLowerCase() ?? '')
+const same = (swatch: AuColorSwatch) => swatch.value.toLowerCase() === current.value
+const isCustom = computed(() => current.value !== '' && !props.swatches.some(same))
 const BLANK = '#000000' // audhumla-guard-ignore: a colour input needs a literal hex to open on
 
 const SWATCH =
@@ -67,9 +68,9 @@ const SWATCH =
 			:key="swatch.value"
 			type="button"
 			role="radio"
-			:aria-checked="current === swatch.value"
+			:aria-checked="same(swatch)"
 			:aria-label="swatch.label"
-			:class="cn(SWATCH, current === swatch.value && 'ring-2 ring-accent')"
+			:class="cn(SWATCH, same(swatch) && 'ring-2 ring-accent')"
 			:style="{ backgroundColor: swatch.value }"
 			@click="model = swatch.value"
 		/>
@@ -87,7 +88,7 @@ const SWATCH =
 			<input
 				type="color"
 				class="absolute inset-0 cursor-pointer opacity-0"
-				:value="current || swatches[0]?.value || BLANK"
+				:value="toCssHex(current) ?? toCssHex(swatches[0]?.value) ?? BLANK"
 				@input="model = ($event.target as HTMLInputElement).value"
 			>
 		</label>

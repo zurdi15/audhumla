@@ -2,7 +2,7 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 
-import { contrastInk, toCssHex } from '../../utils/color'
+import { contrastInk, toCssColor, toCssHex } from '../../utils/color'
 import AuCalendar from '../AuCalendar/AuCalendar.vue'
 import AuColorDot from '../AuColor/AuColorDot.vue'
 import AuColorSwatches from '../AuColor/AuColorSwatches.vue'
@@ -43,6 +43,17 @@ describe('colour helpers', () => {
 		expect(contrastInk('#fff')).toBe('black')
 		expect(contrastInk(undefined)).toBe('black')
 	})
+
+	it('also takes colour functions such as oklch(), as apps on Tailwind 4 store them', () => {
+		expect(toCssColor('oklch(76.9% 0.188 70.08)')).toBe('oklch(76.9% 0.188 70.08)')
+		expect(toCssColor(' rgb(10 20 30) ')).toBe('rgb(10 20 30)')
+		expect(toCssColor('e8e8e8')).toBe('#e8e8e8')
+		expect(toCssColor('url(x)')).toBeUndefined()
+		expect(contrastInk('oklch(76.9% 0.188 70.08)')).toBe('black')
+		expect(contrastInk('oklch(0.379 0.146 265)')).toBe('white')
+		expect(contrastInk('rgb(0, 0, 0)')).toBe('white')
+		expect(contrastInk('rgb(255 255 255)')).toBe('black')
+	})
 })
 
 describe('AuColorDot', () => {
@@ -68,6 +79,13 @@ describe('AuColorSwatches', () => {
 		expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['#d95256'])
 		await wrapper.get('[aria-label="No colour"]').trigger('click')
 		expect(wrapper.emitted('update:modelValue')?.[1]).toEqual([''])
+	})
+
+	it('marks a swatch stored as a colour function', () => {
+		const palette = [{ value: 'oklch(76.9% 0.188 70.08)', label: 'Amber' }]
+		const wrapper = track(mount(AuColorSwatches, { props: { label: 'Colour', swatches: palette, modelValue: 'oklch(76.9% 0.188 70.08)', clearable: false } }))
+		expect(wrapper.get('[aria-label="Amber"]').attributes('aria-checked')).toBe('true')
+		expect(wrapper.get('input[type="color"]').element.getAttribute('value')).toBe('#000000')
 	})
 
 	it('leaves out the system picker when `custom` is off', () => {

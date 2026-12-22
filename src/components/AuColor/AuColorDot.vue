@@ -2,12 +2,12 @@
 import { computed, type HTMLAttributes } from 'vue'
 
 import { cn } from '../../utils/cn'
-import { toCssHex } from '../../utils/color'
+import { toCssColor } from '../../utils/color'
 
 /** A small dot in a colour the user chose; without one it falls back to a neutral line tone. */
 const props = withDefaults(
 	defineProps<{
-		/** Stored colour, with or without the `#`. */
+		/** Stored colour: hex, with or without the `#`, or a colour function such as `oklch(…)`. */
 		color?: string | null
 		class?: HTMLAttributes['class']
 	}>(),
@@ -15,7 +15,7 @@ const props = withDefaults(
 )
 
 // The inset ring keeps near-white or near-black user colours visible on either scheme.
-const background = computed(() => toCssHex(props.color))
+const background = computed(() => toCssColor(props.color))
 </script>
 
 <template>

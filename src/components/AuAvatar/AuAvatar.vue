@@ -2,7 +2,7 @@
 import { computed, ref, watch, type HTMLAttributes, type StyleValue } from 'vue'
 
 import { cn } from '../../utils/cn'
-import { contrastInk } from '../../utils/color'
+import { contrastInk, toCssColor } from '../../utils/color'
 
 export type AuAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl'
 
@@ -31,7 +31,10 @@ const SIZES: Record<AuAvatarSize, string> = {
 }
 
 // The initials take black or white, whichever reads on the person's colour.
-const colorStyle = computed(() => (props.color ? { backgroundColor: props.color, color: contrastInk(props.color) } : undefined))
+const colorStyle = computed(() => {
+	const background = toCssColor(props.color)
+	return background ? { backgroundColor: background, color: contrastInk(background) } : undefined
+})
 
 // A broken image falls back to the initials until the source changes.
 const failed = ref(false)
