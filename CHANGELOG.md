@@ -3,6 +3,24 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.39.0 - 2026-12-22
+
+The app shell, taken out of norna: the frame, the sidebar, the page header and the command palette.
+
+### Added
+
+- `AuAppShell`: the frame every page sits in. A link to skip the navigation, the sidebar beside the page from `lg` up and in a drawer below (`v-model:drawer`), the page, a panel beside it and the bottom nav.
+- `AuSidebar`, `AuNavSection` and `AuNavItem`: the app's sections down the side, with a header, a part that scrolls and a foot. `collapsed` turns it into a rail of icons and its items follow by themselves. An item takes an icon or a `color` dot, a quiet `count` or a loud `badge`, and any router link through `as`.
+- `AuPageHeader`: the way back, a caption, the title and the actions, at the top while the page scrolls. `large` gives phones a big title below the bar.
+- `AuCommandPalette`: the app's commands in groups, found by label or `keywords`, run with Enter. With `v-model:query` the app can answer the empty search itself, such as with recent items.
+- `AuBottomNav` `floating`: a card over the edge instead of a bar across it, and `:labels="false"` for icons only.
+- `AuBottomNav` items take `primary`, the bar's main action, and `menu`, the sections that don't fit, opened over the bar. An item with neither `to` nor `href` is a button, also among router links.
+- `useKeyboardOpen()`: whether the on-screen keyboard is up, also where Android does not report it.
+
+### Changed
+
+- `AuBottomNav` goes away while the on-screen keyboard is up: it would sit on top of the field being typed in.
+
 ## 0.38.0 - 2026-12-22
 
 ### Added
