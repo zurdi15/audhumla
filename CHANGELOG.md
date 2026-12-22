@@ -3,6 +3,12 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.41.1 - 2026-12-22
+
+### Fixed
+
+- `AuOtpInput` `autofocus` takes the focus also on a view reached from another one, not only while the page loads.
+
 ## 0.41.0 - 2026-12-22
 
 ### Added
