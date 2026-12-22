@@ -3,6 +3,14 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.40.0 - 2026-12-22
+
+### Added
+
+- `AuTopNav`: the app's main sections in its header, the wide counterpart of `AuBottomNav` with the same items. An indicator travels to the section on screen, as a `dash`, a `line` on the header's border or a `pill` in a capsule. `:labels="false"` leaves the icons, named by tooltips, and the `item` slot hands a section whole to the app.
+- `AuBottomNav` `glass`: the page shows blurred through the bar. Under an open sheet it turns solid, since a blur there flickers on Android.
+- `AuSidebar` `accent`: the page on screen is marked in the accent, with an edge, instead of as a raised card.
+
 ## 0.39.0 - 2026-12-22
 
 The app shell, taken out of norna: the frame, the sidebar, the page header and the command palette.
