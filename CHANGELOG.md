@@ -3,6 +3,13 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.30.0 - 2026-12-22
+
+### Added
+
+- `AuMenu` items take `tone: 'accent'`, for the suggested action or the current page.
+- `AuMenu` items take `count` (a number or a short text), shown after the label.
+
 ## 0.29.0 - 2026-12-22
 
 ### Added
