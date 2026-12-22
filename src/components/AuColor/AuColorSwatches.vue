@@ -19,7 +19,7 @@ const props = withDefaults(
 	defineProps<{
 		/** Names the group. */
 		label: string
-		swatches: AuColorSwatch[]
+		swatches: readonly AuColorSwatch[]
 		/** Offers a swatch that sets the model to ''. */
 		clearable?: boolean
 		/** Offers the system colour picker for any other colour. */

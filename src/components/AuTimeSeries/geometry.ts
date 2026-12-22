@@ -68,7 +68,7 @@ export function niceTicks(lo: number, hi: number, count = 4): number[] {
 }
 
 /** The value range of every series (bands included), ignoring gaps. */
-export function extent(series: { values: (number | null)[]; min?: (number | null)[]; max?: (number | null)[] }[]): Scale | null {
+export function extent(series: readonly { values: (number | null)[]; min?: (number | null)[]; max?: (number | null)[] }[]): Scale | null {
 	let lo = Infinity
 	let hi = -Infinity
 	for (const s of series) {
@@ -87,7 +87,7 @@ export function extent(series: { values: (number | null)[]; min?: (number | null
  * A line through the points, broken where a value is missing (the agent was offline: a gap,
  * not a slope). `y` grows downwards, so the projection is flipped.
  */
-export function linePath(xs: number[], ys: (number | null)[], x: Scale, y: Scale): string {
+export function linePath(xs: readonly number[], ys: readonly (number | null)[], x: Scale, y: Scale): string {
 	let path = ''
 	let open = false
 	for (let i = 0; i < xs.length; i += 1) {
@@ -103,7 +103,7 @@ export function linePath(xs: number[], ys: (number | null)[], x: Scale, y: Scale
 }
 
 /** The closed area between a series' max and min, one polygon per run without gaps. */
-export function bandPath(xs: number[], upper: (number | null)[], lower: (number | null)[], x: Scale, y: Scale): string {
+export function bandPath(xs: readonly number[], upper: readonly (number | null)[], lower: readonly (number | null)[], x: Scale, y: Scale): string {
 	let path = ''
 	let run: number[] = []
 	const flush = () => {
@@ -128,7 +128,7 @@ export function bandPath(xs: number[], upper: (number | null)[], lower: (number 
 }
 
 /** Index of the timestamp closest to `t` in an ascending list. */
-export function nearestIndex(xs: number[], t: number): number {
+export function nearestIndex(xs: readonly number[], t: number): number {
 	if (xs.length === 0) return -1
 	let lo = 0
 	let hi = xs.length - 1

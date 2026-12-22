@@ -19,7 +19,7 @@ import { ChevronsUpDownGlyph, CloseGlyph } from '../icons'
 const props = withDefaults(
 	defineProps<{
 		/** Items may carry more than a value and a label: the `item` and `chip` slots get them back. */
-		items: I[]
+		items: readonly I[]
 		label?: string
 		placeholder?: string
 		size?: 'sm' | 'md'

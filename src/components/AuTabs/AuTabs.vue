@@ -20,7 +20,7 @@ export interface AuTab<V extends string> {
  */
 const props = withDefaults(
 	defineProps<{
-		tabs: AuTab<T>[]
+		tabs: readonly AuTab<T>[]
 		/** Required: names the tab list. */
 		label: string
 		/** `center` puts the tabs in the middle of the rule, for a page's top-level switch. */

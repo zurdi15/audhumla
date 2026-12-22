@@ -19,7 +19,7 @@ import FloatingPanel from '../internal/FloatingPanel.vue'
  */
 const props = withDefaults(
 	defineProps<{
-		suggestions: T[]
+		suggestions: readonly T[]
 		itemLabel: (item: T) => string
 		/** A heading shown above the first suggestion of each group. */
 		itemGroup?: (item: T) => string

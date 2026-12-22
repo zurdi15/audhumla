@@ -26,7 +26,7 @@ export interface AuSelectItem<V> {
 const props = withDefaults(
 	defineProps<{
 		/** Items may carry more than the select reads (a colour, an owner): the `item` and `value` slots get them back. */
-		items: I[]
+		items: readonly I[]
 		/** Names the list, the sheet on touch screens and, outside an AuField, the trigger. Default: the field's label. */
 		label?: string
 		placeholder?: string

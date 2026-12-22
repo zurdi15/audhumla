@@ -15,7 +15,7 @@ const props = withDefaults(
 	defineProps<{
 		total: number
 		/** Offered sizes; without them the page size is fixed. */
-		rowsOptions?: number[]
+		rowsOptions?: readonly number[]
 		class?: HTMLAttributes['class']
 	}>(),
 	{ rowsOptions: undefined, class: undefined },

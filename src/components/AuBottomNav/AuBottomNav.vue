@@ -33,7 +33,7 @@ export interface AuBottomNavItem<V extends string = string> {
  */
 const props = withDefaults(
 	defineProps<{
-		items: AuBottomNavItem<T>[]
+		items: readonly AuBottomNavItem<T>[]
 		/** The section on screen; none of the items when it is outside the nav. */
 		active?: T
 		/** Renders every item: a router link component. Without it, `a` with `href`, else `button`. */

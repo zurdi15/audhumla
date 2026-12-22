@@ -16,7 +16,7 @@ export interface AuSegmentedItem<V extends string> {
 
 const props = withDefaults(
 	defineProps<{
-		items: AuSegmentedItem<T>[]
+		items: readonly AuSegmentedItem<T>[]
 		/** Names the group for assistive tech. */
 		label: string
 		size?: 'sm' | 'md'

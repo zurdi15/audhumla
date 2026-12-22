@@ -16,7 +16,7 @@ export interface AuProgressSegment {
  */
 const props = withDefaults(
 	defineProps<{
-		segments: AuProgressSegment[]
+		segments: readonly AuProgressSegment[]
 		/** Index of the segment under way. */
 		current?: number
 		/** Names the bar as a whole. */

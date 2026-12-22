@@ -18,7 +18,7 @@ import type { AuMenuAction, AuMenuEntry } from './menu'
 /** A dropdown menu from md up; an action sheet with large touch rows below. */
 const props = withDefaults(
 	defineProps<{
-		items: AuMenuEntry[]
+		items: readonly AuMenuEntry[]
 		/** Names the menu, and heads the action sheet on touch screens. */
 		title: string
 		side?: Side

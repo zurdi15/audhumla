@@ -13,7 +13,7 @@ export interface AuAvatarStackPerson {
 
 const props = withDefaults(
 	defineProps<{
-		people: AuAvatarStackPerson[]
+		people: readonly AuAvatarStackPerson[]
 		/** Avatars shown before the "+N" bubble. */
 		max?: number
 		size?: AuAvatarSize

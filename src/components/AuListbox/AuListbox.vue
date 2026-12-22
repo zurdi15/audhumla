@@ -15,7 +15,7 @@ import { CheckGlyph, PlusGlyph, SearchGlyph } from '../icons'
  */
 const props = withDefaults(
 	defineProps<{
-		items: T[]
+		items: readonly T[]
 		itemKey: (item: T) => K
 		itemLabel: (item: T) => string
 		itemDisabled?: (item: T) => boolean

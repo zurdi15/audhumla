@@ -32,8 +32,8 @@ import { SERIES_ORDER, SERIES_TONES } from './tones'
 const props = withDefaults(
 	defineProps<{
 		/** Milliseconds since the epoch, ascending. */
-		times: number[]
-		series: AuTimeSeriesSeries[]
+		times: readonly number[]
+		series: readonly AuTimeSeriesSeries[]
 		/** Names the chart for assistive tech. */
 		label: string
 		/** Appended to values on the axis and in the legend, such as `%`. */

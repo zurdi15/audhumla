@@ -13,7 +13,7 @@ import type { AuMenuEntry } from '../AuMenu/menu'
  */
 const props = withDefaults(
 	defineProps<{
-		items: AuMenuEntry[]
+		items: readonly AuMenuEntry[]
 		/** Names the menu, and heads the action sheet. */
 		title: string
 		/** Turns off the right-click and long-press gestures; `open()` still works for a parent that drives it. */

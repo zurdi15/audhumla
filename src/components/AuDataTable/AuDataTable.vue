@@ -21,14 +21,14 @@ export interface AuDataColumn {
  */
 const props = withDefaults(
 	defineProps<{
-		rows: Row[]
-		columns: AuDataColumn[]
+		rows: readonly Row[]
+		columns: readonly AuDataColumn[]
 		rowKey: (row: Row) => K
 		/** Classes for one row, by its data. */
 		rowClass?: (row: Row) => HTMLAttributes['class']
 		striped?: boolean
 		selectable?: boolean
-		pageSizes?: number[]
+		pageSizes?: readonly number[]
 		/** Rows that share this key sit under one heading drawn by the `group` slot; sort them first. */
 		groupBy?: (row: Row) => string
 		/** A scrolling body of this height (CSS), with the header pinned. */

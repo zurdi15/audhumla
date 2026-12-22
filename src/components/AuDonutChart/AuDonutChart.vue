@@ -26,7 +26,7 @@ import { CIRCUMFERENCE, RADIUS, donutArcs } from './geometry'
  */
 const props = withDefaults(
 	defineProps<{
-		items: AuDonutItem[]
+		items: readonly AuDonutItem[]
 		/** Names the chart for assistive tech. */
 		label: string
 		/** Formats a value in the middle and in the legend. */

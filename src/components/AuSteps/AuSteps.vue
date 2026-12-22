@@ -17,7 +17,7 @@ export interface AuStep<V extends string> {
  */
 const props = withDefaults(
 	defineProps<{
-		steps: AuStep<T>[]
+		steps: readonly AuStep<T>[]
 		/** The step at hand; every step before it counts as done. */
 		current: T
 		/** The whole flow is finished: every step shows as done. */

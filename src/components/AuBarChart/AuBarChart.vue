@@ -33,8 +33,8 @@ import { SERIES_ORDER, SERIES_TONES } from '../AuTimeSeries/tones'
 const props = withDefaults(
 	defineProps<{
 		/** The categories, in order along the axis. */
-		labels: string[]
-		series: AuBarSeries[]
+		labels: readonly string[]
+		series: readonly AuBarSeries[]
 		/** Names the chart for assistive tech. */
 		label: string
 		/** One bar per category with the series on top of each other, instead of side by side. */
