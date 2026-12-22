@@ -20,12 +20,27 @@ const props = withDefaults(
 		/** Names the group for assistive tech. */
 		label: string
 		size?: 'sm' | 'md'
-		/** Fills its container, every segment the same width: a setting row on a phone. */
-		block?: boolean
+		/**
+		 * Fills its container, every segment the same width: a setting row on a phone. `sm` or `md`
+		 * does it only below that breakpoint, a control that sits in a row on wider screens.
+		 */
+		block?: boolean | 'sm' | 'md'
+		/**
+		 * Below the breakpoint (`sm` when true) the options with an icon show only the icon, and the
+		 * label stays as their accessible name: several options in a phone's width.
+		 */
+		collapseLabels?: boolean | 'sm' | 'md'
 		class?: HTMLAttributes['class']
 	}>(),
-	{ size: 'md', block: false, class: undefined },
+	{ size: 'md', block: false, collapseLabels: false, class: undefined },
 )
+
+// Literal strings, so Tailwind finds them.
+const ROOT_BLOCK = { true: 'flex w-full', sm: 'inline-flex w-fit max-sm:flex max-sm:w-full', md: 'inline-flex w-fit max-md:flex max-md:w-full' }
+const ITEM_BLOCK = { true: 'min-w-0 flex-1', sm: 'max-sm:min-w-0 max-sm:flex-1', md: 'max-md:min-w-0 max-md:flex-1' }
+const rootBlock = computed(() => (props.block ? ROOT_BLOCK[props.block === true ? 'true' : props.block] : 'inline-flex w-fit'))
+const itemBlock = computed(() => (props.block ? ITEM_BLOCK[props.block === true ? 'true' : props.block] : undefined))
+const collapseClass = computed(() => (props.collapseLabels === 'md' ? 'max-md:sr-only' : props.collapseLabels ? 'max-sm:sr-only' : undefined))
 
 const model = defineModel<T>({ required: true })
 
@@ -76,7 +91,7 @@ onScopeDispose(() => observer?.disconnect())
 		ref="root"
 		role="radiogroup"
 		:aria-label="label"
-		:class="cn('relative gap-0.5 rounded-ctl border border-line bg-surface-sunken p-0.5', block ? 'flex w-full' : 'inline-flex w-fit', props.class)"
+		:class="cn('relative gap-0.5 rounded-ctl border border-line bg-surface-sunken p-0.5', rootBlock, props.class)"
 		@keydown="onKeydown"
 	>
 		<span
@@ -105,7 +120,7 @@ onScopeDispose(() => observer?.disconnect())
 				!thumb && 'aria-checked:bg-surface-raised aria-checked:shadow-raised aria-checked:ring-1 aria-checked:ring-line',
 				'disabled:cursor-not-allowed disabled:opacity-50',
 				size === 'sm' ? 'h-6.5 text-xs' : 'h-7.5 text-sm pointer-coarse:h-8.5',
-				block && 'min-w-0 flex-1',
+				itemBlock,
 			)"
 			@click="model = item.value"
 		>
@@ -116,7 +131,7 @@ onScopeDispose(() => observer?.disconnect())
 			/>
 			<span
 				v-if="!item.iconOnly"
-				class="truncate"
+				:class="cn('truncate', item.icon && collapseClass)"
 			>{{ item.label }}</span>
 		</button>
 	</div>

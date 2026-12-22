@@ -243,6 +243,19 @@ describe('AuSegmented', () => {
 		expect(wrapper.findAll('[role="radio"]').every((option) => option.classes().includes('flex-1'))).toBe(true)
 	})
 
+	it('fills its container only below the breakpoint, and collapses labels there', () => {
+		const icon = { render: () => null }
+		const wrapper = mount(AuSegmented, {
+			props: { items: [{ value: 'a', label: 'All', icon }, { value: 'b', label: 'Bare' }], label: 'View', block: 'sm', collapseLabels: true, ...model('a') },
+		})
+		expect(wrapper.classes()).toEqual(expect.arrayContaining(['inline-flex', 'w-fit', 'max-sm:flex', 'max-sm:w-full']))
+		const [withIcon, bare] = wrapper.findAll('[role="radio"]')
+		expect(withIcon!.classes()).toContain('max-sm:flex-1')
+		expect(withIcon!.get('span').classes()).toContain('max-sm:sr-only')
+		// Without an icon there would be nothing left to see: its label stays.
+		expect(bare!.get('span').classes()).not.toContain('max-sm:sr-only')
+	})
+
 	it('slides one pill to the selection instead of painting each option', async () => {
 		const wrapper = mount(AuSegmented, { props: { items, label: 'Range', ...model('day') }, attachTo: document.body })
 		await nextTick()
