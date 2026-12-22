@@ -3,6 +3,23 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.34.0 - 2026-12-22
+
+### Added
+
+- `AuField` `hint` slot: a hint with markup, such as an icon or a link. The control points at it like at the `hint` text.
+- `AuMenu` items take `hint`, a second, fainter line under the label for when the name is not enough.
+- `AuMenu` items take `href` (and `download`): the item is a link, such as a file to download, and `onSelect` becomes optional.
+- `AuButton` `count`: a number after the label, such as the filters in use. It stays visible when `collapseLabel` hides the label, and reads on a primary button too.
+- `AuAvatar` `color`: a colour from the app's data behind the initials, which take black or white, whichever reads on it.
+- `AuAvatar` `imageStyle`: applied to the picture, for an `object-position` that keeps the face in the circle.
+- `AuAvatar` `size="3xl"`, 6rem, for a profile page.
+- `AuMedia` `imageClass`: classes for the picture itself, such as a zoom on the parent's hover, a fade-out mask, or a height of its own.
+
+### Changed
+
+- `AuMedia` without `previewSrc`: a shimmer holds the place until the picture has loaded, and the picture fades in, instead of popping in over an empty box.
+
 ## 0.33.0 - 2026-12-22
 
 ### Added
