@@ -3,6 +3,14 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.41.0 - 2026-12-22
+
+### Added
+
+- `AuOtpInput`: a one-time code, a box per digit. Typing moves on, Backspace and the arrows go back, a code pasted or offered by the phone fills them all, and `complete` fires with the last digit. Emptied after a wrong code, it starts over at the first box.
+- `AuAccountMenu`: who is signed in, in the corner of a header. Their avatar opens a menu headed by their name and a `detail`, such as an email.
+- `AuMenu` `description`, under the title of the action sheet, and headings (`type: 'label'`) with a `hint` and `plain`, for something with a name of its own instead of a section's caption.
+
 ## 0.40.0 - 2026-12-22
 
 ### Added
