@@ -3,6 +3,16 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.36.0 - 2026-12-22
+
+### Added
+
+- `AuBarChart`: values per category as bars, one or more series side by side or `stacked`. Theme tones by default, or the app's own colours per series (`color`) or per bar (`colors`), such as a category's. Pointing at a category, touching it or reaching it with the arrow keys reads its values in the legend. Counts get whole ticks, and the bars rise from the baseline on mount.
+- `AuDonutChart`: parts of a whole as a ring, with the total in the middle and a legend of each part's value and share. Pointing at a slice or its row puts that part in the middle.
+- `AuTimeSeries` series take `area`: a fill down to the axis, for a running total.
+- `tickFormat` on `AuTimeSeries` and `AuBarChart`: formats the axis alone, so round ticks can go without the decimals a reading needs.
+- `animate-grow-in`: an entrance that rises from the element's origin, for bars.
+
 ## 0.35.0 - 2026-12-22
 
 ### Added
