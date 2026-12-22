@@ -32,8 +32,12 @@ export interface AudhumlaMessages {
 	clear: string
 	/** Names a step indicator that has no label of its own. */
 	steps: string
-	/** Names a bottom navigation bar. */
+	/** Names the app's navigation: the sidebar, its drawer, the bottom bar. */
 	navigation: string
+	/** The link that jumps over the navigation, for the keyboard. */
+	skipToContent: string
+	/** The way back of a page header. */
+	back: string
 	/** Read after a finished step's name. */
 	stepDone: string
 	/** The month arrows of a calendar. */
@@ -107,6 +111,8 @@ export const en: AudhumlaMessages = {
 	clear: 'Clear',
 	steps: 'Steps',
 	navigation: 'Navigation',
+	skipToContent: 'Skip to content',
+	back: 'Back',
 	stepDone: 'done',
 	previousMonth: 'Previous month',
 	nextMonth: 'Next month',
@@ -157,6 +163,8 @@ export const es: AudhumlaMessages = {
 	clear: 'Borrar',
 	steps: 'Pasos',
 	navigation: 'Navegación',
+	skipToContent: 'Saltar al contenido',
+	back: 'Volver',
 	stepDone: 'hecho',
 	previousMonth: 'Mes anterior',
 	nextMonth: 'Mes siguiente',
