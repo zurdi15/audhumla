@@ -129,6 +129,31 @@ describe('AuCheckbox', () => {
 		expect(value.value).toBe(true)
 		expect(input.indeterminate).toBe(false)
 	})
+
+	it('stays in step with a parent that does not take the change', async () => {
+		const update = vi.fn()
+		const wrapper = mount(AuCheckbox, { props: { modelValue: false, 'onUpdate:modelValue': update } })
+		const input = wrapper.get('input')
+		await input.setValue(true)
+		expect(update).toHaveBeenCalledWith(true)
+		await nextTick()
+		expect((input.element as HTMLInputElement).checked).toBe(false)
+	})
+
+	it('celebrate draws its own tick over a fill that pops in, and glows instead of filling the input', async () => {
+		const wrapper = mount(AuCheckbox, { props: { celebrate: true, size: 'lg' }, attrs: { 'aria-label': 'Set done' } })
+		const input = wrapper.get('input')
+		expect(input.attributes('aria-label')).toBe('Set done')
+		expect(input.classes()).toContain('checked:shadow-glow')
+		expect(input.classes()).not.toContain('checked:bg-accent')
+		const path = wrapper.get('svg path')
+		expect(path.attributes('pathLength')).toBe('1')
+		expect(wrapper.get('svg').classes()).toContain('peer-checked:[stroke-dashoffset:0]')
+		expect(wrapper.find('span.bg-accent').classes()).toContain('peer-checked:scale-100')
+		expect(wrapper.get('label > span').classes()).toContain('size-7')
+		await input.setValue(true)
+		expect(wrapper.emitted('update:modelValue')).toEqual([[true]])
+	})
 })
 
 describe('AuRadioGroup', () => {
