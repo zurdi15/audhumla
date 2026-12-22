@@ -11,6 +11,7 @@ import {
 	AuNavSection,
 	AuPageHeader,
 	AuSidebar,
+	AuTopNav,
 	type AuCommandGroup,
 } from '../components'
 import { CalendarGlyph, ChevronsUpDownGlyph, ClockGlyph, CopyGlyph, InfoGlyph, PlusGlyph, SearchGlyph, SuccessGlyph } from '../components/icons'
@@ -94,6 +95,31 @@ export const AppShell: StoryObj = {
 				<template #nav><AuBottomNav class="md:hidden" :items="items" :active="page" @select="(value) => value !== 'new' && go(value)()" /></template>
 			</AuAppShell>
 			<AuCommandPalette v-model:open="palette" title="Command palette" placeholder="Search or jump to…" :groups="groups" />
+		`,
+	}),
+}
+
+/** The sections in a header, with each indicator. */
+export const TopNavs: StoryObj = {
+	render: () => ({
+		components: { AuTopNav },
+		setup: () => {
+			const active = ref('today')
+			const items = [
+				{ value: 'today', label: 'Today', icon: SuccessGlyph },
+				{ value: 'upcoming', label: 'Upcoming', icon: CalendarGlyph, badge: 2, badgeLabel: 'new' },
+				{ value: 'history', label: 'History', icon: ClockGlyph },
+				{ value: 'more', label: 'More', icon: ChevronsUpDownGlyph, menu: [{ label: 'Settings', onSelect: () => (active.value = 'more') }] },
+			]
+			return { active, items }
+		},
+		template: `
+			<div class="grid gap-10 p-8">
+				<AuTopNav label="Dash" :items="items" :active="active" @select="(value) => (active = value)" />
+				<div class="border-b border-line"><AuTopNav label="Line" indicator="line" :items="items" :active="active" @select="(value) => (active = value)" /></div>
+				<AuTopNav label="Pill" indicator="pill" :items="items" :active="active" @select="(value) => (active = value)" />
+				<AuTopNav label="Icons" indicator="pill" :labels="false" :items="items" :active="active" @select="(value) => (active = value)" />
+			</div>
 		`,
 	}),
 }

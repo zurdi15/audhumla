@@ -6,7 +6,7 @@ import { rootElement } from '../../utils/rootElement'
 import AuColorDot from '../AuColor/AuColorDot.vue'
 import AuIcon from '../AuIcon/AuIcon.vue'
 import AuTooltip from '../AuTooltip/AuTooltip.vue'
-import { useSidebarCollapsed } from './context'
+import { useSidebar } from './context'
 
 /**
  * A row of an AuSidebar: a section of the app, a project, or a button that opens something. In
@@ -49,8 +49,9 @@ const props = withDefaults(
 // trigger's handlers) is handed to the row itself.
 defineOptions({ inheritAttrs: false })
 
-const inherited = useSidebarCollapsed()
-const rail = computed(() => props.collapsed ?? inherited.value)
+const sidebar = useSidebar()
+const rail = computed(() => props.collapsed ?? sidebar.collapsed.value)
+const accent = sidebar.accent
 
 const row = ref<HTMLElement | ComponentPublicInstance | null>(null)
 defineExpose({
@@ -75,8 +76,19 @@ defineExpose({
 			:aria-label="rail ? label : undefined"
 			:class="cn(
 				'group relative flex h-8 min-w-0 cursor-pointer items-center gap-2.5 rounded-ctl px-2 text-start text-base text-ink-muted',
-				'ring-line transition duration-fast ease-out hover:bg-surface hover:text-ink pointer-coarse:h-10',
-				'aria-[current=page]:bg-surface aria-[current=page]:text-ink aria-[current=page]:shadow-raised aria-[current=page]:ring-1',
+				'transition duration-fast ease-out hover:text-ink pointer-coarse:h-10',
+				accent
+					? `
+						before:absolute before:inset-y-1.5 before:inset-s-0 before:w-0.5 before:scale-y-0 before:rounded-pill before:bg-accent
+						before:transition-transform before:duration-base before:ease-bounce
+						hover:bg-surface-sunken
+						aria-[current=page]:bg-accent-subtle aria-[current=page]:font-medium aria-[current=page]:text-accent
+						aria-[current=page]:before:scale-y-100
+					`
+					: `
+						ring-line hover:bg-surface
+						aria-[current=page]:bg-surface aria-[current=page]:text-ink aria-[current=page]:shadow-raised aria-[current=page]:ring-1
+					`,
 				rail ? 'w-9 justify-center px-0' : 'w-full',
 				props.class,
 			)"

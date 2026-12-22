@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, type HTMLAttributes } from 'vue'
+import { computed, toRef, type HTMLAttributes } from 'vue'
 
 import { useAudhumlaMessages } from '../../i18n'
 import { cn } from '../../utils/cn'
-import { provideCollapsed } from './context'
+import { provideSidebar } from './context'
 
 /**
  * The app's sections down the side: a header, items that stay in place, a part that scrolls
@@ -15,11 +15,13 @@ const props = withDefaults(
 		collapsed?: boolean
 		/** Inside a drawer: it fills it, with no border of its own, and never collapses. */
 		embedded?: boolean
+		/** Marks the page on screen in the accent, with an edge, instead of as a raised card. */
+		accent?: boolean
 		/** Names the navigation. Default: "Navigation". */
 		label?: string
 		class?: HTMLAttributes['class']
 	}>(),
-	{ collapsed: false, embedded: false, label: undefined, class: undefined },
+	{ collapsed: false, embedded: false, accent: false, label: undefined, class: undefined },
 )
 
 defineSlots<{
@@ -35,7 +37,7 @@ defineSlots<{
 
 const messages = useAudhumlaMessages()
 const rail = computed(() => props.collapsed && !props.embedded)
-provideCollapsed(rail)
+provideSidebar({ collapsed: rail, accent: toRef(() => props.accent) })
 </script>
 
 <template>

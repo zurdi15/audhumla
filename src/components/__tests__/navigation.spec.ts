@@ -62,6 +62,12 @@ describe('AuBottomNav', () => {
 		expect(nav.get('button').text()).toContain('Organize, uploads in progress')
 	})
 
+	it('lets the page show through when it is glass', () => {
+		const nav = mount(AuBottomNav, { props: { items, active: 'home', floating: true, glass: true } })
+		expect(nav.get('div').classes()).toContain('backdrop-blur-lg')
+		expect(nav.get('div').classes()).not.toContain('bg-surface')
+	})
+
 	it('publishes its height as the dock while mounted', () => {
 		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ height: 64.75 } as DOMRect)
 		const nav = mount(AuBottomNav, { props: { items, active: 'organize' } })

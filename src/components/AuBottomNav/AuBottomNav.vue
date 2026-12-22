@@ -1,31 +1,24 @@
+<script lang="ts">
+import type { NavItem } from '../internal/navItem'
+
+export interface AuBottomNavItem<V extends string = string> extends NavItem<V> {
+	icon: Component
+	/** The bar's main action (create something), filled in the accent: it emits `select` and is never the section on screen. */
+	primary?: boolean
+}
+</script>
+
 <script setup lang="ts" generic="T extends string">
-import { computed, onMounted, onScopeDispose, ref, watch, type Component, type FunctionalComponent, type HTMLAttributes } from 'vue'
+import { computed, onMounted, onScopeDispose, ref, watch, type Component, type HTMLAttributes } from 'vue'
 
 import { useKeyboardOpen } from '../../behaviors/useKeyboardOpen'
+import { usePageCovered } from '../../behaviors/useLayerStack'
 import { useAudhumlaMessages } from '../../i18n'
 import { cn } from '../../utils/cn'
 import AuIcon from '../AuIcon/AuIcon.vue'
 import AuMenu from '../AuMenu/AuMenu.vue'
-import type { AuMenuEntry } from '../AuMenu/menu'
+import { navAttrs, navName, navTag, NoMenu } from '../internal/navItem'
 import { publishHeight } from '../internal/publishHeight'
-
-export interface AuBottomNavItem<V extends string = string> {
-	value: V
-	label: string
-	icon: Component
-	/** Handed to the `as` component: a router link's `to`. */
-	to?: unknown
-	/** A plain address, for an app without a router. */
-	href?: string
-	/** On the icon: a dot (`true`) or a short count. */
-	badge?: boolean | number | string
-	/** What the badge means, read after the label: "uploads in progress". */
-	badgeLabel?: string
-	/** The bar's main action (create something), filled in the accent: it emits `select` and is never the section on screen. */
-	primary?: boolean
-	/** Opens these over the bar instead of going somewhere: the sections that don't fit. */
-	menu?: readonly AuMenuEntry[]
-}
 
 /**
  * The app's main sections on a phone: a bar of equal items at the bottom of the screen. A
@@ -60,13 +53,15 @@ const props = withDefaults(
 		dock?: boolean
 		/** A card floating over the edge instead of a bar across it; the pill fills the whole item. */
 		floating?: boolean
+		/** The page shows blurred through the bar. */
+		glass?: boolean
 		/** Off, only the icons show and the labels stay as their names: for more sections than words fit. */
 		labels?: boolean
 		/** Names the navigation. Default: "Navigation". */
 		label?: string
 		class?: HTMLAttributes['class']
 	}>(),
-	{ active: undefined, as: undefined, fixed: true, dock: true, floating: false, labels: true, label: undefined, class: undefined },
+	{ active: undefined, as: undefined, fixed: true, dock: true, floating: false, glass: false, labels: true, label: undefined, class: undefined },
 )
 
 const emit = defineEmits<{ select: [value: T] }>()
@@ -82,34 +77,9 @@ const activeIndex = computed(() => props.items.findIndex((item) => item.value ==
 
 const keyboardOpen = useKeyboardOpen()
 
-/** A menu around the item, or nothing: the item itself is the same either way. */
-const Plain: FunctionalComponent = (_, { slots }) => slots.trigger?.()
-
-function goesSomewhere(item: AuBottomNavItem<T>): boolean {
-	return !item.primary && !item.menu
-}
-
-/** An item with nowhere to go (a search, a sheet) is a button, also among router links. */
-function isLink(item: AuBottomNavItem<T>): boolean {
-	return goesSomewhere(item) && (item.to !== undefined || item.href !== undefined)
-}
-
-/** With no label on screen the name is an attribute, and what the badge means goes in it. */
-function nameOf(item: AuBottomNavItem<T>): string | undefined {
-	if (props.labels && !item.primary) return undefined
-	return item.badgeLabel && item.badge ? `${item.label}, ${item.badgeLabel}` : item.label
-}
-
-function tagOf(item: AuBottomNavItem<T>): string | Component {
-	if (!isLink(item)) return 'button'
-	return props.as ?? 'a'
-}
-
-function linkAttrs(item: AuBottomNavItem<T>): Record<string, unknown> {
-	if (!isLink(item)) return { type: 'button' }
-	if (props.as) return Object.fromEntries(Object.entries({ to: item.to, href: item.href }).filter(([, value]) => value !== undefined))
-	return { href: item.href }
-}
+// A blur under an animating sheet flickers on Android: covered, the bar is solid.
+const covered = usePageCovered()
+const material = computed(() => (props.glass && !covered.value ? 'bg-surface/70 backdrop-blur-lg backdrop-saturate-150' : 'bg-surface'))
 
 const root = ref<HTMLElement | null>(null)
 let releases: (() => void)[] = []
@@ -136,14 +106,14 @@ onScopeDispose(() => {
 		:class="cn(
 			floating
 				? 'pointer-events-none px-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))]'
-				: 'border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]',
+				: ['border-t border-line pb-[env(safe-area-inset-bottom)]', material],
 			fixed ? 'fixed inset-x-0 bottom-0 z-nav' : 'shrink-0',
 			props.class,
 		)"
 	>
 		<div
 			:class="cn(
-				floating && 'pointer-events-auto mx-auto border border-line bg-surface p-1.5 shadow-overlay',
+				floating && ['pointer-events-auto mx-auto border border-line p-1.5 shadow-overlay', material],
 				floating && (labels ? 'max-w-sm rounded-card' : 'w-fit max-w-full rounded-pill'),
 			)"
 		>
@@ -169,15 +139,15 @@ onScopeDispose(() => {
 						:class="cn('flex min-w-0', floating && !labels ? 'w-12 shrink' : 'flex-1')"
 					>
 						<component
-							:is="item.menu ? AuMenu : Plain"
+							:is="item.menu ? AuMenu : NoMenu"
 							v-bind="item.menu ? { items: item.menu, title: item.label, side: 'top', align: 'center' } : {}"
 						>
 							<template #trigger>
 								<component
-									:is="tagOf(item)"
-									v-bind="linkAttrs(item)"
-									:aria-current="goesSomewhere(item) && item.value === active ? 'page' : undefined"
-									:aria-label="nameOf(item)"
+									:is="item.primary ? 'button' : navTag(item, as)"
+									v-bind="item.primary ? { type: 'button' } : navAttrs(item, as)"
+									:aria-current="!item.primary && !item.menu && item.value === active ? 'page' : undefined"
+									:aria-label="item.primary || !labels ? navName(item) : undefined"
 									:data-active="item.value === active ? '' : undefined"
 									:class="cn(
 										'group flex min-w-0 flex-1 cursor-pointer flex-col items-center -outline-offset-2',

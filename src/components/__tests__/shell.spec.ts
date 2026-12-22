@@ -9,6 +9,7 @@ import AuPageHeader from '../AuPageHeader/AuPageHeader.vue'
 import AuNavItem from '../AuSidebar/AuNavItem.vue'
 import AuNavSection from '../AuSidebar/AuNavSection.vue'
 import AuSidebar from '../AuSidebar/AuSidebar.vue'
+import AuTopNav from '../AuTopNav/AuTopNav.vue'
 import { CheckGlyph, CloseGlyph, PlusGlyph } from '../icons'
 
 let wrapper: VueWrapper | undefined
@@ -43,6 +44,12 @@ describe('AuSidebar', () => {
 		expect(item.text()).toBe('2')
 		expect(item.get('[data-au-nav-badge] span').classes()).toContain('sr-only')
 		expect(wrapper.classes()).toContain('w-14')
+	})
+
+	it('marks the page on screen in the accent when asked to', () => {
+		wrapper = sidebar({ accent: true })
+		expect(wrapper.get('a').classes()).toContain('aria-[current=page]:text-accent')
+		expect(wrapper.get('a').classes()).not.toContain('aria-[current=page]:shadow-raised')
 	})
 
 	it('never collapses inside a drawer', () => {
@@ -164,6 +171,61 @@ describe('AuCommandPalette', () => {
 		wrapper = mount(AuCommandPalette, { props: { open: true, title: 'Commands', groups: many, limit: 5 }, attachTo: document.body })
 		await nextTick()
 		expect(options()).toHaveLength(5)
+	})
+})
+
+describe('AuTopNav', () => {
+	const items = [
+		{ value: 'home', label: 'Home', icon: CheckGlyph, to: '/' },
+		{ value: 'inbox', label: 'Inbox', icon: PlusGlyph, to: '/inbox', badge: 3, badgeLabel: 'unread' },
+		{ value: 'more', label: 'More', icon: CloseGlyph, menu: [{ label: 'Settings' }] },
+	]
+	const Link = defineComponent({ props: { to: { type: String, required: true } }, setup: (props, { slots }) => () => h('a', { href: props.to }, slots.default?.()) })
+	/** Each item 100px after the last, and wider than it. */
+	function layout() {
+		const index = (element: HTMLElement) => [...(element.parentElement?.children ?? [])].indexOf(element)
+		vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (this: HTMLElement) { return index(this) * 100 })
+		vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) { return 60 + index(this) * 10 })
+	}
+	const indicator = () => wrapper!.get('[data-au-top-nav-indicator]')
+
+	it('puts the indicator on the section on screen and follows it', async () => {
+		layout()
+		wrapper = mount(AuTopNav, { props: { items, active: 'home', as: Link, indicator: 'line' } })
+		await nextTick()
+		await nextTick()
+		expect(indicator().attributes('style')).toContain('translate: 0px')
+		expect(indicator().attributes('style')).toContain('width: 60px')
+		await wrapper.setProps({ active: 'inbox' })
+		await nextTick()
+		expect(indicator().attributes('style')).toContain('translate: 100px')
+		expect(indicator().attributes('style')).toContain('width: 70px')
+		expect(wrapper.findAll('a').map((link) => link.attributes('aria-current'))).toEqual([undefined, 'page'])
+	})
+
+	it('fades it in place when the page belongs to no section', async () => {
+		layout()
+		wrapper = mount(AuTopNav, { props: { items, active: 'inbox', as: Link, indicator: 'pill' } })
+		await nextTick()
+		await nextTick()
+		await wrapper.setProps({ active: undefined })
+		await nextTick()
+		expect(indicator().classes()).toContain('opacity-0')
+		expect(indicator().attributes('style')).toContain('translate: 100px')
+	})
+
+	it('names icon-only items with what their badge means, and opens a menu', async () => {
+		wrapper = mount(AuTopNav, { props: { items, active: 'home', as: Link, labels: false }, attachTo: document.body })
+		expect(wrapper.findAll('[data-au-top-nav-item]').map((item) => item.attributes('aria-label'))).toEqual(['Home', 'Inbox, unread', 'More'])
+		await wrapper.get('button').trigger('click')
+		expect(wrapper.get('button').attributes('aria-expanded')).toBe('true')
+		expect(wrapper.emitted('select')).toBeUndefined()
+	})
+
+	it('hands an item whole to the app', () => {
+		wrapper = mount(AuTopNav, { props: { items, active: 'home' }, slots: { item: ({ item, active }: { item: { value: string }; active: boolean }) => h('b', `${item.value} ${active}`) } })
+		expect(wrapper.findAll('b').map((b) => b.text())).toEqual(['home true', 'inbox false', 'more false'])
+		expect(wrapper.findAll('[data-au-top-nav-item]')).toHaveLength(0)
 	})
 })
 

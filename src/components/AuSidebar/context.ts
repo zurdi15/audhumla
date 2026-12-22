@@ -1,13 +1,20 @@
 import { inject, provide, ref, type InjectionKey, type Ref } from 'vue'
 
-const COLLAPSED: InjectionKey<Readonly<Ref<boolean>>> = Symbol('au-sidebar-collapsed')
-const expanded = ref(false)
-
-/** Tells everything inside a sidebar that it is a rail, so an app doesn't pass it to each item. */
-export function provideCollapsed(collapsed: Readonly<Ref<boolean>>) {
-	provide(COLLAPSED, collapsed)
+interface SidebarContext {
+	/** The sidebar is a rail of icons. */
+	collapsed: Readonly<Ref<boolean>>
+	/** The page on screen is marked in the accent. */
+	accent: Readonly<Ref<boolean>>
 }
 
-export function useSidebarCollapsed(): Readonly<Ref<boolean>> {
-	return inject(COLLAPSED, expanded)
+const SIDEBAR: InjectionKey<SidebarContext> = Symbol('au-sidebar')
+const outside: SidebarContext = { collapsed: ref(false), accent: ref(false) }
+
+/** What the items inside follow, so an app doesn't pass it to each one. */
+export function provideSidebar(context: SidebarContext) {
+	provide(SIDEBAR, context)
+}
+
+export function useSidebar(): SidebarContext {
+	return inject(SIDEBAR, outside)
 }
