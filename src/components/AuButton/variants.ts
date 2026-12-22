@@ -3,7 +3,8 @@ import { cva, type VariantProps } from 'class-variance-authority'
 /**
  * `variant` is the weight (how loud the button is), `tone` the meaning. A
  * destructive confirmation is primary + danger; a "Delete" in a toolbar is
- * ghost + danger.
+ * ghost + danger. `link` is an action inside or under text: no box, so it takes
+ * only the room of its words.
  */
 export const buttonVariants = cva(
 	[
@@ -21,6 +22,7 @@ export const buttonVariants = cva(
 				primary: '',
 				secondary: 'border bg-surface',
 				ghost: '',
+				link: 'underline decoration-dotted underline-offset-4 hover:decoration-solid',
 			},
 			tone: {
 				default: '',
@@ -43,6 +45,9 @@ export const buttonVariants = cva(
 			{ variant: 'secondary', tone: 'danger', class: 'border-danger/40 text-danger hover:bg-danger-subtle' },
 			{ variant: 'ghost', tone: 'default', class: 'text-ink-muted hover:bg-surface-sunken hover:text-ink' },
 			{ variant: 'ghost', tone: 'danger', class: 'text-danger hover:bg-danger-subtle' },
+			{ variant: 'link', tone: 'default', class: 'text-accent' },
+			{ variant: 'link', tone: 'danger', class: 'text-danger' },
+			{ variant: 'link', class: 'h-auto gap-1 px-0 pointer-coarse:h-auto' },
 		],
 		defaultVariants: {
 			variant: 'secondary',

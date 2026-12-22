@@ -57,6 +57,7 @@ export const Chips: Story = {
 					<AuChip removable label="Urgent">Urgent</AuChip>
 					<AuChip as="button" :pressed="pressed" @click="pressed = !pressed">Toggle</AuChip>
 					<AuChip size="sm">Small</AuChip>
+					<AuChip round>Pill</AuChip>
 					<AuChip size="lg" tone="accent">Large</AuChip>
 				</div>
 				<div class="flex flex-wrap items-center gap-2">

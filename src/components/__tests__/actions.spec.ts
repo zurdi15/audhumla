@@ -35,6 +35,14 @@ describe('AuButton', () => {
 		expect(classes({})).toContain('border-line-strong')
 	})
 
+	it('has no box as a link: only the room of its words, whatever the size', () => {
+		const classes = mount(AuButton, { props: { variant: 'link', size: 'md' } }).classes()
+		expect(classes).toEqual(expect.arrayContaining(['h-auto', 'px-0', 'text-accent', 'underline', 'pointer-coarse:h-auto']))
+		expect(classes).not.toContain('h-9')
+		expect(classes).not.toContain('pointer-coarse:h-10')
+		expect(mount(AuButton, { props: { variant: 'link', tone: 'danger' } }).classes()).toContain('text-danger')
+	})
+
 	it('is a toggle with `pressed`, and a pressed one takes the accent over its hover', () => {
 		expect(mount(AuButton).attributes('aria-pressed')).toBeUndefined()
 		const off = mount(AuButton, { props: { pressed: false } })
@@ -140,6 +148,12 @@ describe('AuButton', () => {
 })
 
 describe('AuIconButton', () => {
+	it('is a circle when `round`', () => {
+		const classes = mount(AuIconButton, { props: { icon: CheckGlyph, label: 'Next', round: true } }).classes()
+		expect(classes).toContain('rounded-pill')
+		expect(classes).not.toContain('rounded-ctl')
+	})
+
 	it('is named by its label, with a hidden icon', () => {
 		const button = mount(AuIconButton, { props: { icon: CheckGlyph, label: 'Mark done' } })
 		expect(button.attributes('aria-label')).toBe('Mark done')

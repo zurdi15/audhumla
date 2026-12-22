@@ -10,7 +10,7 @@ const meta = {
 	component: AuButton,
 	args: { variant: 'secondary', tone: 'default', size: 'md', loading: false, disabled: false },
 	argTypes: {
-		variant: { control: 'inline-radio', options: ['primary', 'secondary', 'ghost'] },
+		variant: { control: 'inline-radio', options: ['primary', 'secondary', 'ghost', 'link'] },
 		tone: { control: 'inline-radio', options: ['default', 'danger'] },
 		size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
 	},
@@ -35,7 +35,7 @@ export const Playground: Story = {
 export const Buttons: Story = {
 	render: () => ({
 		components: { AuButton },
-		setup: () => ({ CheckGlyph, variants: ['primary', 'secondary', 'ghost'] as const }),
+		setup: () => ({ CheckGlyph, variants: ['primary', 'secondary', 'ghost', 'link'] as const }),
 		template: `
 			<div class="${page}">
 				<div v-for="tone in ['default', 'danger']" :key="tone" class="flex flex-wrap items-center gap-3">

@@ -16,6 +16,8 @@ const props = withDefaults(
 		variant?: ButtonVariant
 		tone?: ButtonTone
 		size?: ButtonSize
+		/** A circle instead of the theme's corners: arrows over a picture, a carousel. */
+		round?: boolean
 		as?: string | Component
 		type?: 'button' | 'submit' | 'reset'
 		disabled?: boolean
@@ -34,6 +36,7 @@ const props = withDefaults(
 		variant: 'ghost',
 		tone: 'default',
 		size: 'md',
+		round: false,
 		as: 'button',
 		type: 'button',
 		disabled: false,
@@ -76,7 +79,7 @@ const GLYPH_SIZES = { sm: 'sm', md: 'md', lg: 'lg' } as const
 			:loading="loading"
 			:pressed="pressed"
 			:aria-label="label"
-			:class="cn(iconButtonSizes[size], props.class)"
+			:class="cn(iconButtonSizes[size], round && 'rounded-pill', props.class)"
 		>
 			<template #icon>
 				<slot name="icon">

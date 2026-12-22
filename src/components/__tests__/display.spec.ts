@@ -27,6 +27,12 @@ import AuSeparator from '../AuSeparator/AuSeparator.vue'
 import AuSkeleton from '../AuSkeleton/AuSkeleton.vue'
 
 describe('AuChip', () => {
+	it('is a pill when `round`', () => {
+		const classes = mount(AuChip, { props: { round: true }, slots: { default: 'Cardio' } }).classes()
+		expect(classes).toContain('rounded-pill')
+		expect(classes).not.toContain('rounded-inner')
+	})
+
 	it('names its remove button after the chip, in the current language', async () => {
 		const chip = mount(AuChip, { props: { removable: true, label: 'Urgent' }, slots: { default: 'Urgent' } })
 		const remove = chip.get('button')

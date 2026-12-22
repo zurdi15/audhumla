@@ -13,6 +13,8 @@ const props = withDefaults(
 	defineProps<{
 		tone?: AuChipTone
 		size?: 'sm' | 'md' | 'lg'
+		/** A pill instead of the theme's corners. */
+		round?: boolean
 		/** 'button' makes a toggle; pass `pressed` with it. */
 		as?: string | Component
 		/** Pressed chips switch to the accent tone. */
@@ -36,6 +38,7 @@ const props = withDefaults(
 	{
 		tone: 'neutral',
 		size: 'md',
+		round: false,
 		as: 'span',
 		pressed: undefined,
 		color: undefined,
@@ -101,7 +104,7 @@ const removeLabel = computed(() => (props.label ? messages.value.removeNamed(pro
 		:is="as"
 		:type="isButton ? 'button' : undefined"
 		:aria-pressed="pressed === undefined ? undefined : String(pressed)"
-		:class="cn(chipVariants({ tone: effectiveTone, size, interactive }), props.class)"
+		:class="cn(chipVariants({ tone: effectiveTone, size, interactive }), round && 'rounded-pill', props.class)"
 	>
 		<span
 			v-if="color !== undefined"
