@@ -13,6 +13,9 @@ describe('chart geometry', () => {
 		expect(niceTicks(3, 97)).toEqual([0, 50, 100])
 		expect(niceTicks(0.1, 0.9)).toEqual([0, 0.5, 1])
 		expect(niceTicks(0, 7)).toEqual([0, 2.5, 5, 7.5])
+		// The scale always reaches the data: 49 needs a tick at 60, not a scale ending at 40.
+		expect(niceTicks(0, 49)).toEqual([0, 20, 40, 60])
+		expect(niceTicks(0, 9.5e6).at(-1)).toBeGreaterThanOrEqual(9.5e6)
 		const flat = niceTicks(5, 5)
 		expect(flat[0]).toBeLessThan(5)
 		expect(flat[flat.length - 1]).toBeGreaterThan(5)

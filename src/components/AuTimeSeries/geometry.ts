@@ -56,10 +56,13 @@ export function niceTicks(lo: number, hi: number, count = 4): number[] {
 	const step = ([1, 2, 2.5, 5, 10].find((m) => m * power >= raw) ?? 10) * power
 	const first = Math.floor(lo / step) * step
 	const ticks: number[] = []
-	for (let t = first; t < hi + step * 0.5; t += step) {
+	// Until a tick reaches `hi`: the last tick is the top of the scale, so stopping short of it
+	// (as `t < hi + step / 2` did for 0–49: 0, 20, 40) draws the peaks outside the plot.
+	for (let i = 0, t = first; i <= count * 3; i++, t += step) {
 		// Repeated addition drifts (0.30000000000000004): snap to the step's precision.
-		ticks.push(Number(t.toPrecision(12)))
-		if (t >= hi) break
+		const tick = Number(t.toPrecision(12))
+		ticks.push(tick)
+		if (tick >= hi) break
 	}
 	return ticks
 }
