@@ -3,6 +3,15 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.31.0 - 2026-12-22
+
+### Added
+
+- `AuListbox` `itemSearch`: what the search matches, when an item should be found by more than its label (a synonym, its name in another language).
+- `AuListbox` `filters` slot: controls that narrow the list, such as a category select, on the search box's row.
+- `AuListbox` `listClass`: sizes the scrolling list, e.g. `max-h-none flex-1` to fill a sheet.
+- `AuListbox` `autofocus` (on by default): turn it off where a phone keyboard popping up on open would hide the list.
+
 ## 0.30.0 - 2026-12-22
 
 ### Added
