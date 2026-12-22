@@ -45,6 +45,7 @@ export function tailwindBridge(...componentSources: string[]): string {
 		`\t--animate-letter-in: au-letter-in ${v('dur-base')} ${v('ease-out')} both;`,
 		`\t--animate-sheet-in: au-sheet-in ${v('dur-sheet')} ${v('ease-sheet')} both;`,
 		`\t--animate-drawer-in: au-drawer-in ${v('dur-sheet')} ${v('ease-sheet')} both;`,
+		`\t--animate-grow-in: au-grow-in ${v('dur-slow')} ${v('ease-out')} both;`,
 		'',
 		'\t/* Overlay exits: shorter than the entrances, out of the way quickly. */',
 		`\t--animate-fade-out: au-fade-out ${v('dur-fast')} ${v('ease-in-out')} both;`,

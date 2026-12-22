@@ -225,6 +225,13 @@
 	}
 }
 
+/* A bar rising from its baseline: pair it with an origin (origin-bottom). */
+@keyframes au-grow-in {
+	from {
+		transform: scaleY(0);
+	}
+}
+
 /* --au-drawer-from is -1 for a drawer on the left edge, 1 for the right one. */
 @keyframes au-drawer-in {
 	from {

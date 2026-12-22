@@ -9,6 +9,8 @@ export interface AuTimeSeriesSeries {
 	/** The range around each value (min and max of an aggregated bucket), drawn as a band. */
 	min?: (number | null)[]
 	max?: (number | null)[]
+	/** Fills from the line down to the bottom of the scale, for a running total. */
+	area?: boolean
 }
 </script>
 
@@ -23,9 +25,9 @@ import { SERIES_ORDER, SERIES_TONES } from './tones'
 /**
  * Values over time, one or more series, drawn in SVG with the theme's chart colours, so it
  * follows the colour scheme with no repaint. A gap in the data is a break in the line, and a
- * series with `min` and `max` gets a band around it. Dragging a finger (or hovering, or the
- * arrow keys once focused) reads the values at a moment in the legend; vertical drags still
- * scroll the page.
+ * series with `min` and `max` gets a band around it (one with `area`, a fill down to the axis).
+ * Dragging a finger (or hovering, or the arrow keys once focused) reads the values at a moment
+ * in the legend; vertical drags still scroll the page.
  */
 const props = withDefaults(
 	defineProps<{
@@ -38,6 +40,8 @@ const props = withDefaults(
 		unit?: string
 		/** Formats a value; overrides `unit`. */
 		format?: (value: number) => string
+		/** Formats the axis alone: round ticks can go without the decimals a reading needs. */
+		tickFormat?: (value: number) => string
 		/** Pin the value axis; left out, it fits the data. */
 		min?: number
 		max?: number
@@ -51,6 +55,7 @@ const props = withDefaults(
 	{
 		unit: '',
 		format: undefined,
+		tickFormat: undefined,
 		min: undefined,
 		max: undefined,
 		start: undefined,
@@ -90,12 +95,16 @@ const paths = computed(() =>
 	toned.value.map((s) => ({
 		tone: s.tone,
 		line: linePath(props.times, s.values, xScale.value, yScale.value),
-		band: s.min && s.max ? bandPath(props.times, s.max, s.min, xScale.value, yScale.value) : '',
+		band: s.min && s.max
+			? bandPath(props.times, s.max, s.min, xScale.value, yScale.value)
+			: s.area
+				? bandPath(props.times, s.values, s.values.map((v) => (v === null ? null : yScale.value.lo)), xScale.value, yScale.value)
+				: '',
 	})),
 )
 
 const yLabels = computed(() =>
-	yTicks.value.map((tick) => ({ tick, text: formatValue(tick), top: 100 - project(tick, yScale.value) / (BOX / 100) })),
+	yTicks.value.map((tick) => ({ tick, text: props.tickFormat ? props.tickFormat(tick) : formatValue(tick), top: 100 - project(tick, yScale.value) / (BOX / 100) })),
 )
 const widestY = computed(() => yLabels.value.reduce((a, b) => (b.text.length > a.length ? b.text : a), ''))
 

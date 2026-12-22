@@ -1,6 +1,9 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 
+import AuBarChart from '../AuBarChart/AuBarChart.vue'
+import AuDonutChart from '../AuDonutChart/AuDonutChart.vue'
+import { CIRCUMFERENCE, donutArcs } from '../AuDonutChart/geometry'
 import AuGauge from '../AuGauge/AuGauge.vue'
 import AuProgress from '../AuProgress/AuProgress.vue'
 import AuSparkline from '../AuSparkline/AuSparkline.vue'
@@ -124,5 +127,97 @@ describe('AuProgress thresholds', () => {
 		expect(bar.html()).toContain('bg-warning')
 		const full = mount(AuProgress, { props: { value: 93, thresholds: { warning: 0.8, danger: 0.92 } } })
 		expect(full.html()).toContain('bg-danger')
+	})
+})
+
+describe('AuTimeSeries area', () => {
+	it('fills a series with area down to the axis', () => {
+		const wrapper = mount(AuTimeSeries, {
+			props: { label: 'Spent', times: [0, 1000, 2000], series: [{ label: 'Total', values: [1, 3, 6], area: true }] },
+		})
+		const band = wrapper.findAll('path').find((p) => p.classes().includes('opacity-15'))
+		expect(band?.attributes('d')).toBeTruthy()
+		expect(band?.attributes('style') ?? '').not.toContain('display: none')
+	})
+})
+
+describe('AuBarChart', () => {
+	const labels = ['Food', 'Hotel', 'Metro']
+
+	it('draws a bar per category scaled to the top tick, in the colour given', () => {
+		const wrapper = mount(AuBarChart, {
+			props: { label: 'By category', labels, series: [{ values: [25, 100, 0], colors: ['#ff0000', undefined, undefined] }] },
+		})
+		const bars = wrapper.findAll('[data-testid="bar"]')
+		expect(bars).toHaveLength(3)
+		expect(bars[1]!.attributes('style')).toContain('height: 100%')
+		expect(bars[0]!.attributes('style')).toContain('height: 25%')
+		expect(bars[0]!.attributes('style')).toContain('background-color')
+		expect(bars[1]!.classes()).toContain('bg-chart-1')
+	})
+
+	it('stacks series in one column whose height is their sum', () => {
+		const wrapper = mount(AuBarChart, {
+			props: { label: 'Countries', labels: ['2025'], stacked: true, series: [{ label: 'New', values: [3] }, { label: 'Again', values: [2] }] },
+		})
+		const group = wrapper.find('[data-testid="bar-group"]')
+		expect(group.classes()).toContain('flex-col-reverse')
+		const heights = group.findAll('[data-testid="bar"]').map((b) => b.attributes('style'))
+		expect(heights[0]).toContain('height: 50%')
+		expect(heights[1]).toContain('height: 33.')
+		expect(wrapper.find('figcaption').text()).toContain('New')
+	})
+
+	it('reads a category in the legend from the keyboard', async () => {
+		const wrapper = mount(AuBarChart, {
+			props: { label: 'By category', labels, series: [{ values: [25, 100, 7] }], format: (v: number) => `${v} €` },
+		})
+		await wrapper.find('[role="img"]').trigger('keydown', { key: 'End' })
+		expect(wrapper.find('figcaption').text()).toContain('Metro')
+		expect(wrapper.find('figcaption').text()).toContain('7 €')
+	})
+
+	it('keeps counts on whole ticks and formats the axis on its own', () => {
+		const counts = mount(AuBarChart, { props: { label: 'Trips', labels: ['2025'], series: [{ values: [1] }] } })
+		expect(counts.findAll('.au-metric span:not(.invisible)').map((t) => t.text())).toEqual(['0', '1'])
+		const money = mount(AuBarChart, {
+			props: { label: 'Spent', labels: ['A'], series: [{ values: [480] }], format: (v: number) => `${v}.00 €`, tickFormat: (v: number) => `${v} €` },
+		})
+		expect(money.find('.au-metric').text()).toContain('600 €')
+		expect(money.find('.au-metric').text()).not.toContain('.00')
+	})
+
+	it('says there is nothing to draw when every value is zero', () => {
+		const wrapper = mount(AuBarChart, { props: { label: 'Empty', labels, series: [{ values: [0, 0, 0] }] } })
+		expect(wrapper.find('[data-testid="bar"]').exists()).toBe(false)
+		expect(wrapper.text()).toContain('No data yet')
+	})
+})
+
+describe('AuDonutChart', () => {
+	it('splits the ring by share, with gaps only between drawn slices', () => {
+		const arcs = donutArcs([3, 1, 0], 2)
+		expect(arcs[0]!.share).toBe(0.75)
+		expect(arcs[0]!.length).toBeCloseTo(0.75 * CIRCUMFERENCE - 2)
+		expect(arcs[1]!.start).toBeCloseTo(0.75 * CIRCUMFERENCE + 1)
+		expect(arcs[2]!.length).toBe(0)
+		expect(donutArcs([5], 2)[0]!.length).toBeCloseTo(CIRCUMFERENCE)
+	})
+
+	it('shows the total, and a part with its share while one is pointed at', async () => {
+		const wrapper = mount(AuDonutChart, {
+			props: {
+				label: 'Spent',
+				items: [{ label: 'Hotel', value: 300, color: 'oklch(0.6 0.2 300)' }, { label: 'Food', value: 100 }],
+				format: (v: number) => `${v} €`,
+				totalLabel: 'total',
+			},
+		})
+		expect(wrapper.find('[data-testid="donut-value"]').text()).toBe('400 €')
+		expect(wrapper.findAll('[data-testid="donut-slice"]')).toHaveLength(2)
+		await wrapper.findAll('li')[0]!.trigger('focus')
+		expect(wrapper.find('[data-testid="donut-value"]').text()).toBe('300 €')
+		expect(wrapper.text()).toContain('Hotel · 75%')
+		expect(wrapper.findAll('[data-testid="donut-slice"]')[1]!.classes()).toContain('opacity-30')
 	})
 })

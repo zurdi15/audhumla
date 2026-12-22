@@ -59,6 +59,8 @@ export { default as AuLogView, stripAnsi, type AuLogLine } from './AuLogView/AuL
 export { default as AuRelativeTime, formatRelativeTime } from './AuRelativeTime/AuRelativeTime.vue'
 export { default as AuTimeSeries, type AuTimeSeriesSeries } from './AuTimeSeries/AuTimeSeries.vue'
 export { niceTicks, type AuSeriesTone } from './AuTimeSeries/geometry'
+export { default as AuBarChart, type AuBarSeries } from './AuBarChart/AuBarChart.vue'
+export { default as AuDonutChart, type AuDonutItem } from './AuDonutChart/AuDonutChart.vue'
 export { default as AuSparkline } from './AuSparkline/AuSparkline.vue'
 export { default as AuGauge } from './AuGauge/AuGauge.vue'
 export { default as AuMedia } from './AuMedia/AuMedia.vue'
