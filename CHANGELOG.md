@@ -3,6 +3,17 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.32.0 - 2026-12-22
+
+### Added
+
+- `AuCheckbox` `size="lg"`: a bigger box for a check that is the row's main action, such as marking a set or a task done.
+- `AuCheckbox` `celebrate`: for a check that completes something. The fill springs in, the tick draws itself and the box glows. All of it is transitions, so nothing plays on first paint.
+
+### Fixed
+
+- `AuCheckbox` stays in step with its model: when the parent refuses or defers a change (it deletes the row, or saves first), the box goes back to showing the parent's value instead of keeping the click.
+
 ## 0.31.0 - 2026-12-22
 
 ### Added
