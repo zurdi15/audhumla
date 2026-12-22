@@ -3,6 +3,14 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.38.0 - 2026-12-22
+
+### Added
+
+- `AuButton` `variant="link"`: an action inside or under text, underlined and with no box, in the accent or `tone="danger"`.
+- `AuIconButton` `round`: a circle instead of the theme's corners, for the arrows of a carousel or over a picture.
+- `AuChip` `round`: a pill instead of the theme's corners.
+
 ## 0.37.1 - 2026-12-22
 
 ### Fixed
