@@ -78,6 +78,14 @@ describe('AuOtpInput', () => {
 		expect(boxes()[0]!.attributes('aria-invalid')).toBe('true')
 	})
 
+	it('takes the focus when it appears only if asked to', () => {
+		field()
+		expect(focused()).toBe(-1)
+		wrapper!.unmount()
+		field('12', { autofocus: true })
+		expect(focused()).toBe(2)
+	})
+
 	it('names the group and each box, and offers the phone one place for the code', () => {
 		field()
 		expect(wrapper!.attributes()).toMatchObject({ 'role': 'group', 'aria-label': 'One-time password' })

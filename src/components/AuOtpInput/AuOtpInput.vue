@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch, type HTMLAttributes } from 'vue'
+import { computed, nextTick, onMounted, ref, watch, type HTMLAttributes } from 'vue'
 
 import { useAudhumlaMessages } from '../../i18n'
 import { cn } from '../../utils/cn'
@@ -37,6 +37,10 @@ function focus(index = 0) {
 	box?.select()
 }
 defineExpose({ focus: () => focus(model.value.length) })
+// The attribute alone only works while the page loads, not on a view reached from another.
+onMounted(() => {
+	if (props.autofocus) focus(model.value.length)
+})
 
 function set(value: string) {
 	const next = value.replace(/\D/g, '').slice(0, props.length)
