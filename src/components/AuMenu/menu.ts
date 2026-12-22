@@ -6,7 +6,8 @@ export interface AuMenuAction {
 	icon?: Component
 	/** A hint only; the app registers the shortcut itself. */
 	shortcut?: string
-	tone?: 'default' | 'danger'
+	/** `accent` marks the suggested action (a sync when out of sync); `danger` a destructive one. */
+	tone?: 'default' | 'accent' | 'danger'
 	/** Picking one option out of a group (a theme): true shows the check, false leaves room for it. */
 	checked?: boolean
 	disabled?: boolean

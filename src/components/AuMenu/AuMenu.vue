@@ -114,6 +114,9 @@ const ITEM =
 	'flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-ctl px-2 text-start text-base outline-none select-none focus:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:text-md'
 const SHEET_ITEM =
 	'flex h-12 w-full cursor-pointer items-center gap-3.5 px-5 text-start text-md active:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50'
+
+const toneText = (entry: AuMenuAction) =>
+	entry.tone === 'accent' ? 'text-accent' : entry.tone === 'danger' ? 'text-danger' : 'text-ink'
 </script>
 
 <template>
@@ -164,14 +167,14 @@ const SHEET_ITEM =
 				:aria-checked="entry.checked"
 				tabindex="-1"
 				:disabled="entry.disabled"
-				:class="cn(ITEM, entry.tone === 'danger' ? 'text-danger' : 'text-ink')"
+				:class="cn(ITEM, toneText(entry))"
 				@click="run(entry)"
 				@pointermove="focusItem"
 			>
 				<AuIcon
 					v-if="entry.icon"
 					:icon="entry.icon"
-					:class="entry.tone === 'danger' ? undefined : 'text-ink-muted'"
+					:class="entry.tone && entry.tone !== 'default' ? undefined : 'text-ink-muted'"
 				/>
 				<span class="flex-1 truncate">{{ entry.label }}</span>
 				<AuIcon
@@ -213,14 +216,14 @@ const SHEET_ITEM =
 				type="button"
 				:aria-pressed="entry.checked"
 				:disabled="entry.disabled"
-				:class="cn(SHEET_ITEM, entry.tone === 'danger' ? 'text-danger' : 'text-ink')"
+				:class="cn(SHEET_ITEM, toneText(entry))"
 				@click="run(entry)"
 			>
 				<AuIcon
 					v-if="entry.icon"
 					:icon="entry.icon"
 					size="lg"
-					:class="entry.tone === 'danger' ? undefined : 'text-ink-muted'"
+					:class="entry.tone && entry.tone !== 'default' ? undefined : 'text-ink-muted'"
 				/>
 				<span class="flex-1">{{ entry.label }}</span>
 				<AuIcon

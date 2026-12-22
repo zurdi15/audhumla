@@ -228,6 +228,20 @@ describe('AuMenu', () => {
 
 	const menuItems = () => [...document.querySelectorAll<HTMLElement>('[role^="menuitem"]')]
 
+	it('paints a suggested item in the accent and a destructive one in danger', async () => {
+		mountMenu([
+			{ label: 'Sync', tone: 'accent', onSelect: () => {} },
+			{ label: 'Rename', onSelect: () => {} },
+			{ label: 'Delete', tone: 'danger', onSelect: () => {} },
+		])
+		document.getElementById('more')!.click()
+		await nextTick()
+		const [sync, rename, remove] = menuItems()
+		expect(sync?.className).toContain('text-accent')
+		expect(rename?.className).toContain('text-ink')
+		expect(remove?.className).toContain('text-danger')
+	})
+
 	it('opens a menu of items from its trigger and focuses the first one', async () => {
 		mountMenu()
 		const trigger = document.getElementById('more')!
