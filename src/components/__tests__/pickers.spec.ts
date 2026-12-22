@@ -246,6 +246,24 @@ describe('AuTabs', () => {
 		expect(tabElements()[1]?.getAttribute('aria-controls')).toBe(panel.id)
 	})
 
+	it('centres the tabs and shows a text count when asked', () => {
+		attach(
+			mount(AuTabs, {
+				props: {
+					tabs: [{ value: 'services', label: 'Services', count: '10/14' }, { value: 'bookmarks', label: 'Bookmarks' }],
+					label: 'Dashboard',
+					align: 'center',
+					variant: 'caps',
+					modelValue: 'services',
+				},
+				attachTo: document.body,
+			}),
+		)
+		expect(document.querySelector('[role="tablist"]')?.className).toContain('justify-center')
+		expect(tabElements()[0]?.className).toContain('uppercase')
+		expect(tabElements()[0]?.textContent).toContain('10/14')
+	})
+
 	it('is only a tab list without a panel slot', () => {
 		mountTabs(false)
 		expect(document.querySelector('[role="tabpanel"]')).toBeNull()

@@ -9,7 +9,8 @@ export interface AuTab<V extends string> {
 	value: V
 	label: string
 	icon?: Component
-	count?: number
+	/** A number, or a short text such as `3/7` (running of total). */
+	count?: number | string
 	disabled?: boolean
 }
 
@@ -22,9 +23,13 @@ const props = withDefaults(
 		tabs: AuTab<T>[]
 		/** Required: names the tab list. */
 		label: string
+		/** `center` puts the tabs in the middle of the rule, for a page's top-level switch. */
+		align?: 'start' | 'center'
+		/** `caps`: uppercase, tracked labels with the active one in the accent, for a page heading. */
+		variant?: 'default' | 'caps'
 		class?: HTMLAttributes['class']
 	}>(),
-	{ class: undefined },
+	{ align: 'start', variant: 'default', class: undefined },
 )
 
 const model = defineModel<T>({ required: true })
@@ -71,7 +76,10 @@ onScopeDispose(() => observer?.disconnect())
 			ref="list"
 			role="tablist"
 			:aria-label="label"
-			class="relative flex shrink-0 gap-5 overflow-x-auto overflow-y-hidden border-b border-line"
+			:class="cn(
+				'relative flex shrink-0 gap-5 overflow-x-auto overflow-y-hidden border-b border-line',
+				align === 'center' && 'justify-center',
+			)"
 			@keydown="onKeydown"
 		>
 			<button
@@ -85,14 +93,15 @@ onScopeDispose(() => observer?.disconnect())
 				:aria-controls="$slots.default ? panelId : undefined"
 				:tabindex="tab.value === model ? 0 : -1"
 				:disabled="tab.disabled"
-				class="
-					flex h-10 shrink-0 cursor-pointer items-center gap-2 text-sm whitespace-nowrap text-ink-muted -outline-offset-2
+				:class="cn(
+					`flex h-10 shrink-0 cursor-pointer items-center gap-2 text-sm whitespace-nowrap text-ink-muted -outline-offset-2
 					transition duration-fast ease-out
 					hover:text-ink active:scale-97
 					disabled:cursor-not-allowed disabled:opacity-50
 					aria-selected:text-ink-strong
-					pointer-coarse:h-11
-				"
+					pointer-coarse:h-11`,
+					variant === 'caps' && 'px-1 text-xs font-semibold tracking-widest uppercase aria-selected:text-accent',
+				)"
 				@click="model = tab.value"
 			>
 				<AuIcon
@@ -103,7 +112,7 @@ onScopeDispose(() => observer?.disconnect())
 				{{ tab.label }}
 				<span
 					v-if="tab.count !== undefined"
-					class="au-metric text-2xs text-ink-muted"
+					:class="cn('au-metric text-2xs text-ink-muted', variant === 'caps' && 'tracking-normal normal-case')"
 				>{{ tab.count }}</span>
 			</button>
 			<span

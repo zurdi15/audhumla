@@ -276,3 +276,22 @@ export const Tabs: Story = {
 		`,
 	}),
 }
+
+/** A page's top-level switch: centred, uppercase, the count as text. */
+export const TabsCentred: Story = {
+	render: () => ({
+		components: { AuTabs },
+		setup: () => ({
+			tab: ref('services'),
+			tabs: [
+				{ value: 'services', label: 'Services', count: '10/14' },
+				{ value: 'bookmarks', label: 'Bookmarks' },
+			],
+		}),
+		template: `
+			<div class="${page}">
+				<AuTabs v-model="tab" :tabs="tabs" label="Dashboard" align="center" variant="caps" />
+			</div>
+		`,
+	}),
+}
