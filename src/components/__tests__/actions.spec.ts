@@ -35,6 +35,20 @@ describe('AuButton', () => {
 		expect(classes({})).toContain('border-line-strong')
 	})
 
+	it('is a toggle with `pressed`, and a pressed one takes the accent over its hover', () => {
+		expect(mount(AuButton).attributes('aria-pressed')).toBeUndefined()
+		const off = mount(AuButton, { props: { pressed: false } })
+		expect(off.attributes('aria-pressed')).toBe('false')
+		expect(off.classes()).not.toContain('bg-accent-subtle')
+		const on = mount(AuButton, { props: { pressed: true } })
+		expect(on.attributes('aria-pressed')).toBe('true')
+		expect(on.classes()).toEqual(expect.arrayContaining(['bg-accent-subtle', 'text-accent', 'hover:bg-accent-subtle']))
+		expect(on.classes()).not.toContain('hover:bg-surface-sunken')
+		const icon = mount(AuIconButton, { props: { label: 'Bold', icon: CheckGlyph, pressed: true } })
+		expect(icon.attributes('aria-pressed')).toBe('true')
+		expect(icon.classes()).toContain('text-accent')
+	})
+
 	it('lets the class prop replace its own utilities', () => {
 		const button = mount(AuButton, { props: { class: 'rounded-pill' } })
 		expect(button.classes()).toContain('rounded-pill')

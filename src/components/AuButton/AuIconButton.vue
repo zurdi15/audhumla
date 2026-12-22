@@ -25,6 +25,8 @@ const props = withDefaults(
 		tooltipSide?: 'top' | 'right' | 'bottom' | 'left'
 		/** A hint for the tooltip; binding the key is up to the app. */
 		shortcut?: string
+		/** Makes it a toggle: sets `aria-pressed`, and a pressed button takes the accent. */
+		pressed?: boolean
 		class?: HTMLAttributes['class']
 	}>(),
 	{
@@ -39,6 +41,7 @@ const props = withDefaults(
 		tooltip: false,
 		tooltipSide: 'top',
 		shortcut: undefined,
+		pressed: undefined,
 		class: undefined,
 	},
 )
@@ -71,6 +74,7 @@ const GLYPH_SIZES = { sm: 'sm', md: 'md', lg: 'lg' } as const
 			:size="size"
 			:disabled="disabled"
 			:loading="loading"
+			:pressed="pressed"
 			:aria-label="label"
 			:class="cn(iconButtonSizes[size], props.class)"
 		>

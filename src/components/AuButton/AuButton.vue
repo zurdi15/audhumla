@@ -31,6 +31,8 @@ const props = withDefaults(
 		shortcut?: string
 		/** Below this width only the icon shows; the label stays as the accessible name. `true` means below `sm`. */
 		collapseLabel?: boolean | 'sm' | 'md'
+		/** Makes it a toggle: sets `aria-pressed`, and a pressed button takes the accent. */
+		pressed?: boolean
 		class?: HTMLAttributes['class']
 	}>(),
 	{
@@ -46,6 +48,7 @@ const props = withDefaults(
 		iconEnd: undefined,
 		shortcut: undefined,
 		collapseLabel: false,
+		pressed: undefined,
 		class: undefined,
 	},
 )
@@ -61,6 +64,9 @@ const hasIcon = computed(() => Boolean(props.icon || slots.icon))
 const hasIconEnd = computed(() => Boolean(props.iconEnd || slots['icon-end']))
 /** Where the spinner goes while loading: in an icon's place, or over the whole label. */
 const loaderAt = computed(() => (hasIcon.value ? 'start' : hasIconEnd.value ? 'end' : 'over'))
+
+// Over the variant's own hover, so a pressed button stays pressed under the pointer.
+const PRESSED = 'border-accent/35 bg-accent-subtle text-accent hover:bg-accent-subtle hover:text-accent'
 
 const collapseClass = computed(() => (props.collapseLabel === 'md' ? 'max-md:sr-only' : props.collapseLabel ? 'max-sm:sr-only' : undefined))
 
@@ -79,7 +85,8 @@ function onClickCapture(event: MouseEvent) {
 		:disabled="isNativeButton ? disabled : undefined"
 		:aria-disabled="ariaDisabled ? 'true' : undefined"
 		:aria-busy="loading ? 'true' : undefined"
-		:class="cn(buttonVariants({ variant, tone, size, block }), props.class)"
+		:aria-pressed="pressed === undefined ? undefined : String(pressed)"
+		:class="cn(buttonVariants({ variant, tone, size, block }), pressed && PRESSED, props.class)"
 		v-bind="ariaDisabled ? { onClickCapture } : {}"
 	>
 		<slot
