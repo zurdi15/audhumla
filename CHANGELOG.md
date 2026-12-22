@@ -3,6 +3,12 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.28.1 - 2026-12-22
+
+### Fixed
+
+- `AuTimeSeries`: the value axis always reaches the highest value. A series up to 49 got ticks 0, 20, 40 and was drawn above the plot; it now gets 0, 20, 40, 60. `niceTicks()` changes the same way.
+
 ## 0.28.0 - 2026-12-20
 
 ### Added
