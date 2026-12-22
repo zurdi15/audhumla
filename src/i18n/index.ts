@@ -38,6 +38,10 @@ export interface AudhumlaMessages {
 	skipToContent: string
 	/** The way back of a page header. */
 	back: string
+	/** Names the button that opens the account menu. */
+	account: string
+	/** Names each box of a one-time code. */
+	digitOf: (digit: number, digits: number) => string
 	/** Read after a finished step's name. */
 	stepDone: string
 	/** The month arrows of a calendar. */
@@ -113,6 +117,8 @@ export const en: AudhumlaMessages = {
 	navigation: 'Navigation',
 	skipToContent: 'Skip to content',
 	back: 'Back',
+	account: 'Account',
+	digitOf: (digit, digits) => `Digit ${digit} of ${digits}`,
 	stepDone: 'done',
 	previousMonth: 'Previous month',
 	nextMonth: 'Next month',
@@ -165,6 +171,8 @@ export const es: AudhumlaMessages = {
 	navigation: 'Navegación',
 	skipToContent: 'Saltar al contenido',
 	back: 'Volver',
+	account: 'Cuenta',
+	digitOf: (digit, digits) => `Dígito ${digit} de ${digits}`,
 	stepDone: 'hecho',
 	previousMonth: 'Mes anterior',
 	nextMonth: 'Mes siguiente',

@@ -2,6 +2,7 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 
+import AuAccountMenu from '../AuAccountMenu/AuAccountMenu.vue'
 import AuAppShell from '../AuAppShell/AuAppShell.vue'
 import AuBottomNav from '../AuBottomNav/AuBottomNav.vue'
 import AuCommandPalette from '../AuCommandPalette/AuCommandPalette.vue'
@@ -277,5 +278,32 @@ describe('AuBottomNav as a floating dock', () => {
 		await nextTick()
 		expect(nav.style.display).toBe('')
 		field.remove()
+	})
+})
+
+describe('AuAccountMenu', () => {
+	const props = { name: 'Ana Prueba', detail: 'ana@example.com', items: [{ label: 'Settings', onSelect: vi.fn() }, { label: 'Sign out', tone: 'danger' as const }] }
+
+	it('is a button that says whose account it is, and heads the menu with it', async () => {
+		screen(...WIDE)
+		wrapper = mount(AuAccountMenu, { props, attachTo: document.body })
+		const button = wrapper.get('button')
+		expect(button.attributes('aria-label')).toBe('Account: Ana Prueba')
+		await button.trigger('click')
+		await nextTick()
+		const menu = document.querySelector('[role="menu"]')!
+		expect(menu.querySelector('[role="presentation"]')!.textContent).toContain('Ana Prueba')
+		expect(menu.textContent).toContain('ana@example.com')
+		expect(menu.querySelectorAll('[role="menuitem"]')).toHaveLength(2)
+	})
+
+	it('does not repeat the name under the title of a phone sheet', async () => {
+		screen()
+		wrapper = mount(AuAccountMenu, { props, attachTo: document.body })
+		await wrapper.get('button').trigger('click')
+		await nextTick()
+		const sheet = document.querySelector('dialog')!
+		expect(sheet.textContent.match(/Ana Prueba/g)).toHaveLength(1)
+		expect(sheet.textContent).toContain('ana@example.com')
 	})
 })

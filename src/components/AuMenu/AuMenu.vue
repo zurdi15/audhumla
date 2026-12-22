@@ -21,6 +21,8 @@ const props = withDefaults(
 		items: readonly AuMenuEntry[]
 		/** Names the menu, and heads the action sheet on touch screens. */
 		title: string
+		/** Under the title of the action sheet. */
+		description?: string
 		side?: Side
 		align?: Align
 		/** Give the focus back to the trigger after an action. Off when the action moves it elsewhere. */
@@ -30,7 +32,7 @@ const props = withDefaults(
 		/** `sheet` is an action sheet at any width. */
 		presentation?: 'auto' | 'sheet'
 	}>(),
-	{ side: 'bottom', align: 'end', restoreFocus: true, anchor: undefined, presentation: 'auto' },
+	{ description: undefined, side: 'bottom', align: 'end', restoreFocus: true, anchor: undefined, presentation: 'auto' },
 )
 
 const open = defineModel<boolean>('open', { default: false })
@@ -175,9 +177,13 @@ const toneText = (entry: AuMenuAction) =>
 			<div
 				v-else-if="entry.type === 'label'"
 				role="presentation"
-				class="px-2 pt-2 pb-1 au-caption"
+				:class="cn('px-2 pt-2 pb-1', !entry.plain && 'au-caption')"
 			>
-				{{ entry.label }}
+				<span :class="cn('block truncate', entry.plain && 'text-base font-medium text-ink-strong')">{{ entry.label }}</span>
+				<span
+					v-if="entry.hint"
+					class="block truncate font-body text-xs tracking-normal text-ink-faint normal-case"
+				>{{ entry.hint }}</span>
 			</div>
 			<component
 				:is="isLink(entry) ? 'a' : 'button'"
@@ -222,6 +228,7 @@ const toneText = (entry: AuMenuAction) =>
 		v-else
 		v-model:open="open"
 		:title="title"
+		:description="description"
 		presentation="sheet"
 		body-class="px-0 pb-2"
 	>
@@ -236,9 +243,13 @@ const toneText = (entry: AuMenuAction) =>
 			/>
 			<p
 				v-else-if="entry.type === 'label'"
-				class="px-5 pt-3 pb-1 au-caption"
+				:class="cn('px-5 pt-3 pb-1', !entry.plain && 'au-caption')"
 			>
-				{{ entry.label }}
+				<span :class="cn('block truncate', entry.plain && 'text-md font-medium text-ink-strong')">{{ entry.label }}</span>
+				<span
+					v-if="entry.hint"
+					class="block truncate font-body text-sm tracking-normal text-ink-faint normal-case"
+				>{{ entry.hint }}</span>
 			</p>
 			<component
 				:is="isLink(entry) ? 'a' : 'button'"

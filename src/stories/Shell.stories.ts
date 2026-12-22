@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { computed, ref } from 'vue'
 
 import {
+	AuAccountMenu,
 	AuAppShell,
 	AuBottomNav,
 	AuButton,
@@ -95,6 +96,20 @@ export const AppShell: StoryObj = {
 				<template #nav><AuBottomNav class="md:hidden" :items="items" :active="page" @select="(value) => value !== 'new' && go(value)()" /></template>
 			</AuAppShell>
 			<AuCommandPalette v-model:open="palette" title="Command palette" placeholder="Search or jump to…" :groups="groups" />
+		`,
+	}),
+}
+
+/** Who is signed in, in the corner of a header. */
+export const AccountMenu: StoryObj = {
+	render: () => ({
+		components: { AuAccountMenu },
+		setup: () => ({ items: [{ label: 'Settings', icon: ClockGlyph }, { type: 'separator' as const }, { label: 'Sign out', tone: 'danger' as const }] }),
+		template: `
+			<div class="flex justify-end gap-4 p-8">
+				<AuAccountMenu name="Ana Prueba" detail="ana@example.com" :items="items" />
+				<AuAccountMenu name="Bruno" color="oklch(0.58 0.16 242)" :items="items" />
+			</div>
 		`,
 	}),
 }

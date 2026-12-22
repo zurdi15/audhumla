@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { ref } from 'vue'
 
-import { AuAnimatedNumber, AuDateField, AuDateRangeField, AuProgress, AuSegmentedProgress, AuStepper, AuTimeField } from '../components'
+import { AuAnimatedNumber, AuDateField, AuDateRangeField, AuOtpInput, AuProgress, AuSegmentedProgress, AuStepper, AuTimeField } from '../components'
 
 const meta = {
 	title: 'Components/Inputs',
@@ -22,6 +22,23 @@ export const Stepper: Story = {
 			<AuStepper v-model="weight" label="Weight" :step="2.5" :max="400" suffix="kg" editable />
 			<AuStepper v-model="rest" label="Rest" :step="15" :min="15" :max="600" size="compact" :display="Math.floor(rest / 60) + ':' + String(rest % 60).padStart(2, '0')" />
 		</div>`,
+	}),
+}
+
+/** Paste 123456, or type it; 000000 is wrong and starts over. */
+export const OtpInput: Story = {
+	render: () => ({
+		components: { AuOtpInput },
+		setup: () => {
+			const code = ref('')
+			const invalid = ref(false)
+			const check = (value: string) => {
+				invalid.value = value === '000000'
+				if (invalid.value) code.value = ''
+			}
+			return { code, invalid, check }
+		},
+		template: `<div class="${page}"><AuOtpInput v-model="code" label="One-time password" :invalid="invalid" @complete="check" /></div>`,
 	}),
 }
 

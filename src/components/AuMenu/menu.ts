@@ -29,6 +29,10 @@ export interface AuMenuSeparator {
 export interface AuMenuHeading {
 	type: 'label'
 	label: string
+	/** A second, fainter line. */
+	hint?: string
+	/** Set as it is written, for something with a name of its own (a person, a file), instead of as a section's caption. */
+	plain?: boolean
 }
 
 export type AuMenuEntry = AuMenuAction | AuMenuSeparator | AuMenuHeading
