@@ -3,6 +3,12 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.33.0 - 2026-12-22
+
+### Added
+
+- `AuButton` and `AuIconButton` `pressed`: makes the button a toggle. It sets `aria-pressed`, and a pressed button takes the accent, also under the pointer. Use it for an on/off choice that reads as a button, such as a picker of glyphs.
+
 ## 0.32.0 - 2026-12-22
 
 ### Added
