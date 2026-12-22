@@ -3,6 +3,13 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.37.0 - 2026-12-22
+
+### Added
+
+- `AuSegmented` `block="sm"` (or `"md"`): fills its row only below that breakpoint, a control that sits beside others on wider screens.
+- `AuSegmented` `collapseLabels`: below `sm` (or `md`) the options with an icon show only the icon, and the label stays as their accessible name. Several options fit a phone's width.
+
 ## 0.36.0 - 2026-12-22
 
 ### Added
