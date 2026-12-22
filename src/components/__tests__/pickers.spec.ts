@@ -100,6 +100,43 @@ describe('AuListbox', () => {
 		expect(model.value).toBeUndefined()
 	})
 
+	it('searches what itemSearch gives, beyond the label', async () => {
+		const { wrapper } = mountListbox({
+			itemSearch: (place: (typeof places)[number]) => (place.id === 'reine' ? 'Reine Lofoten' : place.name),
+		})
+		await wrapper.get('input').setValue('lofoten')
+		expect(options().map((option) => option.textContent?.trim())).toEqual(['Reine'])
+	})
+
+	it('puts the filters slot on the search row, sizes the list with listClass, and can leave focus alone', () => {
+		attach(
+			mount(
+				defineComponent({
+					setup: () => () =>
+						h(
+							AuListbox as Component,
+							{
+								items: places,
+								itemKey: (place: (typeof places)[number]) => place.id,
+								itemLabel: (place: (typeof places)[number]) => place.name,
+								label: 'Place',
+								autofocus: false,
+								listClass: 'max-h-none flex-1',
+							},
+							{ filters: () => h('button', { class: 'region' }, 'Region') },
+						),
+				}),
+				{ attachTo: document.body },
+			),
+		)
+		const input = document.querySelector('input')!
+		expect(input.parentElement?.querySelector('.region')).not.toBeNull()
+		expect(input.hasAttribute('data-autofocus')).toBe(false)
+		const list = document.querySelector('[role="listbox"]')!
+		expect(list.classList).toContain('flex-1')
+		expect(list.classList).not.toContain('max-h-72')
+	})
+
 	it('without a search box, the list takes Space and jumps by typed letters', async () => {
 		const { model } = mountListbox({ searchable: false })
 		const list = document.querySelector<HTMLElement>('[role="listbox"]')!

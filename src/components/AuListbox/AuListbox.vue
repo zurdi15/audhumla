@@ -19,6 +19,8 @@ const props = withDefaults(
 		itemKey: (item: T) => K
 		itemLabel: (item: T) => string
 		itemDisabled?: (item: T) => boolean
+		/** What the search matches, when an item should be found by more than its label (a synonym, another language). */
+		itemSearch?: (item: T) => string
 		/** Names the list (and the search box) for assistive tech. */
 		label: string
 		multiple?: boolean
@@ -29,10 +31,15 @@ const props = withDefaults(
 		creatable?: boolean
 		filter?: 'local' | 'none'
 		loading?: boolean
+		/** Takes the search box when the list opens: off where a keyboard popping up would hide the list. */
+		autofocus?: boolean
+		/** For the scrolling list, e.g. `max-h-none flex-1` to fill a sheet. */
+		listClass?: HTMLAttributes['class']
 		class?: HTMLAttributes['class']
 	}>(),
 	{
 		itemDisabled: undefined,
+		itemSearch: undefined,
 		multiple: false,
 		searchable: true,
 		searchPlaceholder: undefined,
@@ -40,6 +47,8 @@ const props = withDefaults(
 		creatable: false,
 		filter: 'local',
 		loading: false,
+		autofocus: true,
+		listClass: undefined,
 		class: undefined,
 	},
 )
@@ -59,7 +68,7 @@ const listId = useId()
 type Option = { kind: 'item'; key: K; item: T } | { kind: 'create' }
 
 const visible = computed(() =>
-	props.filter === 'none' ? props.items : props.items.filter((item) => matchesSearch(props.itemLabel(item), query.value)),
+	props.filter === 'none' ? props.items : props.items.filter((item) => matchesSearch((props.itemSearch ?? props.itemLabel)(item), query.value)),
 )
 
 const canCreate = computed(() => {
@@ -163,13 +172,15 @@ const OPTION = [
 			v-if="searchable"
 			class="flex items-center gap-2 border-b border-line px-3"
 		>
+			<!-- Controls that narrow the list further (a category), on the search box's row; they size themselves. -->
+			<slot name="filters" />
 			<AuIcon
 				:icon="SearchGlyph"
 				class="shrink-0 text-ink-muted"
 			/>
 			<input
 				v-model="query"
-				data-autofocus
+				:data-autofocus="autofocus ? '' : undefined"
 				type="text"
 				role="combobox"
 				aria-expanded="true"
@@ -195,8 +206,8 @@ const OPTION = [
 			:aria-multiselectable="multiple || undefined"
 			:aria-activedescendant="searchable ? undefined : nav.activeDescendant.value"
 			:tabindex="searchable ? undefined : 0"
-			:data-autofocus="searchable ? undefined : ''"
-			class="max-h-72 min-h-0 overflow-y-auto p-1 -outline-offset-2 pointer-coarse:max-h-none"
+			:data-autofocus="searchable || !autofocus ? undefined : ''"
+			:class="cn('max-h-72 min-h-0 overflow-y-auto p-1 -outline-offset-2 pointer-coarse:max-h-none', listClass)"
 			@keydown="searchable || onListKeydown($event)"
 		>
 			<div
