@@ -33,6 +33,8 @@ const props = withDefaults(
 		collapseLabel?: boolean | 'sm' | 'md'
 		/** Makes it a toggle: sets `aria-pressed`, and a pressed button takes the accent. */
 		pressed?: boolean
+		/** A number after the label, such as the filters in use. It stays when the label collapses. */
+		count?: number | string
 		class?: HTMLAttributes['class']
 	}>(),
 	{
@@ -49,6 +51,7 @@ const props = withDefaults(
 		shortcut: undefined,
 		collapseLabel: false,
 		pressed: undefined,
+		count: undefined,
 		class: undefined,
 	},
 )
@@ -135,6 +138,13 @@ function onClickCapture(event: MouseEvent) {
 				:size="iconSize"
 			/>
 		</slot>
+		<span
+			v-if="count !== undefined && count !== ''"
+			:class="cn(
+				'grid h-4.5 min-w-4.5 place-items-center rounded-pill px-1 au-metric text-2xs font-semibold',
+				variant === 'primary' ? 'bg-on-accent text-accent' : 'bg-accent text-on-accent',
+			)"
+		>{{ count }}</span>
 		<AuKbd
 			v-if="shortcut"
 			:shortcut="shortcut"

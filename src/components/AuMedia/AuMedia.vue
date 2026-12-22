@@ -16,9 +16,11 @@ const props = withDefaults(
 		alt?: string
 		/** Applied to both images: object-position, a zoom… so the preview and the picture frame alike. */
 		imageStyle?: StyleValue
+		/** Classes for the picture: a zoom on the parent's hover, a fade-out mask, a height of its own. */
+		imageClass?: HTMLAttributes['class']
 		class?: HTMLAttributes['class']
 	}>(),
-	{ src: null, previewSrc: null, alt: '', imageStyle: undefined, class: undefined },
+	{ src: null, previewSrc: null, alt: '', imageStyle: undefined, imageClass: undefined, class: undefined },
 )
 
 const failed = ref(false)
@@ -36,6 +38,8 @@ watch(
 
 const showImage = computed(() => Boolean(props.src) && !failed.value)
 const showPreview = computed(() => showImage.value && Boolean(props.previewSrc) && !loaded.value && !previewFailed.value)
+// Without a preview, a shimmer holds the place until the picture has loaded.
+const showShimmer = computed(() => showImage.value && !loaded.value && !showPreview.value)
 </script>
 
 <template>
@@ -51,12 +55,17 @@ const showPreview = computed(() => showImage.value && Boolean(props.previewSrc) 
 			decoding="async"
 			@error="previewFailed = true"
 		>
+		<div
+			v-if="showShimmer"
+			class="absolute inset-0 animate-pulse bg-line"
+			aria-hidden="true"
+		/>
 		<img
 			v-if="showImage"
 			:src="src!"
 			:alt="alt"
 			:style="imageStyle"
-			:class="cn('relative size-full object-cover transition-opacity duration-slow', previewSrc && !loaded ? 'opacity-0' : 'opacity-100')"
+			:class="cn('relative size-full object-cover transition-opacity duration-slow', loaded ? 'opacity-100' : 'opacity-0', imageClass)"
 			loading="lazy"
 			decoding="async"
 			@load="loaded = true"

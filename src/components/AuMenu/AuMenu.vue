@@ -66,10 +66,16 @@ function isAction(entry: AuMenuEntry): entry is AuMenuAction {
 
 function run(action: AuMenuAction) {
 	if (action.disabled) return
+	if (action.href) {
+		// A link: closing now would take the anchor out before the browser follows it.
+		setTimeout(() => (open.value = false))
+		action.onSelect?.()
+		return
+	}
 	open.value = false
 	// Before the action runs: a dialog it opens then hands the focus back here when it closes.
 	if (props.restoreFocus && asPopup.value) triggerElement.value?.focus({ preventScroll: true })
-	action.onSelect()
+	action.onSelect?.()
 }
 
 function onTriggerKeydown(event: KeyboardEvent) {
@@ -112,8 +118,21 @@ function focusItem(event: PointerEvent) {
 
 const ITEM =
 	'flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-ctl px-2 text-start text-base outline-none select-none focus:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:text-md'
+// With a hint the row grows to two lines, the icon level with the first.
+const HINTED = 'h-auto min-h-8 items-start py-1.5 pointer-coarse:h-auto [&>svg]:mt-0.5'
 const SHEET_ITEM =
 	'flex h-12 w-full cursor-pointer items-center gap-3.5 px-5 text-start text-md active:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50'
+
+// A link item is an <a>; a disabled link is not, since an anchor cannot be disabled.
+const isLink = (entry: AuMenuAction) => Boolean(entry.href) && !entry.disabled
+
+function itemAttrs(entry: AuMenuAction) {
+	return isLink(entry)
+		? { href: entry.href, download: entry.download === true ? '' : entry.download || undefined }
+		: { type: 'button', disabled: entry.disabled }
+}
+
+const SHEET_HINTED = 'h-auto min-h-12 items-start py-2.5 [&>svg]:mt-0.5'
 
 const toneText = (entry: AuMenuAction) =>
 	entry.tone === 'accent' ? 'text-accent' : entry.tone === 'danger' ? 'text-danger' : 'text-ink'
@@ -160,14 +179,14 @@ const toneText = (entry: AuMenuAction) =>
 			>
 				{{ entry.label }}
 			</div>
-			<button
+			<component
+				:is="isLink(entry) ? 'a' : 'button'"
 				v-else-if="isAction(entry)"
-				type="button"
+				v-bind="itemAttrs(entry)"
 				:role="entry.checked === undefined ? 'menuitem' : 'menuitemradio'"
 				:aria-checked="entry.checked"
 				tabindex="-1"
-				:disabled="entry.disabled"
-				:class="cn(ITEM, toneText(entry))"
+				:class="cn(ITEM, entry.hint && HINTED, toneText(entry))"
 				@click="run(entry)"
 				@pointermove="focusItem"
 			>
@@ -176,7 +195,13 @@ const toneText = (entry: AuMenuAction) =>
 					:icon="entry.icon"
 					:class="entry.tone && entry.tone !== 'default' ? undefined : 'text-ink-muted'"
 				/>
-				<span class="flex-1 truncate">{{ entry.label }}</span>
+				<span class="flex min-w-0 flex-1 flex-col">
+					<span class="truncate">{{ entry.label }}</span>
+					<span
+						v-if="entry.hint"
+						class="max-w-64 text-xs text-ink-muted"
+					>{{ entry.hint }}</span>
+				</span>
 				<span
 					v-if="entry.count !== undefined"
 					class="au-metric text-2xs text-ink-muted"
@@ -190,7 +215,7 @@ const toneText = (entry: AuMenuAction) =>
 					v-if="entry.shortcut"
 					:shortcut="entry.shortcut"
 				/>
-			</button>
+			</component>
 		</template>
 	</FloatingPanel>
 	<AuDialog
@@ -215,12 +240,12 @@ const toneText = (entry: AuMenuAction) =>
 			>
 				{{ entry.label }}
 			</p>
-			<button
+			<component
+				:is="isLink(entry) ? 'a' : 'button'"
 				v-else-if="isAction(entry)"
-				type="button"
+				v-bind="itemAttrs(entry)"
 				:aria-pressed="entry.checked"
-				:disabled="entry.disabled"
-				:class="cn(SHEET_ITEM, toneText(entry))"
+				:class="cn(SHEET_ITEM, entry.hint && SHEET_HINTED, toneText(entry))"
 				@click="run(entry)"
 			>
 				<AuIcon
@@ -229,7 +254,13 @@ const toneText = (entry: AuMenuAction) =>
 					size="lg"
 					:class="entry.tone && entry.tone !== 'default' ? undefined : 'text-ink-muted'"
 				/>
-				<span class="flex-1">{{ entry.label }}</span>
+				<span class="flex min-w-0 flex-1 flex-col">
+					<span>{{ entry.label }}</span>
+					<span
+						v-if="entry.hint"
+						class="text-sm text-ink-muted"
+					>{{ entry.hint }}</span>
+				</span>
 				<span
 					v-if="entry.count !== undefined"
 					class="au-metric text-xs text-ink-muted"
@@ -240,7 +271,7 @@ const toneText = (entry: AuMenuAction) =>
 					size="lg"
 					class="text-accent"
 				/>
-			</button>
+			</component>
 		</template>
 	</AuDialog>
 </template>

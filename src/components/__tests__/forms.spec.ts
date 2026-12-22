@@ -42,6 +42,15 @@ describe('AuField', () => {
 		expect(field({ labelInside: true }).get('input').attributes('placeholder')).toBe('Untitled')
 	})
 
+	it('takes markup in the hint slot and points the control at it', () => {
+		const wrapper = mount(AuField, {
+			props: { label: 'Place' },
+			slots: { default: () => h(AuInput), hint: () => h('b', '41.38, 2.17') },
+		})
+		const hint = wrapper.get('b').element.parentElement!
+		expect(wrapper.get('input').attributes('aria-describedby')).toBe(hint.id)
+	})
+
 	it('labels its control and points it at the hint', () => {
 		const wrapper = field({ hint: 'Shown on the card' })
 		const input = wrapper.get('input')

@@ -246,8 +246,23 @@ describe('AuMenu', () => {
 		mountMenu([{ label: 'Inbox', count: 3, onSelect: () => {} }])
 		document.getElementById('more')!.click()
 		await nextTick()
-		const [label, count] = [...menuItems()[0]!.querySelectorAll('span')].map((span) => span.textContent?.trim())
+		const [label, count] = [...menuItems()[0]!.querySelectorAll(':scope > span')].map((span) => span.textContent?.trim())
 		expect([label, count]).toEqual(['Inbox', '3'])
+	})
+
+	it('gives an item a hint line, and makes an item with href a download link', async () => {
+		mountMenu([
+			{ label: 'Export', hint: 'All expenses as CSV', href: '/expenses.csv', download: true },
+			{ label: 'Import', onSelect: () => {} },
+		])
+		document.getElementById('more')!.click()
+		await nextTick()
+		const [exportItem, importItem] = menuItems()
+		expect(exportItem!.tagName).toBe('A')
+		expect(exportItem!.getAttribute('href')).toBe('/expenses.csv')
+		expect(exportItem!.getAttribute('download')).toBe('')
+		expect(exportItem!.textContent).toContain('All expenses as CSV')
+		expect(importItem!.tagName).toBe('BUTTON')
 	})
 
 	it('opens a menu of items from its trigger and focuses the first one', async () => {

@@ -3,6 +3,8 @@ import type { Component } from 'vue'
 export interface AuMenuAction {
 	type?: 'item'
 	label: string
+	/** A second, fainter line: what the action does when its name is not enough. */
+	hint?: string
 	icon?: Component
 	/** A hint only; the app registers the shortcut itself. */
 	shortcut?: string
@@ -13,7 +15,11 @@ export interface AuMenuAction {
 	/** A number, or a short text, after the label: unread items, pending updates. */
 	count?: number | string
 	disabled?: boolean
-	onSelect: () => void
+	/** Makes the item a link, such as a file to download. `onSelect` is then optional. */
+	href?: string
+	/** With `href`: download the file instead of opening it; a string names the file. */
+	download?: boolean | string
+	onSelect?: () => void
 }
 
 export interface AuMenuSeparator {

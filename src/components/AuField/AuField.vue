@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId, type HTMLAttributes } from 'vue'
+import { computed, useId, useSlots, type HTMLAttributes } from 'vue'
 
 import { cn } from '../../utils/cn'
 import { provideField } from './field'
@@ -7,6 +7,7 @@ import { provideField } from './field'
 const props = withDefaults(
 	defineProps<{
 		label: string
+		/** Text under the control. The `hint` slot takes markup instead (an icon, a link). */
 		hint?: string
 		/** Replaces the hint while set, and marks the control invalid. */
 		error?: string
@@ -25,11 +26,12 @@ const props = withDefaults(
 
 const id = useId()
 const messageId = `${id}-message`
+const slots = useSlots()
 
 provideField({
 	id,
 	label: computed(() => props.label),
-	describedBy: computed(() => (props.error || props.hint ? messageId : undefined)),
+	describedBy: computed(() => (props.error || props.hint || slots.hint ? messageId : undefined)),
 	invalid: computed(() => Boolean(props.error)),
 	required: computed(() => props.required),
 	placeholder: computed(() => (props.labelInside ? props.label : undefined)),
@@ -58,6 +60,13 @@ provideField({
 		>
 			{{ error }}
 		</p>
+		<div
+			v-else-if="$slots.hint"
+			:id="messageId"
+			class="text-xs text-ink-muted"
+		>
+			<slot name="hint" />
+		</div>
 		<p
 			v-else-if="hint"
 			:id="messageId"

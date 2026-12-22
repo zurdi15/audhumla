@@ -49,6 +49,17 @@ describe('AuButton', () => {
 		expect(icon.classes()).toContain('text-accent')
 	})
 
+	it('shows a count after the label that stays when the label collapses, readable on a primary button', () => {
+		const button = mount(AuButton, { props: { count: 2, collapseLabel: true }, slots: { default: 'Filters' } })
+		const badge = button.findAll('span').at(-1)!
+		expect(badge.text()).toBe('2')
+		expect(badge.classes()).not.toContain('max-sm:sr-only')
+		expect(badge.classes()).toContain('bg-accent')
+		const primary = mount(AuButton, { props: { count: 2, variant: 'primary' }, slots: { default: 'Filters' } })
+		expect(primary.findAll('span').at(-1)!.classes()).toContain('bg-on-accent')
+		expect(mount(AuButton, { slots: { default: 'Filters' } }).findAll('span')).toHaveLength(0)
+	})
+
 	it('lets the class prop replace its own utilities', () => {
 		const button = mount(AuButton, { props: { class: 'rounded-pill' } })
 		expect(button.classes()).toContain('rounded-pill')

@@ -1,18 +1,23 @@
 <script setup lang="ts">
-import { computed, ref, watch, type HTMLAttributes } from 'vue'
+import { computed, ref, watch, type HTMLAttributes, type StyleValue } from 'vue'
 
 import { cn } from '../../utils/cn'
+import { contrastInk } from '../../utils/color'
 
-export type AuAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
+export type AuAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl'
 
 const props = withDefaults(
 	defineProps<{
 		name: string
 		src?: string | null
 		size?: AuAvatarSize
+		/** A colour from the app's data (the person's colour): the background behind the initials. */
+		color?: string | null
+		/** Applied to the picture: an object-position that keeps the face in the circle. */
+		imageStyle?: StyleValue
 		class?: HTMLAttributes['class']
 	}>(),
-	{ src: undefined, size: 'md', class: undefined },
+	{ src: undefined, size: 'md', color: undefined, imageStyle: undefined, class: undefined },
 )
 
 const SIZES: Record<AuAvatarSize, string> = {
@@ -22,7 +27,11 @@ const SIZES: Record<AuAvatarSize, string> = {
 	lg: 'size-8 text-xs',
 	xl: 'size-12 text-base',
 	'2xl': 'size-16 text-2xl',
+	'3xl': 'size-24 text-3xl',
 }
+
+// The initials take black or white, whichever reads on the person's colour.
+const colorStyle = computed(() => (props.color ? { backgroundColor: props.color, color: contrastInk(props.color) } : undefined))
 
 // A broken image falls back to the initials until the source changes.
 const failed = ref(false)
@@ -48,11 +57,13 @@ const initials = computed(() =>
 			SIZES[size],
 			props.class,
 		)"
+		:style="colorStyle"
 	>
 		<img
 			v-if="src && !failed"
 			:src="src"
 			:alt="name"
+			:style="imageStyle"
 			class="size-full object-cover"
 			@error="failed = true"
 		>

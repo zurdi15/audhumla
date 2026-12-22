@@ -177,6 +177,16 @@ describe('loading and progress', () => {
 })
 
 describe('AuAvatar', () => {
+	it('paints the initials on the person\'s colour in an ink that reads on it, and frames the picture', () => {
+		const dark = mount(AuAvatar, { props: { name: 'Ada', color: '#1e3a8a' } })
+		expect(dark.attributes('style')).toContain('background-color')
+		expect(dark.attributes('style')).toContain('color: white')
+		expect(mount(AuAvatar, { props: { name: 'Ada', color: '#fde68a' } }).attributes('style')).toContain('color: black')
+		const framed = mount(AuAvatar, { props: { name: 'Ada', src: '/ada.png', imageStyle: { objectPosition: '20% 30%' }, size: '3xl' } })
+		expect(framed.get('img').attributes('style')).toContain('object-position: 20% 30%')
+		expect(framed.classes()).toContain('size-24')
+	})
+
 	it('shows initials named by the person, and falls back from a broken image', async () => {
 		const avatar = mount(AuAvatar, { props: { name: 'Ada  Lovelace Byron', src: '/ada.png' } })
 		expect(avatar.get('img').attributes('alt')).toBe('Ada  Lovelace Byron')
@@ -475,6 +485,15 @@ describe('AuMedia', () => {
 		expect(picture(wrapper).classes()).toContain('opacity-0')
 		await picture(wrapper).trigger('load')
 		expect(wrapper.findAll('img')).toHaveLength(1)
+		expect(picture(wrapper).classes()).toContain('opacity-100')
+	})
+
+	it('without a preview, a shimmer holds the place and the picture fades in; imageClass reaches the picture', async () => {
+		const wrapper = mount(AuMedia, { props: { src: '/a.jpg', alt: 'A', imageClass: 'group-hover:scale-105' } })
+		expect(wrapper.find('.animate-pulse').exists()).toBe(true)
+		expect(picture(wrapper).classes()).toEqual(expect.arrayContaining(['opacity-0', 'group-hover:scale-105']))
+		await picture(wrapper).trigger('load')
+		expect(wrapper.find('.animate-pulse').exists()).toBe(false)
 		expect(picture(wrapper).classes()).toContain('opacity-100')
 	})
 
