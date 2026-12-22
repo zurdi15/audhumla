@@ -3,6 +3,12 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.37.1 - 2026-12-22
+
+### Fixed
+
+- List props (`items`, `tabs`, `steps`, `rows`, `columns`, `series`, `swatches`…) take readonly arrays. An app's options declared `as const` no longer fail the typecheck.
+
 ## 0.37.0 - 2026-12-22
 
 ### Added
