@@ -10,6 +10,8 @@ export interface AuMenuAction {
 	tone?: 'default' | 'accent' | 'danger'
 	/** Picking one option out of a group (a theme): true shows the check, false leaves room for it. */
 	checked?: boolean
+	/** A number, or a short text, after the label: unread items, pending updates. */
+	count?: number | string
 	disabled?: boolean
 	onSelect: () => void
 }

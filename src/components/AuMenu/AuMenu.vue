@@ -177,6 +177,10 @@ const toneText = (entry: AuMenuAction) =>
 					:class="entry.tone && entry.tone !== 'default' ? undefined : 'text-ink-muted'"
 				/>
 				<span class="flex-1 truncate">{{ entry.label }}</span>
+				<span
+					v-if="entry.count !== undefined"
+					class="au-metric text-2xs text-ink-muted"
+				>{{ entry.count }}</span>
 				<AuIcon
 					v-if="entry.checked"
 					:icon="CheckGlyph"
@@ -226,6 +230,10 @@ const toneText = (entry: AuMenuAction) =>
 					:class="entry.tone && entry.tone !== 'default' ? undefined : 'text-ink-muted'"
 				/>
 				<span class="flex-1">{{ entry.label }}</span>
+				<span
+					v-if="entry.count !== undefined"
+					class="au-metric text-xs text-ink-muted"
+				>{{ entry.count }}</span>
 				<AuIcon
 					v-if="entry.checked"
 					:icon="CheckGlyph"

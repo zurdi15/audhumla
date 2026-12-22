@@ -242,6 +242,14 @@ describe('AuMenu', () => {
 		expect(remove?.className).toContain('text-danger')
 	})
 
+	it('shows an item\'s count after its label', async () => {
+		mountMenu([{ label: 'Inbox', count: 3, onSelect: () => {} }])
+		document.getElementById('more')!.click()
+		await nextTick()
+		const [label, count] = [...menuItems()[0]!.querySelectorAll('span')].map((span) => span.textContent?.trim())
+		expect([label, count]).toEqual(['Inbox', '3'])
+	})
+
 	it('opens a menu of items from its trigger and focuses the first one', async () => {
 		mountMenu()
 		const trigger = document.getElementById('more')!
