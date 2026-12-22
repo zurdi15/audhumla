@@ -3,6 +3,17 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.35.0 - 2026-12-22
+
+### Added
+
+- `toCssColor()`: a stored colour as CSS. Hex is read as `toCssHex` reads it, and a colour function such as `oklch(…)`, `rgb(…)` or `hsl(…)` passes as it is. Apps on Tailwind 4 store their palette in `oklch()`.
+
+### Changed
+
+- `AuColorDot`, `AuAvatar` `color` and `AuColorSwatches` take colour functions as well as hex. Before, an `oklch()` dot fell back to the neutral tone.
+- `contrastInk()` also reads `rgb()`, `oklch()` and `oklab()`.
+
 ## 0.34.0 - 2026-12-22
 
 ### Added
