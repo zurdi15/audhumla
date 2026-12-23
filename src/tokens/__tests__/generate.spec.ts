@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { berserk, bifrost, norna, themes } from '../../themes'
+import { berserk, muninn, norna, themes } from '../../themes'
 import { tailwindBridge } from '../bridge'
 import { COLOR_KEYS } from '../contract'
 import { defineTokens, tokensStylesheet } from '../define'
@@ -44,7 +44,7 @@ describe('theme stylesheets', () => {
 	})
 
 	it('emit a single block for a one-scheme theme', () => {
-		const css = themeStylesheet(bifrost)
+		const css = themeStylesheet(muninn)
 		expect(css).not.toContain('data-scheme')
 		expect(css).not.toContain('prefers-color-scheme')
 	})

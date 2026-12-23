@@ -3,7 +3,7 @@ import { defineTheme } from '../tokens/define'
 
 /**
  * The bridge at night: a near-black blue sky, translucent hairlines, and the
- * aurora as a single thin line of light. The aurora gradient and the metric
+ * aurora as a single thin line of light. Light is the same bridge by day. The aurora gradient and the metric
  * colours are domain tokens and stay in the app.
  */
 export const bifrost = defineTheme({
@@ -46,6 +46,41 @@ export const bifrost = defineTheme({
 			'chart-grid': 'rgb(148 163 184 / 0.08)',
 			'shadow-raised': '0 1px 2px rgb(0 0 0 / 0.3)',
 			'shadow-overlay': '0 12px 32px -16px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3)',
+		},
+		light: {
+			// The bridge by day: the night's blue survives as the tint of every neutral.
+			canvas: '#f3f5fa',
+			surface: '#ffffff',
+			'surface-raised': '#ffffff',
+			'surface-sunken': '#e9edf5',
+			line: 'rgb(30 41 70 / 0.10)',
+			'line-strong': 'rgb(30 41 70 / 0.20)',
+			'ink-strong': '#0a0d16',
+			ink: '#1b2236',
+			'ink-muted': '#566078',
+			'ink-faint': '#7a849b',
+			accent: '#1f5fbf',
+			'accent-hover': '#184c9a',
+			'accent-subtle': 'rgb(31 95 191 / 0.09)',
+			'accent-glow': 'rgb(31 95 191 / 0.25)',
+			'on-accent': '#ffffff',
+			success: '#14743a',
+			'success-subtle': 'rgb(20 116 58 / 0.10)',
+			warning: '#8a5a06',
+			// Brown over a blue canvas turns grey: the tint is the night's amber.
+			'warning-subtle': 'rgb(250 178 25 / 0.18)',
+			danger: '#b93631',
+			'danger-subtle': 'rgb(185 54 49 / 0.08)',
+			info: '#1f5fbf',
+			'info-subtle': 'rgb(31 95 191 / 0.09)',
+			'on-state': '#ffffff',
+			// A scrim always darkens: the night sky, never pure black.
+			scrim: 'rgb(10 13 22 / 0.45)',
+			focus: '#1f5fbf',
+			...chartSeries,
+			'chart-grid': 'rgb(30 41 70 / 0.10)',
+			'shadow-raised': '0 1px 2px rgb(20 28 48 / 0.06)',
+			'shadow-overlay': '0 12px 32px -12px rgb(20 28 48 / 0.22), 0 2px 6px rgb(20 28 48 / 0.08)',
 		},
 	},
 })

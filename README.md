@@ -382,7 +382,7 @@ at 4.5:1 (also inside their own tinted alerts), focus rings, hints and chart ser
 | --- | --- | --- |
 | `rime` | Milk snow and frost night, glacier accent, horn ochre | light, dark |
 | `berserk` | Norse-futurist slabs, aurora accent, ember for records, Chakra Petch | dark, light |
-| `bifrost` | The bridge at night, glass hairlines, Schibsted Grotesk | dark |
+| `bifrost` | The bridge at night, glass hairlines, Schibsted Grotesk | dark, light |
 | `muninn` | Near-black zinc, warm hairlines, ember orange | dark |
 | `norna` | Snow and polar night, Fjord steel accent, runic radii, IBM Plex Sans | light, dark |
 | `reorganizer` | Darkroom: neutral greys, amber for photos, cobalt for video, Space Grotesk | dark, light |
