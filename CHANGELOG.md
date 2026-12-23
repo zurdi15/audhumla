@@ -3,6 +3,12 @@
 All notable changes to Audhumla. Versions follow [semver](https://semver.org); before 1.0 a
 breaking change bumps the minor version.
 
+## 0.42.0 - 2026-12-23
+
+### Added
+
+- `bifrost` ships a light scheme. An app that uses it and wants to stay dark needs `<html data-scheme="dark">` or `useColorScheme()`: with no explicit choice it now follows the system, as every theme with two schemes does.
+
 ## 0.41.1 - 2026-12-22
 
 ### Fixed
